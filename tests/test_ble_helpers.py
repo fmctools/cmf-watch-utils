@@ -48,12 +48,21 @@ class A055Tests(unittest.TestCase):
 
 class WfFlashHelperTests(unittest.TestCase):
     def test_same_id_warning(self):
-        self.assertIsNotNone(wf_same_id_warning(12345, 12345))
+        warning = wf_same_id_warning(12345, 12345)
+        self.assertIsNotNone(warning)
+        self.assertIn("0x0A", warning)
+        self.assertIsNotNone(wf_same_id_warning(0x100000000 + 12345, 12345))
         self.assertIsNone(wf_same_id_warning(0, 12345))
         self.assertIsNone(wf_same_id_warning(12345, 67890))
 
 
 class WfdlSyncTests(unittest.TestCase):
+    @staticmethod
+    def make_header():
+        hdr = bytearray(wfdl.HDR)
+        hdr[4:8] = b"\x01\x00\x00\x00"
+        return bytes(hdr)
+
     def test_sync_propagates_child_edits_on_build(self):
         leaf = wfdl.Node(tag=0x01, value=b"\x01\x00\x02\x00" + b"\x00" * 28)
         group = wfdl.Node(
@@ -66,15 +75,48 @@ class WfdlSyncTests(unittest.TestCase):
             value=bytes([0x68]) + struct.pack("<H", len(group.value)) + group.value,
             children=[group],
         )
-        hdr = bytearray(wfdl.HDR)
-        hdr[4:8] = b"\x01\x00\x00\x00"
-        wf = wfdl.Watchface(header=bytes(hdr), tree=[root], tree_sec=b"", resources=[])
+        wf = wfdl.Watchface(
+            header=self.make_header(), tree=[root], tree_sec=b"", resources=[])
 
         updated = b"\x09\x00\x0a\x00" + b"\x00" * 28
         leaf.value = updated
         wf.sync()
         parsed = wfdl.parse(wf.build(validate=False))
         self.assertEqual(parsed.tree[0].find(0x01)[0].value, updated)
+
+    def test_sync_rebuilds_resource_offsets(self):
+        value = bytearray(25)
+        value[18] = 0x01
+        struct.pack_into("<H", value, 19, 1)
+        image = wfdl.Node(
+            tag=0x01,
+            value=bytes(value),
+            ref=wfdl.Ref(tail=18, kind=0x01, images=[0]),
+        )
+        frame = wfdl.Node(tag=0x48, value=b"\x00")
+        root = wfdl.Node(
+            tag=0x21,
+            value=b"".join(
+                bytes([node.tag]) + struct.pack("<H", len(node.value)) + node.value
+                for node in (image, frame)
+            ),
+            children=[image, frame],
+        )
+        wf = wfdl.Watchface(
+            header=self.make_header(),
+            tree=[root],
+            tree_sec=b"",
+            resources=[wfdl.Resource(cf=14, w=1, h=1, data=b"\x01")],
+        )
+
+        frame.value = b"\x00" * 10
+        wf.sync()
+        blob = wf.build(validate=False)
+        parsed = wfdl.parse(blob)
+        self.assertEqual(parsed.tree[0].find(0x01)[0].ref.images, [0])
+        self.assertEqual(parsed.tree[0].find(0x48)[0].value, frame.value)
+        self.assertEqual(parsed.resources[0].offset, wfdl.HDR + len(parsed.tree_sec))
+        self.assertEqual(parsed.build(), blob)
 
 
 if __name__ == "__main__":

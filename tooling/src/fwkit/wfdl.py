@@ -343,6 +343,14 @@ class Watchface:
         else:
             body = b"".join(_render_node(n, offs, self.resources) for n in self.tree)
             tree = bytes([0x20]) + struct.pack("<H", len(body)) + body
+            if not self.tree_sec:
+                offs = []
+                o = HDR + len(tree)
+                for r in self.resources:
+                    offs.append(o)
+                    o += 8 + len(r.data)
+                body = b"".join(_render_node(n, offs, self.resources) for n in self.tree)
+                tree = bytes([0x20]) + struct.pack("<H", len(body)) + body
         res = b"".join(_resource_bytes(r) for r in self.resources)
         hdr = bytearray(self.header)
         struct.pack_into("<I", hdr, 0x18, len(tree) + len(res) + HDR)
