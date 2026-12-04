@@ -59,7 +59,7 @@ def ts():
 
 
 DEDUPE_WINDOW = 0.2  # seconds; the watch re-requests a range after ~1 s (#35: 1.08 s)
-DEDUPE_RECENT = 4  # notifications remembered, so interleaved copies (A B A B) are caught too
+DEDUPE_RECENT = 4  # complete frames remembered, including interleaved copies (A B A B)
 
 
 class Ota:
@@ -90,7 +90,9 @@ class Ota:
         # Answering both copies makes the watch reject the staged update with A041 00.
         self.dedupe_window = getattr(args, "dedupe_window", DEDUPE_WINDOW)
         self.clock = time.monotonic
-        self.recent = []  # (bytes, time) of the last DEDUPE_RECENT kept notifications
+        self.recent = []
+        self.notify_streams = {}
+        self.notify_previous = {}
         self.notify_received = 0
         self.notify_dropped = 0
 
@@ -139,24 +141,144 @@ class Ota:
             except Exception as e:
                 self.log(f"  (notify {u} failed: {e})")
 
-    def is_repeat(self, data):
-        """True for a byte-identical copy of a recent notification within the window."""
+    def is_repeat(self, frame):
         now = self.clock()
-        self.notify_received += 1
         if self.dedupe_window > 0:
             for prev, at in self.recent:
-                if prev == data and now - at < self.dedupe_window:
+                if prev == frame and now - at < self.dedupe_window:
                     self.notify_dropped += 1
                     return True
-        self.recent = (self.recent + [(data, now)])[-DEDUPE_RECENT:]
+        self.recent = (self.recent + [(frame, now)])[-DEDUPE_RECENT:]
         return False
+
+    def notification_frames(self, data):
+        pending = data
+        frames = []
+        verified = True
+        while pending:
+            if pending[0] != cw.FRAME_MAGIC:
+                return None
+            if len(pending) < 11:
+                break
+            length, cmd1, count, index, cmd2 = struct.unpack(">HHHHH", pending[1:11])
+            if cmd1 != 0xFFFF or count == 0 or index == 0 or index > count:
+                return None
+            total = 11 + length
+            if len(pending) < total:
+                break
+            body = pending[11:total]
+            encrypted = length > 0 and length % 16 == 0
+            packet_verified = False
+            if encrypted and self.key:
+                try:
+                    plain = cw.aes_dec(self.key, body)
+                except ValueError:
+                    return None
+                if len(plain) < 4 or cw.crc32_le(plain[:-4]) != plain[-4:]:
+                    return None
+                packet_verified = True
+            elif not encrypted and len(body) >= 4:
+                packet_verified = cw.crc32_le(body[:-4]) == body[-4:]
+            verified = verified and packet_verified
+            frames.append((cmd1, cmd2, count, index, body, encrypted))
+            pending = pending[total:]
+        return frames, pending, verified
+
+    def finish_notification(self, channel, state, result, paired=False):
+        if result is None or not result[0]:
+            return False
+        frames, remaining, verified = result
+        other = state["normal"] if paired else state["paired"]
+        if not verified and state["duplicates"] and other is not None:
+            self.rx.put_nowait(ValueError("Ambiguous CRC-less OTA fragments; refusing to guess"))
+        else:
+            if paired:
+                self.notify_dropped += state["duplicates"]
+            for frame in frames:
+                if not self.is_repeat(frame):
+                    self.rx.put_nowait(frame)
+        if state["timer"]:
+            state["timer"].cancel()
+        self.notify_streams.pop(channel, None)
+        if remaining:
+            fresh = self.notification_state(channel)
+            fresh["normal"] = fresh["paired"] = remaining
+        return True
+
+    def notification_state(self, channel):
+        return self.notify_streams.setdefault(channel, {
+            "normal": b"", "paired": b"", "pending": None,
+            "duplicates": 0, "timer": None,
+        })
+
+    def feed_paired_notification(self, channel, state, data):
+        buffer = state["paired"]
+        if buffer is None:
+            if not data.startswith(bytes([cw.FRAME_MAGIC])):
+                return False
+            buffer = b""
+        result = self.notification_frames(buffer + data)
+        state["paired"] = None if result is None else result[1]
+        return self.finish_notification(channel, state, result, paired=True)
+
+    def flush_notification(self, channel, state):
+        if self.notify_streams.get(channel) is not state:
+            return
+        state["timer"] = None
+        pending = state["pending"]
+        state["pending"] = None
+        if pending:
+            self.feed_paired_notification(channel, state, pending[0])
 
     def on_notify(self, sender, data):
         b = bytes(data)
-        if self.is_repeat(b):
+        if not b:
             return
-        for cmd1, cmd2, cc, ci, body, enc in self.parser.feed(b):
-            self.rx.put_nowait((cmd1, cmd2, cc, ci, body, enc))
+        self.notify_received += 1
+        channel = getattr(sender, "handle", None)
+        if channel is None:
+            channel = str(getattr(sender, "uuid", sender)).lower()
+        now = self.clock()
+        previous = self.notify_previous.get(channel)
+        self.notify_previous[channel] = (b, now)
+        state = self.notification_state(channel)
+        if (not state["normal"] and not b.startswith(bytes([cw.FRAME_MAGIC]))
+                and state["pending"] is None and not state["paired"]):
+            if (self.dedupe_window > 0 and previous is not None
+                    and previous[0] == b and now - previous[1] < self.dedupe_window):
+                self.notify_dropped += 1
+            return
+        buffer = state["normal"]
+        result = self.notification_frames((buffer or b"") + b) if buffer is not None else None
+        if buffer is None and b.startswith(bytes([cw.FRAME_MAGIC])):
+            possible = self.notification_frames(b)
+            if possible is not None and possible[0]:
+                result = possible
+        state["normal"] = None if result is None else result[1]
+        if self.finish_notification(channel, state, result):
+            return
+        if self.dedupe_window <= 0:
+            return
+        pending = state["pending"]
+        if state["timer"]:
+            state["timer"].cancel()
+            state["timer"] = None
+        if pending and pending[0] == b and now - pending[1] < self.dedupe_window:
+            state["pending"] = None
+            state["duplicates"] += 1
+            self.feed_paired_notification(channel, state, b)
+            return
+        if pending:
+            state["pending"] = None
+            if self.feed_paired_notification(channel, state, pending[0]):
+                state = self.notification_state(channel)
+        state["pending"] = (b, now)
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        state["timer"] = loop.call_later(
+            self.dedupe_window, self.flush_notification, channel, state)
 
     def decrypt(self, body, enc):
         if not enc or not self.key or not body:
@@ -169,6 +291,12 @@ class Ota:
         except Exception:
             return body
 
+    async def receive(self, timeout):
+        item = await asyncio.wait_for(self.rx.get(), timeout=timeout)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
     async def wait_cmd(self, cmd2, timeout):
         end = time.monotonic() + timeout
         while True:
@@ -176,7 +304,7 @@ class Ota:
             if remain <= 0:
                 return None
             try:
-                cmd1, c2, cc, ci, body, enc = await asyncio.wait_for(self.rx.get(), timeout=remain)
+                cmd1, c2, cc, ci, body, enc = await self.receive(remain)
             except asyncio.TimeoutError:
                 return None
             dec = self.decrypt(body, enc)
@@ -298,7 +426,7 @@ class Ota:
 
             while True:
                 try:
-                    cmd1, c2, cc, ci, body, enc = await asyncio.wait_for(self.rx.get(), timeout=self.args.idle_timeout)
+                    cmd1, c2, cc, ci, body, enc = await self.receive(self.args.idle_timeout)
                 except asyncio.TimeoutError:
                     self.log(f"no frames for {self.args.idle_timeout}s, aborting")
                     break
@@ -333,7 +461,7 @@ class Ota:
                 deadline = time.monotonic() + 20
                 while time.monotonic() < deadline:
                     try:
-                        cmd1, c2, cc, ci, body, enc = await asyncio.wait_for(self.rx.get(), timeout=2.0)
+                        cmd1, c2, cc, ci, body, enc = await self.receive(2.0)
                     except asyncio.TimeoutError:
                         continue
                     dec = self.decrypt(body, enc)
@@ -363,7 +491,7 @@ def main():
     ap.add_argument("--pace", type=float, default=0.0, help="sleep between write batches")
     ap.add_argument("--pipeline", type=int, default=4, help="frames written concurrently per batch")
     ap.add_argument("--dedupe-window", type=float, default=DEDUPE_WINDOW,
-                    help="drop a notification identical to the previous one within this many "
+                    help="suppress duplicate complete OTA frames within this many "
                          "seconds (0 disables; see #35)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--stop-after-a040", action="store_true")

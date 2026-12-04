@@ -107,6 +107,147 @@ class DedupeTests(unittest.TestCase):
         ota.on_notify(None, frame)
         self.assertEqual(ota.rx.qsize(), 2)
 
+    def test_distinct_fragmented_requests_with_identical_tails(self):
+        ota = make()
+        for offset in (0x400, 0x800):
+            payload = offset.to_bytes(4, "big") + (2403).to_bytes(4, "big") + bytes(5)
+            frame = cw.build_frame(0xFFFF, 0xA042, payload, plaintext_no_crc=True)
+            ota.on_notify(None, frame[:20])
+            self.assertEqual(ota.rx.qsize(), offset // 0x400 - 1)
+            ota.on_notify(None, frame[20:])
+        self.assertEqual(ota.rx.qsize(), 2)
+        self.assertEqual(ota.notify_dropped, 0)
+        for offset in (0x400, 0x800):
+            self.assertEqual(int.from_bytes(ota.rx.get_nowait()[4][:4], "big"), offset)
+
+    def test_fragmented_messages_on_two_characteristics(self):
+        ota = make()
+        frame = cw.build_frame(0xFFFF, 0xA042, bytes(range(19)), plaintext_no_crc=True)
+        for part in (frame[:20], frame[20:]):
+            ota.on_notify(1, part)
+            ota.on_notify(2, part)
+        self.assertEqual(ota.rx.qsize(), 1)
+        self.assertEqual(ota.notify_dropped, 1)
+
+    def test_distinct_encrypted_messages_can_share_a_first_fragment(self):
+        ota = make()
+        ota.key = bytes(range(16))
+        payloads = [bytes(32) + bytes([value]) for value in (1, 2)]
+        frames = [cw.build_frame(0xFFFF, 0xA042, payload, key=ota.key) for payload in payloads]
+        self.assertEqual(frames[0][:20], frames[1][:20])
+        for frame in frames:
+            for offset in range(0, len(frame), 20):
+                ota.on_notify(None, frame[offset:offset + 20])
+        self.assertEqual(ota.rx.qsize(), 2)
+        for payload in payloads:
+            item = ota.rx.get_nowait()
+            self.assertEqual(ota.decrypt(item[4], item[5]), payload)
+
+    def test_identical_continuations_are_preserved_with_and_without_copies(self):
+        key = bytes(range(16))
+        first = b"a" * 16
+        cipher = cw.aes_enc(key, first)[:16]
+        second = bytes(a ^ b ^ c for a, b, c in zip(first, cw.IV, cipher))
+        payload = first + second
+        frame = cw.build_frame(0xFFFF, 0xA042, payload, key=key)
+        self.assertEqual(frame[11:27], frame[27:43])
+        for doubled in (False, True):
+            ota = make()
+            ota.key = key
+            for part in (frame[:11], frame[11:27], frame[27:43], frame[43:]):
+                ota.on_notify(None, part)
+                if doubled:
+                    ota.on_notify(None, part)
+            self.assertEqual(ota.rx.qsize(), 1)
+            item = ota.rx.get_nowait()
+            self.assertEqual(ota.decrypt(item[4], item[5]), payload)
+
+    def test_every_split_of_an_encrypted_frame_with_duplicate_fragments(self):
+        for cut in range(1, 43):
+            ota = make()
+            ota.key = bytes(range(16))
+            payload = bytes(range(13))
+            frame = cw.build_frame(0xFFFF, 0xA042, payload, key=ota.key)
+            for part in (frame[:cut], frame[cut:]):
+                ota.on_notify(None, part)
+                ota.on_notify(None, part)
+            self.assertEqual(ota.rx.qsize(), 1, cut)
+            item = ota.rx.get_nowait()
+            self.assertEqual(ota.decrypt(item[4], item[5]), payload, cut)
+
+    def test_corrupt_encrypted_frame_does_not_poison_the_next_frame(self):
+        ota = make()
+        ota.key = bytes(range(16))
+        frame = cw.build_frame(0xFFFF, 0xA042, bytes(range(13)), key=ota.key)
+        broken = bytearray(frame)
+        broken[-1] ^= 1
+        ota.on_notify(None, broken)
+        self.assertEqual(ota.rx.qsize(), 0)
+        ota.on_notify(None, frame)
+        self.assertEqual(ota.rx.qsize(), 1)
+
+    def test_ambiguous_crc_less_fragments_fail_instead_of_emitting_wrong_data(self):
+        ota = make()
+        payload = bytes(range(9)) + b"b" * 20 + b"c" * 20 + b"d" * 20
+        frame = cw.build_frame(0xFFFF, 0xA042, payload, plaintext_no_crc=True)
+        for part in (frame[:20], frame[20:40], frame[20:40], frame[40:60]):
+            ota.on_notify(None, part)
+        with self.assertRaisesRegex(ValueError, "Ambiguous CRC-less"):
+            asyncio.run(ota.receive(0.1))
+
+    def test_doubled_small_fragments_across_many_encrypted_frames(self):
+        for width in range(1, 21):
+            ota = make()
+            ota.key = bytes(range(16))
+            for offset in range(20):
+                payload = offset.to_bytes(4, "big") + (2403).to_bytes(4, "big") + bytes(5)
+                frame = cw.build_frame(0xFFFF, 0xA042, payload, key=ota.key)
+                for start in range(0, len(frame), width):
+                    piece = frame[start:start + width]
+                    ota.on_notify(1, piece)
+                    ota.on_notify(1, piece)
+                item = ota.rx.get_nowait()
+                self.assertIsInstance(item, tuple, (width, offset, item))
+                self.assertEqual(ota.decrypt(item[4], item[5]), payload, (width, offset))
+                self.assertEqual(ota.rx.qsize(), 0, (width, offset))
+
+    def test_single_final_fragment_is_flushed_after_an_earlier_duplicate(self):
+        async def receive():
+            ota = make(window=0.01)
+            ota.key = bytes(range(16))
+            payload = bytes(range(13))
+            frame = cw.build_frame(0xFFFF, 0xA042, payload, key=ota.key)
+            ota.on_notify(1, frame[:20])
+            ota.on_notify(1, frame[:20])
+            ota.on_notify(1, frame[20:])
+            item = await ota.receive(0.5)
+            self.assertEqual(ota.decrypt(item[4], item[5]), payload)
+        asyncio.run(receive())
+
+    def test_large_encrypted_frames_remain_bounded_under_duplicate_delivery(self):
+        for length in (33, 64, 256):
+            for width in (1, 7, 20):
+                ota = make()
+                ota.key = bytes(range(16))
+                payload = bytes(index % 251 for index in range(length))
+                frame = cw.build_frame(0xFFFF, 0xA042, payload, key=ota.key)
+                for start in range(0, len(frame), width):
+                    piece = frame[start:start + width]
+                    ota.on_notify(1, piece)
+                    ota.on_notify(1, piece)
+                item = ota.rx.get_nowait()
+                self.assertEqual(ota.decrypt(item[4], item[5]), payload, (length, width))
+                self.assertEqual(ota.rx.qsize(), 0)
+
+    def test_integrity_must_cover_every_frame_in_a_coalesced_notification(self):
+        ota = make()
+        first = cw.build_frame(0xFFFF, 0xA042, bytes(range(8)))
+        second = a042_frame(0x400)
+        frames, remaining, verified = ota.notification_frames(first + second)
+        self.assertEqual(len(frames), 2)
+        self.assertEqual(remaining, b"")
+        self.assertFalse(verified)
+
 
 class FindTests(unittest.TestCase):
     def scan(self, *devices, address=None):
