@@ -338,11 +338,19 @@ class Watchface:
         for r in self.resources:
             offs.append(o)
             o += 8 + len(r.data)
-        if offs == [r.offset for r in self.resources]:
+        if self.tree_sec and offs == [r.offset for r in self.resources]:
             tree = self.tree_sec
         else:
             body = b"".join(_render_node(n, offs, self.resources) for n in self.tree)
             tree = bytes([0x20]) + struct.pack("<H", len(body)) + body
+            if not self.tree_sec:
+                offs = []
+                o = HDR + len(tree)
+                for r in self.resources:
+                    offs.append(o)
+                    o += 8 + len(r.data)
+                body = b"".join(_render_node(n, offs, self.resources) for n in self.tree)
+                tree = bytes([0x20]) + struct.pack("<H", len(body)) + body
         res = b"".join(_resource_bytes(r) for r in self.resources)
         hdr = bytearray(self.header)
         struct.pack_into("<I", hdr, 0x18, len(tree) + len(res) + HDR)
@@ -374,6 +382,21 @@ class Watchface:
         for n in self.tree:
             yield from n.walk()
 
+    def sync(self) -> None:
+        """Rebuild container node values bottom-up after in-place child edits."""
+        def _sync(n: Node) -> None:
+            if n.children and n.tag not in LEAF and n.ref is None:
+                for c in n.children:
+                    _sync(c)
+                n.value = b"".join(
+                    bytes([c.tag]) + struct.pack("<H", len(c.value)) + c.value
+                    for c in n.children
+                )
+
+        for root in self.tree:
+            _sync(root)
+        self.tree_sec = b""
+
 
 def _resource_bytes(r: Resource) -> bytes:
     hdr = (r.cf & 0x1F) | ((r.w & 0x7FF) << 10) | ((r.h & 0x7FF) << 21)
@@ -401,7 +424,10 @@ def _patched_value(n: Node, offs: list[int], resources: list[Resource]) -> bytes
                 struct.pack_into("<I", val, p + 7 + 4 * (k - 1), offs[i])
         else:
             for k, i in enumerate(images):
-                struct.pack_into("<H", val, p + 7 + 2 * k, len(resources[i].data) + 8)
+                size = len(resources[i].data) + 8
+                if k < len(images) - 1 and size > 0xFFFF:
+                    raise ValueError("resource %d exceeds the 16-bit intermediate image stride" % i)
+                struct.pack_into("<H", val, p + 7 + 2 * k, size & 0xFFFF)
     return bytes(val)
 
 
