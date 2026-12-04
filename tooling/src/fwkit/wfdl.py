@@ -424,7 +424,10 @@ def _patched_value(n: Node, offs: list[int], resources: list[Resource]) -> bytes
                 struct.pack_into("<I", val, p + 7 + 4 * (k - 1), offs[i])
         else:
             for k, i in enumerate(images):
-                struct.pack_into("<H", val, p + 7 + 2 * k, len(resources[i].data) + 8)
+                size = len(resources[i].data) + 8
+                if k < len(images) - 1 and size > 0xFFFF:
+                    raise ValueError("resource %d exceeds the 16-bit intermediate image stride" % i)
+                struct.pack_into("<H", val, p + 7 + 2 * k, size & 0xFFFF)
     return bytes(val)
 
 

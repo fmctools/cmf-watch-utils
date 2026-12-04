@@ -118,6 +118,41 @@ class WfdlSyncTests(unittest.TestCase):
         self.assertEqual(parsed.resources[0].offset, wfdl.HDR + len(parsed.tree_sec))
         self.assertEqual(parsed.build(), blob)
 
+    def make_stride_face(self, kind, sizes):
+        value = bytearray(25 + 2 * len(sizes))
+        value[18] = kind
+        struct.pack_into("<H", value, 19, len(sizes))
+        for index, size in enumerate(sizes):
+            struct.pack_into("<H", value, 25 + 2 * index, (size + 8) & 0xFFFF)
+        node = wfdl.Node(tag=0x01, value=bytes(value),
+                         ref=wfdl.Ref(tail=18, kind=kind, images=list(range(len(sizes)))))
+        root = wfdl.Node(tag=0x21, value=bytes([1]) + struct.pack("<H", len(value)) + bytes(value),
+                         children=[node])
+        return wfdl.Watchface(header=self.make_header(), tree=[root], tree_sec=b"",
+                             resources=[wfdl.Resource(cf=4, w=270, h=270, data=bytes(size))
+                                        for size in sizes])
+
+    def test_sync_preserves_terminal_stride_encoding_for_large_resources(self):
+        for kind in (0x61, 0x71):
+            for sizes in ([72961], [20, 72961]):
+                face = self.make_stride_face(kind, sizes)
+                original = face.build()
+                parsed = wfdl.parse(original)
+                parsed.sync()
+                self.assertEqual(parsed.build(), original)
+                parsed.tree[0].children[0].value = b"\x09" + parsed.tree[0].children[0].value[1:]
+                parsed.sync()
+                rebuilt = wfdl.parse(parsed.build())
+                self.assertEqual(rebuilt.tree[0].children[0].value[0], 9)
+                self.assertEqual(rebuilt.tree[0].children[0].ref.images, list(range(len(sizes))))
+                self.assertEqual(rebuilt.build(), parsed.build())
+
+    def test_oversized_intermediate_stride_is_rejected_without_wrapping(self):
+        for kind in (0x61, 0x71):
+            face = self.make_stride_face(kind, [72961, 20])
+            with self.assertRaisesRegex(ValueError, "16-bit intermediate image stride"):
+                face.build()
+
 
 if __name__ == "__main__":
     unittest.main()
