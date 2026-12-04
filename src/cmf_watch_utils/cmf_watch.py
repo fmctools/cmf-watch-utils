@@ -1448,7 +1448,7 @@ async def cmd_wf_flash(args):
             print(f"OK: installed {name!r} id={new_id} ({sent}/{len(data)} bytes)")
         elif code == 0x0A:
             raise SystemExit("watch stored the face but did not activate it (0x0A): "
-                             "all 6 slots full, stale old_wf_id, or new_id == old_id "
+                             "no available watchface slot, stale old_wf_id, or new_id == old_id "
                              "(try a different --seed)")
         else:
             raise SystemExit(f"watchface flash failed: {code!r}")
