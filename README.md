@@ -90,7 +90,9 @@ through Git. The downloads below also have direct links.
 
 Download the reference firmware using the setup guide before running the offline
 examples. Run commands from the repository root. On Watch Pro 2 `info` requires pairing;
-a Watch 3 Pro on 1.0.1.77 answered it without pairing. Start with `scan` and follow the [BLE guide](https://cmf.arnv.dev/tooling/ble-tools/).
+a Watch 3 Pro on 1.0.1.77 answered it without pairing. BLE tooling (`wf-dials`, `wf-flash`) and
+the offline unit tests have been verified on macOS (`aarch64`) against Watch Pro 2 `1.0.0.73`.
+Start with `scan` and follow the [BLE guide](https://cmf.arnv.dev/tooling/ble-tools/).
 
 ```bash
 # offline: parse and verify a firmware image
