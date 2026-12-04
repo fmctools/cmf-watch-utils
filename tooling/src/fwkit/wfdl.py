@@ -338,7 +338,7 @@ class Watchface:
         for r in self.resources:
             offs.append(o)
             o += 8 + len(r.data)
-        if offs == [r.offset for r in self.resources]:
+        if self.tree_sec and offs == [r.offset for r in self.resources]:
             tree = self.tree_sec
         else:
             body = b"".join(_render_node(n, offs, self.resources) for n in self.tree)
@@ -373,6 +373,21 @@ class Watchface:
     def nodes(self):
         for n in self.tree:
             yield from n.walk()
+
+    def sync(self) -> None:
+        """Rebuild container node values bottom-up after in-place child edits."""
+        def _sync(n: Node) -> None:
+            if n.children and n.tag not in LEAF and n.ref is None:
+                for c in n.children:
+                    _sync(c)
+                n.value = b"".join(
+                    bytes([c.tag]) + struct.pack("<H", len(c.value)) + c.value
+                    for c in n.children
+                )
+
+        for root in self.tree:
+            _sync(root)
+        self.tree_sec = b""
 
 
 def _resource_bytes(r: Resource) -> bytes:

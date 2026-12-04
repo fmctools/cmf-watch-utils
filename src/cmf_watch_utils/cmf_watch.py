@@ -1416,6 +1416,14 @@ async def cmd_wf_dials(args):
         await w.disconnect()
 
 
+def wf_same_id_warning(old_id, new_id):
+    """Return a warning if replacing a dial with the same id."""
+    if old_id and (old_id & 0xFFFFFFFF) == new_id:
+        return (f"warning: new dialId {new_id} matches old_wf_id; "
+                "the watch may reject activation (0x0A) — pass a different --seed")
+    return None
+
+
 async def cmd_wf_flash(args):
     data = open(args.file, "rb").read()
     name = Watch.wf_validate(data)
@@ -1424,6 +1432,9 @@ async def cmd_wf_flash(args):
     print(f"file={args.file} bytes={len(data)} name={name!r} dialId={new_id} (0x{new_id:08x})")
     print(f"init2={init2.hex()}  old_wf_id={args.old_id} "
           f"({'append' if args.old_id == 0 else 'replace'})")
+    warn = wf_same_id_warning(args.old_id, new_id)
+    if warn:
+        print(warn)
     if args.dry_run:
         print("dry run: no BLE")
         return
@@ -1437,7 +1448,8 @@ async def cmd_wf_flash(args):
             print(f"OK: installed {name!r} id={new_id} ({sent}/{len(data)} bytes)")
         elif code == 0x0A:
             raise SystemExit("watch stored the face but did not activate it (0x0A): "
-                             "all 6 slots full or stale old_wf_id")
+                             "all 6 slots full, stale old_wf_id, or new_id == old_id "
+                             "(try a different --seed)")
         else:
             raise SystemExit(f"watchface flash failed: {code!r}")
     finally:

@@ -1,6 +1,13 @@
+import struct
 import unittest
 
-from cmf_watch_utils.cmf_watch import DEFAULT_NAME_PREFIX, matches_name, parse_a055
+from cmf_watch_utils.cmf_watch import (
+    DEFAULT_NAME_PREFIX,
+    matches_name,
+    parse_a055,
+    wf_same_id_warning,
+)
+from fwkit import wfdl
 
 
 class NameMatchTests(unittest.TestCase):
@@ -37,6 +44,37 @@ class A055Tests(unittest.TestCase):
     def test_short_payload(self):
         with self.assertRaises(ValueError):
             parse_a055(b"\x01\x02")
+
+
+class WfFlashHelperTests(unittest.TestCase):
+    def test_same_id_warning(self):
+        self.assertIsNotNone(wf_same_id_warning(12345, 12345))
+        self.assertIsNone(wf_same_id_warning(0, 12345))
+        self.assertIsNone(wf_same_id_warning(12345, 67890))
+
+
+class WfdlSyncTests(unittest.TestCase):
+    def test_sync_propagates_child_edits_on_build(self):
+        leaf = wfdl.Node(tag=0x01, value=b"\x01\x00\x02\x00" + b"\x00" * 28)
+        group = wfdl.Node(
+            tag=0x68,
+            value=bytes([0x01]) + struct.pack("<H", len(leaf.value)) + leaf.value,
+            children=[leaf],
+        )
+        root = wfdl.Node(
+            tag=0x21,
+            value=bytes([0x68]) + struct.pack("<H", len(group.value)) + group.value,
+            children=[group],
+        )
+        hdr = bytearray(wfdl.HDR)
+        hdr[4:8] = b"\x01\x00\x00\x00"
+        wf = wfdl.Watchface(header=bytes(hdr), tree=[root], tree_sec=b"", resources=[])
+
+        updated = b"\x09\x00\x0a\x00" + b"\x00" * 28
+        leaf.value = updated
+        wf.sync()
+        parsed = wfdl.parse(wf.build(validate=False))
+        self.assertEqual(parsed.tree[0].find(0x01)[0].value, updated)
 
 
 if __name__ == "__main__":
