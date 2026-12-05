@@ -123,10 +123,12 @@ class Shell:
                 raise ValueError("Unexpected debug-shell response")
             if len(text) > 512 * 1024:
                 raise ValueError("Oversized debug-shell response")
-            if any(error in text.lower() for error in (
-                    "nand read error", "nand write error", "flash read fail",
-                    "exceed storage capacity", "malloc fail", "command not found")):
-                raise ValueError("Watch reported a debug-shell read failure")
+            messages = "\n".join(line for line in text.lower().splitlines()
+                                 if not re.match(r"^[0-9a-f]{8}:\s+[0-9a-f]{8}(?:\s|$)", line))
+            for error in ("nand read error", "nand write error", "flash read fail",
+                          "exceed storage capacity", "malloc fail", "command not found"):
+                if error in messages:
+                    raise ValueError(f"Watch reported a debug-shell read failure ({error})")
             if ack and expect is not None and expect(text):
                 return text
 

@@ -103,6 +103,37 @@ class ShellTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(TimeoutError):
             await shell.memory(0x10000000, 8)
 
+    async def test_error_strings_in_memory_ascii_are_data(self):
+        phrases = ("nand read error", "nand write error", "flash read fail",
+                   "exceed storage capacity", "malloc fail", "command not found")
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                client = SimpleNamespace()
+                shell = Shell(client, timeout=.05)
+                text = ("12019000: 04030201 08070605    " + phrase + "\n").encode()
+                async def write(*args, **kwargs):
+                    shell.frames.notify(None, frame(0x10, ACK))
+                    for fragment in (text[:18], text[18:]):
+                        shell.frames.notify(None, frame(0xf0, struct.pack("<BH", 0, len(fragment)) + fragment))
+                client.write_gatt_char = AsyncMock(side_effect=write)
+                self.assertEqual(await shell.memory(0x12019000, 8), bytes(range(1, 9)))
+
+    async def test_real_read_failures_still_stop_with_safe_category(self):
+        for phrase in ("nand read error", "nand write error", "flash read fail",
+                       "exceed storage capacity", "malloc fail", "command not found"):
+            with self.subTest(phrase=phrase):
+                client = SimpleNamespace()
+                shell = Shell(client, timeout=.05)
+                text = ("[driver] " + phrase + " PRIVATE\n").encode()
+                async def write(*args, **kwargs):
+                    shell.frames.notify(None, frame(0x10, ACK))
+                    shell.frames.notify(None, frame(0xf0, struct.pack("<BH", 0, len(text)) + text))
+                client.write_gatt_char = AsyncMock(side_effect=write)
+                with self.assertRaisesRegex(ValueError, phrase) as raised:
+                    await shell.memory(0x12019000, 8)
+                self.assertNotIn("PRIVATE", str(raised.exception))
+                self.assertEqual(client.write_gatt_char.await_count, 1)
+
     async def test_memory_decoding_and_conflicting_rows(self):
         self.assertEqual(bytes(memory_rows("10000000: 04030201 08070605\n").values()), bytes(range(1, 9)))
         with self.assertRaises(ValueError):

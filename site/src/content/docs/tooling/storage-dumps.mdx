@@ -254,6 +254,11 @@ uv run cmf-watch-utils storage analyze --nor ../captures/wp2-nor --nand ../captu
   error and last progress line, not the dump. The error includes framing and
   request context without captured contents. Guided collection disconnects
   before asking for confirmation, then reconnects and rechecks compatibility.
+- **Watch reported a debug-shell read failure:** the error includes a fixed
+  category such as `flash read fail` or `malloc fail`. Keep the last progress
+  line and the request address when reporting it. Error phrases in the printable
+  column of a memory-dump row are firmware data and are not treated as failures.
+  A real reported failure stops collection without committing the current page.
 - **Runtime-log restoration required:** run storage restore-log with the
   original watch and capture directory before continuing.
 - **Resume boundary differs:** start a new directory. Do not combine pages
