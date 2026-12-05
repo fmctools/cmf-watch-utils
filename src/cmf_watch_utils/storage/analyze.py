@@ -1,7 +1,8 @@
 from pathlib import Path
 
 from .formats import fat16, fat_files, sdfs_files
-from .profile import CODE, NAND_BYTES, NOR_BYTES, PHYSICAL_NAND_BYTES, PROFILE, digest, partitions
+from .profile import CODE, WP3_CODE, WP3_PROFILE, NAND_BYTES, NOR_BYTES, PHYSICAL_NAND_BYTES, PROFILE, digest, partitions, get_profile
+from .identity import nand_identity
 from .store import Capture, capture_lock
 
 ROLES = {"fw0_temp": "OTA staging", "fw0_boot": "Bootloader", "fw1_boot": "Secondary boot reservation",
@@ -11,9 +12,10 @@ ROLES = {"fw0_temp": "OTA staging", "fw0_boot": "Bootloader", "fw1_boot": "Secon
          "runtimel": "Runtime logs", "dstorage": "Device data", "coredump": "Crash data"}
 
 
-def source(path, region):
+def source(path, region, selected=None):
     path = Path(path)
-    size = NOR_BYTES if region == "nor" else NAND_BYTES
+    active = selected or get_profile()
+    size = active.nor_bytes if region == "nor" else active.nand_bytes
     metadata = None
     if path.is_dir():
         with capture_lock(path):
@@ -23,6 +25,10 @@ def source(path, region):
                 if capture.meta["region"] != region:
                     raise ValueError("Wrong capture region")
                 metadata = capture.meta
+                active = get_profile(metadata["profile"])
+                size = active.nor_bytes if region == "nor" else active.nand_bytes
+                if selected is not None and metadata["profile"] != selected.name:
+                    raise ValueError("Capture model does not match the selected storage profile")
                 data = (path / (region + ".bin")).read_bytes()
             finally:
                 capture.close()
@@ -37,7 +43,14 @@ def source(path, region):
               "bytes": size, "sha256": digest(data),
               "chipId": metadata["evidence"].get(region + "ChipId") if metadata else None,
               "captureStarted": metadata["started"] if metadata else None,
-              "verifiedCollectorManifest": metadata is not None}
+              "verifiedCollectorManifest": metadata is not None,
+              "profile": metadata["profile"] if metadata else None}
+    identity = None
+    if metadata and region == "nand":
+        word = metadata["evidence"].get("nandChipId")
+        if word is not None:
+            identity = nand_identity(int(word, 16))
+    record["identity"] = identity
     return data, record
 
 
@@ -108,17 +121,28 @@ def partition_node(part, blob, names):
     return node
 
 
-def analyze(nor_path, nand_path, label="WP2 capture", names=False):
-    nor, nor_source = source(nor_path, "nor")
-    nand, nand_source = source(nand_path, "nand")
+def analyze(nor_path, nand_path, label=None, names=False, profile=None):
+    nor, nor_source = source(nor_path, "nor", get_profile(profile) if profile else None)
+    def matches(checks):
+        return all(digest(nor[0x24000 + address - 0x10000000:0x24000 + address - 0x10000000 + size]) == expected
+                   for address, size, expected in checks)
+    if profile is None:
+        profile = PROFILE if matches(CODE) else WP3_PROFILE if matches(WP3_CODE) else None
+    if profile is None:
+        raise ValueError("NOR code does not match a supported storage profile")
+    selected = get_profile(profile)
+    label = label if label is not None else ("WP2 capture" if selected.model == "wp2" else "WP3 capture")
+    nand, nand_source = source(nand_path, "nand", selected)
     if not label.strip() or len(label) > 120:
         raise ValueError("Device label must contain 1–120 characters")
-    for address, size, expected in CODE:
+    for address, size, expected in (CODE if selected.model == "wp2" else WP3_CODE):
         offset = 0x24000 + address - 0x10000000
         if digest(nor[offset:offset + size]) != expected:
-            raise ValueError("NOR code does not match the supported WP2 storage profile")
+            raise ValueError("NOR code does not match the selected storage profile")
+    if nor_source["profile"] not in (None, selected.name):
+        raise ValueError("NOR capture model does not match its code")
     table = nor[0x1000:0x1000 + 744]
-    parts = partitions(table)
+    parts = partitions(table, selected.name)
     chips = {}
     for space, data in (("nor", nor), ("nand", nand)):
         children = []
@@ -152,13 +176,26 @@ def analyze(nor_path, nand_path, label="WP2 capture", names=False):
                       "note": "Disjoint physical blocks managed by the FTL; not a contiguous free tail."}]},
                 {"name": "NOR", "bytes": NOR_BYTES, "kind": "firmware",
                  "note": "Separate system NOR chip 0.", "children": chips["nor"]}]}
+    identity = nand_source["identity"]
+    if identity:
+        tree["children"][0]["evidence"] = {
+            "Manufacturer": identity["manufacturer"] or "Unknown",
+            "Manufacturer ID": identity["manufacturerId"],
+            "Device ID bytes": identity["deviceIdBytes"],
+            "Cached driver word": identity["rawDriverWord"],
+            "Device lookup": identity["matchedDevice"] or "No documented match",
+            "Identification": identity["verification"]}
+    if selected.experimental:
+        tree["verification"] = "Experimental WP3 profile; stock firmware and emulator validation only"
+        tree["children"][0]["note"] = "Expected emulator-profile main capacity. Physical WP3 geometry has not been measured."
     def count(node):
         return 1 + sum(count(child) for child in node.get("children", []))
     return {"tree": tree, "nodes": count(tree), "captured": nor_source["captureStarted"] or "Not recorded",
             "view": "Captured device storage; not stock factory usage", "loaderContext": "Local dump preview",
             "stockPackage": {"file": "Not used", "sha256": None},
-            "capture": {"profile": PROFILE, "sources": [nor_source, nand_source],
+            "capture": {"profile": selected.name, "model": selected.model, "title": selected.title,
+                        "experimental": selected.experimental, "sources": [nor_source, nand_source],
                         "fileNamesIncluded": names, "captureIsAtomic": False,
-                        "geometrySource": "Verified WP2 profile; not inferred for other watches",
+                        "geometrySource": "Stock WP3 and QEMU model; physical geometry unverified" if selected.experimental else "Verified WP2 profile; not inferred for other watches",
                         "sourcePairing": "Caller-supplied NOR/NAND pair; same-device origin not established"},
             "verifiedImages": [], "regionAudit": []}

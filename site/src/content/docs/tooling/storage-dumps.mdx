@@ -1,10 +1,10 @@
 ---
 title: Storage dumps
-description: Capture supported Watch Pro 2 storage, resume reads and generate a separate offline Storage Explorer.
+description: Capture supported watch storage, resume reads and generate a separate offline Storage Explorer.
 ---
 
-These commands read the supported Watch Pro 2 storage layout over its existing
-Bluetooth debug service. They do not install firmware, reset the watch or
+These commands read supported watch storage through the existing Bluetooth
+debug service. They do not install firmware, reset the watch or
 write application files. NAND reads have a separate log-writeback requirement.
 
 The collector follows the read paths used for the saved hardware captures.
@@ -19,49 +19,115 @@ Bounded physical interruption/resume results are described below.
 | --- | ---: | --- |
 | NOR | 4 MiB | Raw-mapped system flash, including its partition table |
 | Logical NAND | 123 MiB | The NAND driver's translated address space |
-| NAND main capacity | 128 MiB | Verified profile capacity; not the logical dump size |
+| NAND main capacity | 128 MiB | Profile main capacity; WP3 is an emulator value, not a physical measurement |
 
-The wp2-1.0.0.73 profile checks selected firmware code regions, NAND chip ID
-0xcd7171cd, logical capacity, NOR capacity, the raw NOR mapping and the
-partition-table checksum before reading storage. These targeted compatibility
-checks do not establish whole-firmware identity or guarantee safety.
-An unsupported chip, firmware or mapping stops the collector. There is no
-force option. Watch 3 Pro and other hardware revisions need separately verified
-profiles.
+The default **wp2-1.0.0.73** profile has bounded physical validation with
+NAND ID 0xcd7171cd. The experimental **wp3-1.0.1.77** profile has stock-firmware
+and QEMU validation; physical Watch 3 Pro collection is unverified. See
+[WP3 storage and collection](/devices/cmf-watch-pro-3/storage/) for its scope.
+
+Each profile checks selected firmware code regions, logical geometry, raw NOR
+mapping and the partition-table checksum. These checks do not establish
+whole-firmware identity or guarantee safety. An unsupported chip, firmware or
+mapping stops capture; there is no force option. A read-only probe may report
+an unrecognized chip or logical geometry with captureSupported set to false.
+An identification-only result does not claim mapping or partition validation.
 
 The logical dump excludes physical FTL management blocks and spare/OOB bytes.
 It must not be labelled a full physical NAND image. Partitions and filesystem
 mounts are subdivisions of a chip, not additional NAND chips.
 
-## Prepare
+## Guided collection
 
-Follow [host setup](/getting-started/setup/), then run commands from the
-repository root. Replace WATCH_ADDRESS with the identifier shown by:
-
-~~~sh
-uv run python tools/cmf_watch.py scan
-~~~
-
-Keep captures outside the repository, for example in a new captures directory
-beside it. Allow at least twice the region size, plus filesystem overhead, for
-the page database and exported binary.
-
-Disconnect other Bluetooth clients if they hold the watch connection. Leave
-the normal watch face showing and avoid changing files during capture.
-NOR and NAND are acquired separately while the watch runs: this is not an
-atomic snapshot.
-
-Check compatibility:
+After [host setup](/getting-started/setup/), run this from the repository root:
 
 ~~~sh
-uv run cmf-watch-utils storage probe --address WATCH_ADDRESS
+uv run cmf-watch-utils storage collect
 ~~~
 
-The result records capacities, NAND chip ID, partition boundaries and hashes
+The collector finds nearby supported watches and asks which one to use when
+more than one is available. It selects the model profile, checks the running
+firmware and storage mapping, and identifies the NAND chip before reading storage.
+
+Choose **Quick test** for the first attempt. It saves and verifies up to eight
+new pages from each region. This is a connection and reader check, not a full
+dump or a full storage map. Choose **Full collection** to collect both regions,
+verify their exported binaries and generate an offline Storage Explorer.
+
+Before NAND collection, the prompt explains that existing dirty log pages may
+be written back and runtime logging is temporarily paused. Collection only starts
+after consent. It does not install firmware, reset the watch or edit its files.
+
+Files go into a new dated folder under `cmf-watch-captures` in the user's home
+directory. The terminal prints the exact location. To choose another location:
+
+~~~sh
+uv run cmf-watch-utils storage collect --output ../captures/my-watch
+~~~
+
+Keep the normal watch face showing and avoid changing files during capture.
+Disconnect other Bluetooth clients if they hold the watch connection. NOR and
+NAND are read in sequence while the watch runs; this is not an atomic snapshot.
+A full collection may take hours. Allow about 400 MiB of free space for a new
+full collection, including page databases and exported binaries.
+
+### Progress and interruption
+
+The terminal shows the current stage, a progress bar, saved amount, transfer
+speed, elapsed time and ETA. Speed uses only newly collected pages; saved pages
+from a previous run do not inflate it. ETA appears after enough new data arrives
+and can change with Bluetooth performance. During a quick test, ETA refers to
+that test, not the entire dump. Narrow terminals show a shorter progress line.
+
+Press **Ctrl+C** to stop. Committed pages remain saved. The collector attempts
+to restore runtime logging before disconnecting. Run the same guided command
+again to select the watch and resume its unfinished collection. If a custom
+folder was used, repeat its `--output` option.
+
+Resume verifies saved hashes, firmware evidence and live boundary pages.
+It does not prove that every previously read byte is still unchanged. Start a
+new collection after a firmware update, reset or filesystem change. If logging
+recovery was interrupted, guided resume retries it before further collection.
+
+A completed collection prints the path to `explorer/index.html`; open it in a
+browser. The preview describes that capture and does not replace the published
+stock storage reference. Treat capture files and previews as private until reviewed.
+
+### Scripted use
+
+Interactive mode needs a terminal. For an unattended run, provide the watch
+identifier, collection mode and log-writeback consent explicitly:
+
+~~~sh
+uv run cmf-watch-utils storage collect --address WATCH_ADDRESS --full --allow-log-writeback --no-input --output ../captures/my-watch
+~~~
+
+Add `--resume` when continuing that folder. `--json` writes the final result to
+standard output. Progress and prompts use standard error. `--progress plain`
+uses periodic text without live redraws; `--progress off` hides progress while
+retaining warnings and completion messages. Redirected output defaults to plain
+progress automatically.
+
+## Advanced commands
+
+The commands below expose individual stages for diagnostics and existing scripts.
+They are not required for guided collection. Replace WATCH_ADDRESS with the
+Bluetooth identifier reported by `uv run python tools/cmf_watch.py scan`.
+The advanced commands default to the WP2 profile; use `--profile wp3-1.0.1.77`
+for the experimental WP3 profile.
+
+Check compatibility without collecting storage:
+
+~~~sh
+uv run cmf-watch-utils storage probe --address WATCH_ADDRESS --output wp2-device.json
+~~~
+
+The result is printed as JSON and saved to a new file when `--output` is supplied.
+It records profile capacities, NAND chip ID, partition boundaries and hashes
 of the partition table and mapping registers. A null NOR chip ID means that
 identity has not been established by this reader.
 
-## Capture NOR
+### Capture NOR
 
 ~~~sh
 uv run cmf-watch-utils storage dump --address WATCH_ADDRESS --region nor --output ../captures/wp2-nor
@@ -71,7 +137,7 @@ This reads the checked raw mapping rather than the application alias. Each
 2 KiB page is committed to SQLite with its SHA-256. A completed capture also
 produces nor.bin and its hash in capture.json.
 
-## Capture logical NAND
+### Capture logical NAND
 
 The stock NAND adapter can flush already-dirty runtime-log pages while loading
 a page into its cache. A strict zero-write capture is therefore not promised.
@@ -102,7 +168,7 @@ uv run cmf-watch-utils storage restore-log --address WATCH_ADDRESS --capture ../
 This restores logging only when the capture records an outstanding restore.
 An originally disabled logger stays disabled during a normal capture.
 
-## Resume and verify
+### Resume and verify
 
 Repeat the command with --resume, the same output directory and the same watch
 identifier. NAND still requires --allow-log-writeback.
@@ -130,7 +196,7 @@ uv run cmf-watch-utils storage verify --capture ../captures/wp2-nand
 This checks database pages and the exported binary against the manifest.
 It verifies saved-data integrity, not whether the watch was in factory state.
 
-## Preview in Storage Explorer
+### Preview in Storage Explorer
 
 Generate a separate preview from completed capture directories:
 
@@ -228,3 +294,27 @@ partition table still match. Different staging bytes alone do not establish
 a read failure. Compare live reads and saved page hashes within the same
 capture, and retain each source's own provenance instead of combining dumps
 from different dates into a claimed atomic snapshot.
+
+## Manufacturer tags
+
+Identification records preserve the raw driver word, its four bytes in
+little-endian order, manufacturer ID and device ID bytes. Known lookups include
+their source; unknown IDs retain null labels. Manufacturer names are not used
+to infer geometry or enable a dump profile. The matched device name describes
+an ID lookup, not an inspected package marking.
+
+The checked WP2 word 0xcd7171cd begins with CD 71 71. The Linux
+[FORESEE driver](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/1b49e363252632d0493546511a41a65ed1a6fbbb/drivers/mtd/nand/spi/foresee.c)
+maps manufacturer CD to FORESEE and device 71 71 to F35SQA001G. QEMU's WP3
+identity is synthetic and is documented separately.
+
+Tags appear in probe JSON, capture evidence and Explorer source metadata and
+NAND details. The JSON and Markdown downloads retain them. Raw files without
+collector metadata keep an unknown identity. Existing WP2 capture manifests
+remain readable and resumable when optional identification tags are added.
+
+For another supported model, select its profile for probe, dump and restore-log.
+Offline analysis can identify a supported profile from its checked NOR code,
+or accept an explicit --profile. A capture directory from another model is
+rejected rather than relabelled. Generated WP3 previews use their own download
+names and links; the published WP2 reference stays separate.

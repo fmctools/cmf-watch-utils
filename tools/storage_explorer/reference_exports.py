@@ -4,10 +4,11 @@ import json,hashlib,re,base64
 
 def make_structure(payload):
  records=[]
+ prefix="wp3-" if payload.get("capture",{}).get("model")=="wp3" else "wp2-"
  def visit(n,parent=None,path=(),inherited=None):
-  path=path+(n['name'],); key='/'.join(path); sid='wp2-'+hashlib.sha256(key.encode()).hexdigest()[:16]
+  path=path+(n['name'],); key='/'.join(path); sid=prefix+hashlib.sha256(key.encode()).hexdigest()[:16]
   # Paths may repeat labels at different offsets; offsets are part of identity where present.
-  if n.get('offset') is not None:sid='wp2-'+hashlib.sha256((key+'@'+str(n['offset'])).encode()).hexdigest()[:16]
+  if n.get('offset') is not None:sid=prefix+hashlib.sha256((key+'@'+str(n['offset'])).encode()).hexdigest()[:16]
   space=n.get('storage',inherited)
   if len(path)==2 and n['name']=='NAND':space='Physical NAND'
   if len(path)==2 and n['name']=='NOR':space='NOR'
@@ -27,7 +28,11 @@ def make_structure(payload):
  if payload.get("capture"):
   data.update(schemaVersion="1.1.0",analysisDate=None,capture=payload["capture"])
   data["scope"].update(stockFirmware="WP2 1.0.0.73 storage profile",stockPackageSha256=None,personalValuesIncluded=payload["capture"]["fileNamesIncluded"],installedAppsIncluded=True)
+  if payload["capture"].get("model")=="wp3":
+   data["model"]={"id":"cmf-watch-pro-3","name":"CMF Watch 3 Pro"}
+   data["scope"]["stockFirmware"]="WP3 1.0.1.77 storage profile; physical geometry unverified"
   data["interpretation"]=["Captured contents, not stock factory usage.","Every range has its own address space; partitions and mounts are not additional chips.","Logical NAND is an FTL view; physical management blocks and OOB were not captured.","Free space is reported only for a consistent parsed filesystem; FF gaps are not free file space.","The capture spans time and may contain live changes."]
+  if payload["capture"].get("experimental"):data["interpretation"].append("WP3 capacities describe the emulator profile; physical hardware geometry remains unverified.")
  ids={n['id']:n for n in records};assert len(ids)==len(records)
  for n in records:
   if n['children']:assert sum(ids[c]['sizeBytes']for c in n['children'])==n['sizeBytes']
@@ -58,10 +63,11 @@ def make_markdown(data):
 
 def build_exports(payload,template,out):
  data=make_structure(payload);schema=make_schema();md=capture_markdown(data) if payload.get("capture") else make_markdown(data)
- if payload.get("capture"):template=capture_template(template)
+ if payload.get("capture"):template=capture_template(template,payload)
  theme=(out/'editor-theme.css').read_text(encoding='utf-8').replace('__LILEX_FONT_DATA__',base64.b64encode((out/'assets/Lilex.ttf').read_bytes()).decode())
  if payload.get('capture'):
   poster=(out/'poster-exports.js').read_text(encoding='utf-8').replace('Storage reference based on stock firmware 1.0.0.73 and independently verified hardware evidence.','Captured storage from supplied dumps; physical NAND management bytes were not captured.').replace('Whole device · stock firmware 1.0.0.73','Whole device · captured storage')
+  if payload["capture"].get("model")=="wp3":poster=poster.replace("Watch Pro 2","Watch 3 Pro").replace("WATCH PRO 2","WATCH 3 PRO").replace("wp2-","wp3-")
   (out/'poster-exports.js').write_text(poster,encoding='utf-8')
  template=template.replace('__EDITOR_STYLES__',theme).replace('__POSTER_EXPORT_JS__',(out/'poster-exports.js').read_text(encoding='utf-8'))
  def safe(value):return json.dumps(value,ensure_ascii=True).replace('<','\\u003c')
@@ -69,12 +75,13 @@ def build_exports(payload,template,out):
  assert all(token not in html for token in ['__STORAGE_DATA__','__STRUCTURE_DATA__','__REFERENCE_MARKDOWN__','__SCHEMA_DATA__'])
  (out/'index.html').write_text(html,encoding='utf-8',newline='\n')
  dest=out/'downloads';dest.mkdir(exist_ok=True)
- (dest/'wp2-storage-structure.v1.json').write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
- (dest/'wp2-storage-structure.schema.json').write_text(json.dumps(schema,indent=2),encoding='utf-8',newline='\n')
- (dest/'wp2-storage-reference.md').write_text(md,encoding='utf-8',newline='\n')
+ stem='wp3' if payload.get('capture',{}).get('model')=='wp3' else 'wp2'
+ (dest/(stem+'-storage-structure.v1.json')).write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+ (dest/(stem+'-storage-structure.schema.json')).write_text(json.dumps(schema,indent=2),encoding='utf-8',newline='\n')
+ (dest/(stem+'-storage-reference.md')).write_text(md,encoding='utf-8',newline='\n')
  standalone=re.sub(r'@font-face\s*\{[^}]*\}',lambda m:m[0]if'data:'in m[0]else'',html)
- standalone=standalone.replace('href="/devices/cmf-watch-pro-2/internals/storage/"', 'href="https://cmf.arnv.dev/devices/cmf-watch-pro-2/internals/storage/"')
- (dest/'wp2-storage-viewer.html').write_text(standalone,encoding='utf-8',newline='\n')
+ standalone=re.sub(r'href="(/devices/[^"]+)"',lambda m:'href="https://cmf.arnv.dev'+m[1]+'"',standalone)
+ (dest/(stem+'-storage-viewer.html')).write_text(standalone,encoding='utf-8',newline='\n')
  assert "url('./assets/mono.ttf')" not in standalone
  return {'nodes':len(data['nodes']),'stableIdsUnique':len({x['id']for x in data['nodes']})==len(data['nodes']),'rangesAndParentSumsValid':True,'files':[p.name for p in dest.iterdir()if p.is_file()]}
 
@@ -88,11 +95,12 @@ def make_schema():
  for key in ('personalValuesIncluded','installedAppsIncluded'):
   scope[key]={'type':'boolean'}
  schema['properties']['capture']={'type':'object'}
+ schema['properties']['nodes']['items']['properties']['id']['pattern']='^wp[23]-[0-9a-f]{16}$'
  return schema
 
 
 def capture_markdown(data):
- lines=['# CMF Watch Pro 2 — captured storage','',
+ lines=['# '+data['model']['name']+' — captured storage','',
         'This preview describes the supplied dumps, separate from the stock reference.',
         '', 'Profile: '+data['capture']['profile']+'.',
         'The capture spans time. Physical NAND management blocks and OOB were not acquired.',
@@ -100,6 +108,11 @@ def capture_markdown(data):
         '', '## Sources', '']
  for source in data['capture']['sources']:
   lines += [f"- {source['id']}: {source['view']}, {source['bytes']} bytes; SHA-256 {source['sha256']}."]
+  identity=source.get('identity')
+  if identity:
+   lines += ['  Manufacturer: '+(identity['manufacturer'] or 'Unknown')+' ('+identity['manufacturerId']+'). Device bytes: '+identity['deviceIdBytes']+'. Cached word: '+identity['rawDriverWord']+'.',
+             '  Identification: '+identity['verification']+'.',
+             '  Lookup source: '+(identity['lookupSource'] or 'No documented match')+'.']
  lines += ['', '## Structure', '', '~~~text']
  for n in data['nodes']:
   lines.append('  '*(len(n['path'])-1)+n['name']+' — '+str(n['sizeBytes'])+' bytes')
@@ -113,10 +126,13 @@ def capture_markdown(data):
  return '\n'.join(lines)
 
 
-def capture_template(template):
+def capture_template(template,payload=None):
  template=template.replace("free:[", "files:['Allocated files','#58709c'],free:[")
  template=template.replace("['faces','animations','fonts','artwork','resources','firmware','filesystem','metadata','reserved','unknown']", "['faces','animations','fonts','artwork','resources','firmware','filesystem','files','free','metadata','reserved','unknown']")
- template=template.replace('Firmware reference 1.0.0.73','Captured storage · WP2 1.0.0.73 profile')
+ if payload and payload.get('capture',{}).get('model')=='wp3':
+  template=template.replace('Watch Pro 2','Watch 3 Pro').replace('/devices/cmf-watch-pro-2/internals/storage/','/devices/cmf-watch-pro-3/storage/').replace('WP2','WP3').replace('1.0.0.73','1.0.1.77').replace('wp2-storage','wp3-storage')
+  template=template.replace('Firmware reference 1.0.1.77','Captured storage · experimental WP3 profile')
+ else:template=template.replace('Firmware reference 1.0.0.73','Captured storage · WP2 1.0.0.73 profile')
  template=template.replace('stock firmware resources, with downloadable storage references.',
                            'captured contents, with downloadable storage metadata.')
  template=re.sub(r'<p>Firmware files come from the stock .*?</p>',

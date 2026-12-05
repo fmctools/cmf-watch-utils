@@ -1,0 +1,108 @@
+---
+title: Storage and collection
+description: Stock firmware storage access, NAND identification and experimental Watch 3 Pro collection in QEMU.
+---
+
+Watch 3 Pro stock firmware 1.0.1.77 exposes the same Bluetooth debug service
+used by the Watch Pro 2 collector. Its read paths have different code and RAM
+addresses, so the WP2 profile must not be reused.
+
+The experimental profile is named **wp3-1.0.1.77**. It has been checked against
+the stock application and exercised in QEMU. No physical Watch 3 Pro dump has
+been acquired with it.
+
+## What is verified
+
+The profile verifies selected stock code regions, the cached NAND ID, logical
+sector count, NOR mapping and the active partition table before collection.
+The code checks cover the shell read handler, NAND identification and capacity
+routines, the cache adapter, its device/API descriptors, and runtime-log control.
+
+QEMU tests cover bounded NOR and logical-NAND capture/resume, preservation of
+saved pages, runtime-log pause/restore and repeated NAND reads. A 2 KiB
+resource page read through the stock NAND adapter matched the corresponding
+resource data from the stock OTA package exactly.
+
+These tests do not establish physical flash capacity, manufacturer, wear,
+bad-block state or radio reliability on a real Watch 3 Pro.
+
+## NAND identification
+
+The probe exports the cached driver word, all four bytes in little-endian
+order, manufacturer ID, device ID bytes and the source used to look up their
+meaning. Unknown manufacturers and device IDs retain their raw values rather
+than receiving a guessed name.
+
+In QEMU, the cached word is **0x0021aaef**, corresponding to bytes
+**ef aa 21 00**. The virtual NAND advertises a Winbond W25N01GV-class identity.
+This identity is implemented by the emulator; it is not a measurement of the
+chip fitted to a physical Watch 3 Pro.
+
+The Linux [Winbond SPI NAND driver](https://github.com/torvalds/linux/blob/master/drivers/mtd/nand/spi/winbond.c)
+maps manufacturer EF and device AA 21 to W25N01GV.
+An ID match is separate from checking the package marking and does not, by
+itself, validate another chip's geometry or driver compatibility.
+
+## Storage model and limits
+
+The current emulator models 4 MiB of NOR and a 128 MiB NAND main array.
+The stock driver exposes 251,904 sectors of 512 bytes, or 123 MiB of logical
+NAND, in that environment.
+
+The emulator fixture supplies an ACPT partition table. The collector reads it
+from the running guest and validates its checksum and bounds; it does not
+substitute the WP2 reference table. An emulator fixture table is not a captured
+partition table from physical hardware.
+
+The collector reads raw-mapped NOR and FTL-translated NAND. Physical NAND
+management blocks and spare/OOB bytes are outside this collection path.
+Unpartitioned or erased ranges are not classified as free file storage.
+
+## Read-path differences from WP2
+
+| Firmware detail | WP2 1.0.0.73 | WP3 1.0.1.77 |
+| --- | --- | --- |
+| Cached NAND ID | 0x3802A1A4 | 0x38043D00 |
+| Logical sector count | 0x3802A1A8 | 0x38043D04 |
+| Cache slot headers | 0x38025534, 0x38025D3C | 0x3803F084, 0x3803F88C |
+| Runtime-log context pointer | 0x38038EDC | 0x380522A4 |
+| Log-control byte within context | +0x14 | +0x28 |
+
+These addresses belong to the checked stock builds. They are not public
+firmware APIs and must not be carried across versions without verification.
+
+Both cache adapters expose 2 KiB payloads. The collector requires a valid,
+clean cache entry for the requested sector and checks its tag again after
+reading the payload. A missing or changed entry is a failure, not an empty page.
+
+## Commands and exports
+
+The [storage dump guide](/tooling/storage-dumps/) covers setup, explicit NAND
+log-writeback consent, interruption/resume, restoration and offline previews.
+For guided watch selection, compatibility checks and collection:
+
+~~~sh
+uv run cmf-watch-utils storage collect
+~~~
+
+The guided command selects the model profile from the advertised watch name
+and then verifies the firmware and hardware. For an identification-only check,
+select the WP3 profile explicitly:
+
+~~~sh
+uv run cmf-watch-utils storage probe --profile wp3-1.0.1.77 --address WATCH_ADDRESS --output wp3-device.json
+~~~
+
+The JSON is written to a new file. A read-only probe can report an unrecognized
+chip ID for compatible firmware, with captureSupported set to false. If the
+logical geometry also differs, it exports identification without claiming that
+mapping or partition checks passed. Dumping still requires the separately
+supported identity and geometry.
+
+Complete compatible captures can be opened in a separate Storage Explorer
+preview. Manufacturer tags are preserved in its JSON, Markdown and offline
+HTML. Raw dump files without identification metadata remain unlabelled;
+the watch model is not used to guess a manufacturer.
+
+WP3 previews use their own title, links, node IDs and download names. They
+remain separate from the published WP2 storage reference.
