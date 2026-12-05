@@ -248,6 +248,12 @@ uv run cmf-watch-utils storage analyze --nor ../captures/wp2-nor --nand ../captu
   remain in the database; the incomplete page is not committed. A timeout
   identifies the read command without printing captured contents. Repeated
   failures need read-path investigation.
+- **Invalid debug-shell frame:** the receive stream is incomplete or does not
+  match the expected framing. Stop and resume the same collection; the collector
+  does not guess where the next frame starts. If it repeats, report the full
+  error and last progress line, not the dump. The error includes framing and
+  request context without captured contents. Guided collection disconnects
+  before asking for confirmation, then reconnects and rechecks compatibility.
 - **Runtime-log restoration required:** run storage restore-log with the
   original watch and capture directory before continuing.
 - **Resume boundary differs:** start a new directory. Do not combine pages

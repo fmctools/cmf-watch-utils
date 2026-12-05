@@ -20,22 +20,33 @@ class LogFrames:
     def __init__(self):
         self.buffer = bytearray()
         self.queue = asyncio.Queue()
+        self.error = None
+        self.offset = 0
+        self.previous = None
 
     def notify(self, sender, data):
+        if self.error is not None:
+            return
         self.buffer.extend(data)
         try:
             while len(self.buffer) >= 5:
                 service, command, kind, size = struct.unpack_from("<BBBH", self.buffer)
                 if service != 0x1d or kind != 0x81 or size > 4096:
-                    raise ValueError("Invalid debug-shell frame")
+                    reason = "service" if service != 0x1d else "parameter type" if kind != 0x81 else "length"
+                    previous = "none" if self.previous is None else f"command {self.previous[0]:#04x}, length {self.previous[1]}"
+                    raise ValueError(f"Invalid debug-shell frame: unexpected {reason}; stream offset {self.offset}; "
+                                     f"notification length {len(data)}; previous frame {previous}. Reconnect and resume")
                 if len(self.buffer) < 5 + size:
                     break
                 body = bytes(self.buffer[5:5 + size])
                 del self.buffer[:5 + size]
+                self.offset += 5 + size
+                self.previous = (command, size)
                 if self.queue.qsize() >= 2048:
                     raise ValueError("Debug-shell receive queue overflow")
                 self.queue.put_nowait((command, body))
         except ValueError as error:
+            self.error = error
             self.buffer.clear()
             while not self.queue.empty():
                 self.queue.get_nowait()
@@ -120,6 +131,8 @@ class Shell:
                 return text
 
     def drain(self):
+        if self.frames.error is not None:
+            raise self.frames.error
         while not self.frames.queue.empty():
             self.frames.queue.get_nowait()
 
@@ -149,12 +162,12 @@ class Shell:
         wire = struct.pack("<BBBH", 0x1d, 0x10, 0x81, len(body)) + body
         if len(wire) > 244:
             raise ValueError("Oversized debug-shell batch")
-        self.drain()
-        await self.send(wire)
         try:
+            self.drain()
+            await self.send(wire)
             return await self.collect(expect)
-        except TimeoutError as error:
-            raise TimeoutError(str(error) + "; request: " + "; ".join(commands)) from None
+        except (TimeoutError, ValueError) as error:
+            raise type(error)(str(error) + "; request: " + "; ".join(commands)) from None
 
     @staticmethod
     def check_memory(address, size):
