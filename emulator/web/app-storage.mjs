@@ -9,24 +9,36 @@ function crc32(bytes) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
+function validateWidgetIcons(trailer) {
+  if (trailer.length < 12) throw Error('Widget icon trailer is truncated.');
+  const data = view(trailer);
+  const count = trailer[5];
+  if (new TextDecoder().decode(trailer.subarray(0, 4)) !== 'WP2W' ||
+      trailer[4] !== 1 || count < 1 || count > 16 || trailer[6] !== 40 || trailer[7] !== 0 ||
+      trailer.length !== 12 + count * 40 * 40 * 3 ||
+      crc32(trailer.subarray(12)) !== data.getUint32(8, true)) throw Error('Invalid widget icon trailer.');
+}
+
 export function validateAppPackage(bytes, kind = 0) {
   if (bytes.length < 64) throw Error('App package is truncated.');
   const data = view(bytes);
   const size = data.getUint32(36, true);
   const entry = data.getUint32(40, true);
   const relocations = data.getUint32(44, true);
+  const bodyEnd = 64 + size + relocations * 4;
   if (new TextDecoder().decode(bytes.subarray(0, 4)) !== 'WP2A' ||
       data.getUint16(4, true) !== 1 || bytes[6] !== kind || bytes[7] > 3 ||
-      !size || size > (kind ? 65536 : 131072) || entry >= size ||
-      bytes.length !== 64 + size + relocations * 4 || bytes.subarray(56, 64).some(Boolean) ||
+      !size || size > 131072 || entry >= size || relocations > Math.floor(size / 4) ||
+      bytes.length < bodyEnd || (kind !== 0 && bytes.length !== bodyEnd) || bytes.subarray(56, 64).some(Boolean) ||
       crc32(bytes.subarray(0, 52)) !== data.getUint32(52, true) ||
-      crc32(bytes.subarray(64)) !== data.getUint32(48, true)) throw Error('Invalid or incompatible app package.');
+      crc32(bytes.subarray(64, bodyEnd)) !== data.getUint32(48, true)) throw Error('Invalid or incompatible app package.');
   let previous = -1;
   for (let index = 0; index < relocations; index++) {
     const offset = data.getUint32(64 + size + index * 4, true);
     if (offset <= previous || offset + 4 > size) throw Error('Invalid app relocation table.');
     previous = offset;
   }
+  if (bytes.length > bodyEnd) validateWidgetIcons(bytes.subarray(bodyEnd));
   return bytes;
 }
 
