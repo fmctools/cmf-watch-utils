@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import struct
 import zlib
@@ -66,11 +66,26 @@ PROFILES = {
 }
 
 
-def get_profile(name=PROFILE):
+def get_profile(name=PROFILE, evidence=None):
     try:
-        return PROFILES[name]
+        selected = PROFILES[name]
     except KeyError:
         raise ValueError("Unsupported storage profile") from None
+    if evidence is None:
+        return selected
+    if not isinstance(evidence, dict):
+        raise ValueError("Invalid storage evidence")
+    logical = evidence.get("logicalNandBytes", selected.nand_bytes)
+    if type(logical) is not int or logical <= 0:
+        raise ValueError("Invalid NAND logical geometry")
+    chip = evidence.get("nandChipId")
+    if (name == WP3_PROFILE and logical == 246 * 1048576 and
+            chip in (None, "0x3200320b")):
+        return replace(selected, nand_bytes=246 * 1048576,
+                       physical_nand_bytes=256 * 1048576, chip_ids=(0x3200320b,))
+    if logical != selected.nand_bytes:
+        raise ValueError("Unsupported NAND logical geometry or chip/geometry combination")
+    return selected
 
 
 def code_checks(name=PROFILE):
@@ -82,8 +97,8 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def partitions(data, profile=PROFILE):
-    selected = get_profile(profile)
+def partitions(data, profile=PROFILE, evidence=None):
+    selected = get_profile(profile, evidence)
     if len(data) < 16 or data[:4] != b"ACPT":
         raise ValueError("Missing ACPT partition table")
     major, minor, size, count, entry_size = struct.unpack_from("<BBHHH", data, 4)
@@ -132,8 +147,14 @@ async def check_firmware(shell, profile=PROFILE, require_supported_chip=True):
     sectors = struct.unpack("<I", await shell.memory(selected.sector_address, 4))[0]
     chip = struct.unpack("<I", await shell.memory(selected.chip_address, 4))[0]
     identity = nand_identity(chip)
+    geometry = {"nandChipId": f"0x{chip:08x}", "logicalNandBytes": sectors * 512}
+    try:
+        selected = get_profile(profile, geometry)
+        geometry_supported = True
+    except ValueError:
+        geometry_supported = False
     supported_chip = chip in selected.chip_ids
-    if sectors * 512 != selected.nand_bytes:
+    if not geometry_supported:
         if require_supported_chip:
             raise ValueError("Unsupported NAND logical geometry")
         return {"profile": selected.name, "firmwareCheck": "verified code regions, not a whole-application hash",
@@ -149,10 +170,11 @@ async def check_firmware(shell, profile=PROFILE, require_supported_chip=True):
     if (selected.raw_nor | 0x1f, 0) not in struct.iter_unpack("<II", mapping):
         raise ValueError("Verified raw NOR mapping is not present")
     table = await read_range(shell, 0x11800000, 744)
-    entries = partitions(table, profile)
+    entries = partitions(table, profile, geometry)
     if (await shell.memory(selected.raw_nor + 0x1000, 64) != table[:64] or
             await shell.memory(selected.raw_nor + 0x24000, 64) != await shell.memory(0x10000000, 64)):
         raise ValueError("NOR mapping identity check failed")
+    shell.profile = selected
     return {"profile": selected.name, "firmwareCheck": "verified code regions, not a whole-application hash",
             "partitionTableSha256": digest(table), "mappingSha256": digest(mapping),
             "nandChipId": f"0x{chip:08x}", "norChipId": None,

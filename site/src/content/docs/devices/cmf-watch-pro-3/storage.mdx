@@ -8,8 +8,8 @@ used by the Watch Pro 2 collector. Its read paths have different code and RAM
 addresses, so the WP2 profile must not be reused.
 
 The experimental profile is named **wp3-1.0.1.77**. It has been checked against
-the stock application and exercised in QEMU. No physical Watch 3 Pro dump has
-been acquired with it.
+the stock application and exercised in QEMU. Physical identification has reported an XTX NAND variant with 246 MiB of
+logical capacity. A complete physical Watch 3 Pro dump has not yet been verified.
 
 ## What is verified
 
@@ -23,8 +23,9 @@ saved pages, runtime-log pause/restore and repeated NAND reads. A 2 KiB
 resource page read through the stock NAND adapter matched the corresponding
 resource data from the stock OTA package exactly.
 
-These tests do not establish physical flash capacity, manufacturer, wear,
-bad-block state or radio reliability on a real Watch 3 Pro.
+Emulator tests do not establish physical capacity, wear, bad-block state or
+radio reliability. Live identification establishes the reported driver ID
+and logical sector count; it does not read every physical block.
 
 ## NAND identification
 
@@ -43,16 +44,32 @@ maps manufacturer EF and device AA 21 to W25N01GV.
 An ID match is separate from checking the package marking and does not, by
 itself, validate another chip's geometry or driver compatibility.
 
-## Storage model and limits
+## Storage variants and limits
 
-The current emulator models 4 MiB of NOR and a 128 MiB NAND main array.
-The stock driver exposes 251,904 sectors of 512 bytes, or 123 MiB of logical
-NAND, in that environment.
+The collector selects a capacity only for a recognized chip/geometry pair.
+Both variants use the `wp3-1.0.1.77` firmware profile and the same read commands.
 
-The emulator fixture supplies an ACPT partition table. The collector reads it
-from the running guest and validates its checksum and bounds; it does not
-substitute the WP2 reference table. An emulator fixture table is not a captured
-partition table from physical hardware.
+| Variant | Cached driver ID | Logical capacity | Main-array capacity in the profile |
+| --- | --- | --- | --- |
+| QEMU Winbond fixture | `0x0021aaef` | 123 MiB / 251,904 sectors | 128 MiB, supplied by the emulator |
+| Reported physical XTX variant | `0x3200320b` | 246 MiB / 503,808 sectors | 256 MiB, from the chip-ID lookup |
+
+The XTX report contains bytes `0b 32 00 32`. The Linux
+[XTX SPI NAND driver](https://github.com/torvalds/linux/blob/master/drivers/mtd/nand/spi/xtx.c)
+identifies manufacturer `0B`, device `32` as **XT26G02D**, with a 256 MiB main
+array. The collector retains all four cached bytes. The chip's package marking
+and full physical address range have not been inspected.
+
+A matching ID alone does not enable collection. Firmware code checks, the
+reported logical capacity, raw NOR mapping, partition-table checksum and all
+partition bounds must pass. Other chip/capacity combinations stop at identification.
+There is no force option. The reported NOR capacity remains subject to its
+mapping checks; it is not inferred from the NAND ID.
+
+Capture, resume, progress totals and Storage Explorer use the selected logical
+capacity. A 246 MiB capture is not truncated to the emulator's 123 MiB layout.
+The difference between logical and profile main-array capacity is labelled as
+uncaptured FTL-managed capacity, not free file space or a contiguous tail.
 
 The collector reads raw-mapped NOR and FTL-translated NAND. Physical NAND
 management blocks and spare/OOB bytes are outside this collection path.

@@ -25,7 +25,7 @@ def source(path, region, selected=None):
                 if capture.meta["region"] != region:
                     raise ValueError("Wrong capture region")
                 metadata = capture.meta
-                active = get_profile(metadata["profile"])
+                active = get_profile(metadata["profile"], metadata.get("evidence"))
                 size = active.nor_bytes if region == "nor" else active.nand_bytes
                 if selected is not None and metadata["profile"] != selected.name:
                     raise ValueError("Capture model does not match the selected storage profile")
@@ -33,6 +33,9 @@ def source(path, region, selected=None):
             finally:
                 capture.close()
     else:
+        if region == "nand":
+            active = get_profile(active.name, {"logicalNandBytes": path.stat().st_size})
+            size = active.nand_bytes
         if path.stat().st_size != size:
             raise ValueError(f"Expected {size} bytes of {'raw-mapped NOR' if region == 'nor' else 'logical NAND'}")
         data = path.read_bytes()
@@ -44,7 +47,8 @@ def source(path, region, selected=None):
               "chipId": metadata["evidence"].get(region + "ChipId") if metadata else None,
               "captureStarted": metadata["started"] if metadata else None,
               "verifiedCollectorManifest": metadata is not None,
-              "profile": metadata["profile"] if metadata else None}
+              "profile": metadata["profile"] if metadata else None,
+              "logicalNandBytes": active.nand_bytes if metadata else None}
     identity = None
     if metadata and region == "nand":
         word = metadata["evidence"].get("nandChipId")
@@ -133,6 +137,9 @@ def analyze(nor_path, nand_path, label=None, names=False, profile=None):
     selected = get_profile(profile)
     label = label if label is not None else ("WP2 capture" if selected.model == "wp2" else "WP3 capture")
     nand, nand_source = source(nand_path, "nand", selected)
+    selected = get_profile(profile, {"logicalNandBytes": len(nand), "nandChipId": nand_source["chipId"]})
+    if nor_source.get("logicalNandBytes") not in (None, len(nand)):
+        raise ValueError("NOR and NAND captures describe different logical capacities")
     if not label.strip() or len(label) > 120:
         raise ValueError("Device label must contain 1–120 characters")
     for address, size, expected in (CODE if selected.model == "wp2" else WP3_CODE):
@@ -142,7 +149,7 @@ def analyze(nor_path, nand_path, label=None, names=False, profile=None):
     if nor_source["profile"] not in (None, selected.name):
         raise ValueError("NOR capture model does not match its code")
     table = nor[0x1000:0x1000 + 744]
-    parts = partitions(table, selected.name)
+    parts = partitions(table, selected.name, {"logicalNandBytes": len(nand), "nandChipId": nand_source["chipId"]})
     chips = {}
     for space, data in (("nor", nor), ("nand", nand)):
         children = []
@@ -162,19 +169,19 @@ def analyze(nor_path, nand_path, label=None, names=False, profile=None):
                              "note": ("All bytes are FF. " if tail.count(255) == len(tail) else "Contains non-FF bytes. ") +
                                      "This is not verified free or reusable storage."})
         chips[space] = children
-    tree = {"name": label, "bytes": NOR_BYTES + PHYSICAL_NAND_BYTES, "kind": "data",
-            "verification": "WP2 storage profile and supplied capture",
+    tree = {"name": label, "bytes": selected.nor_bytes + selected.physical_nand_bytes, "kind": "data",
+            "verification": "Selected storage profile and supplied capture",
             "note": "Captured storage view. Original stock research remains a separate reference.",
             "children": [
-                {"name": "NAND", "bytes": PHYSICAL_NAND_BYTES, "kind": "data",
-                 "note": "Main-area capacity from the WP2 profile; logical dump does not include physical management blocks or OOB.",
+                {"name": "NAND", "bytes": selected.physical_nand_bytes, "kind": "data",
+                 "note": "Main-area capacity from the selected profile; logical dump does not include physical management blocks or OOB.",
                  "children": [
-                     {"name": "Logical NAND", "bytes": NAND_BYTES, "kind": "data",
+                     {"name": "Logical NAND", "bytes": selected.nand_bytes, "kind": "data",
                       "note": "FTL-translated view of NAND chip 0, not an additional chip.", "children": chips["nand"]},
-                     {"name": "FTL-managed capacity (not captured)", "bytes": PHYSICAL_NAND_BYTES - NAND_BYTES,
+                     {"name": "FTL-managed capacity (not captured)", "bytes": selected.physical_nand_bytes - selected.nand_bytes,
                       "kind": "reserved", "verification": "Profile capacity difference; raw contents not acquired",
                       "note": "Disjoint physical blocks managed by the FTL; not a contiguous free tail."}]},
-                {"name": "NOR", "bytes": NOR_BYTES, "kind": "firmware",
+                {"name": "NOR", "bytes": selected.nor_bytes, "kind": "firmware",
                  "note": "Separate system NOR chip 0.", "children": chips["nor"]}]}
     identity = nand_source["identity"]
     if identity:
@@ -187,7 +194,7 @@ def analyze(nor_path, nand_path, label=None, names=False, profile=None):
             "Identification": identity["verification"]}
     if selected.experimental:
         tree["verification"] = "Experimental WP3 profile; stock firmware and emulator validation only"
-        tree["children"][0]["note"] = "Expected emulator-profile main capacity. Physical WP3 geometry has not been measured."
+        tree["children"][0]["note"] = "Profile main capacity from the chip-ID lookup; full physical capacity has not been measured."
     def count(node):
         return 1 + sum(count(child) for child in node.get("children", []))
     return {"tree": tree, "nodes": count(tree), "captured": nor_source["captureStarted"] or "Not recorded",
@@ -196,6 +203,6 @@ def analyze(nor_path, nand_path, label=None, names=False, profile=None):
             "capture": {"profile": selected.name, "model": selected.model, "title": selected.title,
                         "experimental": selected.experimental, "sources": [nor_source, nand_source],
                         "fileNamesIncluded": names, "captureIsAtomic": False,
-                        "geometrySource": "Stock WP3 and QEMU model; physical geometry unverified" if selected.experimental else "Verified WP2 profile; not inferred for other watches",
+                        "geometrySource": "Reported logical capacity and selected WP3 variant; full physical capacity unverified" if selected.experimental else "Verified WP2 profile; not inferred for other watches",
                         "sourcePairing": "Caller-supplied NOR/NAND pair; same-device origin not established"},
             "verifiedImages": [], "regionAudit": []}

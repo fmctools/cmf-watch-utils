@@ -68,8 +68,9 @@ uv run cmf-watch-utils storage collect --output ../captures/my-watch
 Keep the normal watch face showing and avoid changing files during capture.
 Disconnect other Bluetooth clients if they hold the watch connection. NOR and
 NAND are read in sequence while the watch runs; this is not an atomic snapshot.
-A full collection may take hours. Allow about 400 MiB of free space for a new
-full collection, including page databases and exported binaries.
+A full collection may take hours. Allow about 400 MiB for a 123 MiB logical-NAND device, or 800 MiB for a
+246 MiB device, including page databases and exported binaries. The collector
+checks space using the detected supported capacity.
 
 ### Progress and interruption
 
@@ -107,6 +108,11 @@ standard output. Progress and prompts use standard error. `--progress plain`
 uses periodic text without live redraws; `--progress off` hides progress while
 retaining warnings and completion messages. Redirected output defaults to plain
 progress automatically.
+
+The supported WP3 XTX variant reports **246 MiB** of logical NAND. The same
+guided command selects that capacity automatically after compatibility checks;
+no model-specific command or force option is required. See
+[WP3 storage variants](/devices/cmf-watch-pro-3/storage/#storage-variants-and-limits).
 
 ## Advanced commands
 

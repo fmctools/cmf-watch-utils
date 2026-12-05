@@ -271,6 +271,8 @@ async def collect_job(args, reporter, watch, root, plan):
             if not evidence.get("captureSupported", False):
                 reporter.finish(f"Identification saved to {report_path}. This hardware is not supported for collection.")
                 return {"status": "unsupported", "identification": str(report_path), "directory": str(root)}
+            selected = get_profile(watch.profile, evidence)
+            reporter.message(f"Logical NAND: {selected.nand_bytes / 1048576:g} MiB")
             if selected.experimental:
                 reporter.message("WP3 collection is experimental: verified with stock firmware in QEMU, not on physical WP3 hardware.")
             pending = root / "nand" / "capture.json"
