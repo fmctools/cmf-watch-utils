@@ -54,7 +54,7 @@ def capture_lock(directory):
 
 class Capture:
     def __init__(self, directory, region=None, address=None, evidence=None, resume=False, profile=PROFILE):
-        selected = get_profile(profile)
+        selected = get_profile(profile, evidence)
         self.directory = Path(directory)
         self.path = self.directory / "capture.json"
         if self.path.exists():
@@ -78,7 +78,7 @@ class Capture:
                          "runtimeLogRestoreRequired": False, "status": "incomplete"}
             atomic_json(self.path, self.meta)
         m = self.meta
-        selected = get_profile(m.get("profile"))
+        selected = get_profile(m.get("profile"), m.get("evidence"))
         expected_format = "cmf-wp2-capture" if selected.name == PROFILE else "cmf-watch-capture"
         if (m.get("format") != expected_format or m.get("schemaVersion") != 1 or
                 m.get("pageBytes") != PAGE or

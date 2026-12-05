@@ -68,8 +68,9 @@ uv run cmf-watch-utils storage collect --output ../captures/my-watch
 Keep the normal watch face showing and avoid changing files during capture.
 Disconnect other Bluetooth clients if they hold the watch connection. NOR and
 NAND are read in sequence while the watch runs; this is not an atomic snapshot.
-A full collection may take hours. Allow about 400 MiB of free space for a new
-full collection, including page databases and exported binaries.
+A full collection may take hours. Allow about 400 MiB for a 123 MiB logical-NAND device, or 800 MiB for a
+246 MiB device, including page databases and exported binaries. The collector
+checks space using the detected supported capacity.
 
 ### Progress and interruption
 
@@ -107,6 +108,11 @@ standard output. Progress and prompts use standard error. `--progress plain`
 uses periodic text without live redraws; `--progress off` hides progress while
 retaining warnings and completion messages. Redirected output defaults to plain
 progress automatically.
+
+The supported WP3 XTX variant reports **246 MiB** of logical NAND. The same
+guided command selects that capacity automatically after compatibility checks;
+no model-specific command or force option is required. See
+[WP3 storage variants](/devices/cmf-watch-pro-3/storage/#storage-variants-and-limits).
 
 ## Advanced commands
 
@@ -242,6 +248,17 @@ uv run cmf-watch-utils storage analyze --nor ../captures/wp2-nor --nand ../captu
   remain in the database; the incomplete page is not committed. A timeout
   identifies the read command without printing captured contents. Repeated
   failures need read-path investigation.
+- **Invalid debug-shell frame:** the receive stream is incomplete or does not
+  match the expected framing. Stop and resume the same collection; the collector
+  does not guess where the next frame starts. If it repeats, report the full
+  error and last progress line, not the dump. The error includes framing and
+  request context without captured contents. Guided collection disconnects
+  before asking for confirmation, then reconnects and rechecks compatibility.
+- **Watch reported a debug-shell read failure:** the error includes a fixed
+  category such as `flash read fail` or `malloc fail`. Keep the last progress
+  line and the request address when reporting it. Error phrases in the printable
+  column of a memory-dump row are firmware data and are not treated as failures.
+  A real reported failure stops collection without committing the current page.
 - **Runtime-log restoration required:** run storage restore-log with the
   original watch and capture directory before continuing.
 - **Resume boundary differs:** start a new directory. Do not combine pages

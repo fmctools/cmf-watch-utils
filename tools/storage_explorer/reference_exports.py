@@ -27,12 +27,19 @@ def make_structure(payload):
  data={'format':'fmc-storage-reference','schemaVersion':'1.0.0','model':{'id':'cmf-watch-pro-2','name':'CMF Watch Pro 2'},'analysisDate':'2026-11-21','units':{'sizes':'bytes','offsets':'bytes','MiB':1048576},'physicalMainCapacityBytes':132*1048576,'addressSpaces':[{'id':'nand-physical','sizeBytes':128*1048576,'note':'Physical main area; raw FTL content not acquired.'},{'id':'nand-logical','sizeBytes':123*1048576,'note':'Translated view of NAND; not additional physical capacity.'},{'id':'nor-physical','sizeBytes':4*1048576,'note':'Separate NOR chip.'}],'interpretation':['Hierarchy is a capacity/file view, not a physical adjacency map.','Only nodes with explicit range values have a documented contiguous byte range. Aggregate nodes may combine disjoint metadata or padding.','NAND logical offsets cannot be interpreted as physical NAND offsets.','Child sizes sum to the parent, but child ranges may use different address spaces.','No stock free-space figure is established. FF bytes and partition headroom are not classified as usable filesystem space.','Device-capture evidence is not a factory-state measurement.','Package checksums establish consistency, not publisher cryptographic authenticity.'],'scope':{'stockFirmware':'1.0.0.73','stockPackageSha256':payload['stockPackage']['sha256'],'rawDumpsIncluded':False,'personalValuesIncluded':False,'installedAppsIncluded':False,'factoryFreeSpaceVerified':False,'captureIsAtomic':False},'rootId':root,'nodes':records}
  if payload.get("capture"):
   data.update(schemaVersion="1.1.0",analysisDate=None,capture=payload["capture"])
+  chips={n["name"]:n for n in payload["tree"]["children"]}
+  nand=chips["NAND"];nor=chips["NOR"]
+  logical=next(n for n in nand["children"] if n["name"]=="Logical NAND")
+  data["physicalMainCapacityBytes"]=payload["tree"]["bytes"]
+  for space in data["addressSpaces"]:
+   space["sizeBytes"]={"nand-physical":nand["bytes"],"nand-logical":logical["bytes"],"nor-physical":nor["bytes"]}[space["id"]]
+
   data["scope"].update(stockFirmware="WP2 1.0.0.73 storage profile",stockPackageSha256=None,personalValuesIncluded=payload["capture"]["fileNamesIncluded"],installedAppsIncluded=True)
   if payload["capture"].get("model")=="wp3":
    data["model"]={"id":"cmf-watch-pro-3","name":"CMF Watch 3 Pro"}
    data["scope"]["stockFirmware"]="WP3 1.0.1.77 storage profile; physical geometry unverified"
   data["interpretation"]=["Captured contents, not stock factory usage.","Every range has its own address space; partitions and mounts are not additional chips.","Logical NAND is an FTL view; physical management blocks and OOB were not captured.","Free space is reported only for a consistent parsed filesystem; FF gaps are not free file space.","The capture spans time and may contain live changes."]
-  if payload["capture"].get("experimental"):data["interpretation"].append("WP3 capacities describe the emulator profile; physical hardware geometry remains unverified.")
+  if payload["capture"].get("experimental"):data["interpretation"].append("WP3 logical capacity follows the selected supported variant. Full physical capacity and management blocks have not been measured.")
  ids={n['id']:n for n in records};assert len(ids)==len(records)
  for n in records:
   if n['children']:assert sum(ids[c]['sizeBytes']for c in n['children'])==n['sizeBytes']

@@ -30,6 +30,8 @@ class NandReader:
     async def page(self, offset):
         if offset % PAGE:
             raise ValueError("Unaligned NAND page")
+        if not 0 <= offset <= self.profile.nand_bytes - PAGE:
+            raise ValueError("NAND page outside the verified logical capacity")
         await self.load(offset)
         found = []
         for address in self.profile.cache_items:
