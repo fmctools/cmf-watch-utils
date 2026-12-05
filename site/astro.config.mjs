@@ -65,6 +65,22 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Shared reference',
+          items: [
+            { label: 'Watch model and color', slug: 'reference/watch-identity' },
+            { label: 'Watch artwork', slug: 'reference/watch-artwork' },
+          ],
+        },
+        {
+          label: 'Tool reference',
+          items: [
+            { label: 'fwkit CLI', slug: 'tooling/fwkit' },
+            { label: 'BLE tools', slug: 'tooling/ble-tools' },
+            { label: 'Storage dumps', slug: 'tooling/storage-dumps' },
+            { label: 'Actions SDK OTA', slug: 'tooling/actions-ota' },
+          ],
+        },
+        {
           label: 'CMF Watch Pro 2',
           items: [
             {
@@ -132,22 +148,6 @@ export default defineConfig({
               { label: 'Storage and collection', slug: 'devices/cmf-watch-pro-3/storage' },
               { label: 'Data sync frames', slug: 'devices/cmf-watch-pro-3/data-sync' },
             ] },
-          ],
-        },
-        {
-          label: 'Shared reference',
-          items: [
-            { label: 'Watch model and color', slug: 'reference/watch-identity' },
-            { label: 'Watch artwork', slug: 'reference/watch-artwork' },
-          ],
-        },
-        {
-          label: 'Tool reference',
-          items: [
-            { label: 'fwkit CLI', slug: 'tooling/fwkit' },
-            { label: 'BLE tools', slug: 'tooling/ble-tools' },
-            { label: 'Storage dumps', slug: 'tooling/storage-dumps' },
-            { label: 'Actions SDK OTA', slug: 'tooling/actions-ota' },
           ],
         },
         {
