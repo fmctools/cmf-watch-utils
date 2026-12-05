@@ -3,6 +3,8 @@ import re
 import struct
 import sys
 
+from .profile import PROFILE, get_profile
+
 SERVICE = "e49a3001-f69a-11e8-8eb2-f2801f1b9fd1"
 WRITE = "e49a3002-f69a-11e8-8eb2-f2801f1b9fd1"
 NOTIFY = "e49a3003-f69a-11e8-8eb2-f2801f1b9fd1"
@@ -69,12 +71,14 @@ def memory_rows(text):
 
 
 class Shell:
-    def __init__(self, client, timeout=12, allow_log_control=False):
+    def __init__(self, client, timeout=12, allow_log_control=False, profile=PROFILE):
+        self.profile = get_profile(profile)
         self.client = client
         self.frames = LogFrames()
         self.timeout = timeout
         self.allow_log_control = allow_log_control
         self.memory_retries = 0
+        self.progress = None
 
     async def send(self, data):
         if len(data) > 244:
@@ -137,7 +141,7 @@ class Shell:
                 self.check_memory(int(address, 16), int(count, 16) * 4)
             elif re.fullmatch(r"dbg fread spinand_flash 0x[0-9a-f]+", command):
                 offset = int(command.rsplit(" ", 1)[1], 16)
-                if not self.allow_log_control or offset % 2048 or not 0 <= offset < 123 * 1024 * 1024:
+                if not self.allow_log_control or offset % 2048 or not 0 <= offset < self.profile.nand_bytes:
                     raise ValueError("NAND adapter reads require log-writeback consent and valid bounds")
             elif command not in ("actlog rt_log enable", "actlog rt_log disable") or not self.allow_log_control:
                 raise ValueError("Command is outside the storage reader allowlist")
@@ -159,7 +163,7 @@ class Shell:
                   (0x40010300, 0x40010340))
         if (not 0 < size <= 512 or size % 4 or address % 4 or
                 not any(start <= address and address + size <= end for start, end in ranges)):
-            raise ValueError("Memory request outside the verified WP2 read ranges")
+            raise ValueError("Memory request outside the verified storage read ranges")
 
     async def memory(self, address, size):
         self.check_memory(address, size)
@@ -175,4 +179,8 @@ class Shell:
                 if attempt == 2 or self.frames.buffer:
                     raise
                 self.memory_retries += 1
-                print(f"Incomplete memory response at {address:#x}; repeating the full read ({attempt + 2}/3)", file=sys.stderr)
+                message = f"Incomplete memory response at {address:#x}; repeating the full read ({attempt + 2}/3)"
+                if self.progress:
+                    self.progress.warning(message)
+                else:
+                    print(message, file=sys.stderr)

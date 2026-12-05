@@ -59,8 +59,9 @@ reference. Its output directory must be new or empty:
 uv run cmf-watch-utils storage preview --nor ../captures/nor.bin --nand ../captures/nand.bin --output ../captures/preview --label "WP2 capture"
 ```
 
-Completed collector directories are also accepted. Inputs must match the
-verified WP2 profile: 4 MiB NOR and 123 MiB logical NAND. The generator reads
+Completed collector directories are also accepted. Inputs must match a supported
+storage profile: WP2 1.0.0.73 or experimental WP3 1.0.1.77, each currently using
+4 MiB NOR and 123 MiB logical NAND. The generator reads
 the supplied partition table, validates filesystem structures and records
 source hashes and address spaces. It does not assume factory contents or
 classify erased gaps as free file space. Unsupported hardware needs its own
@@ -70,8 +71,16 @@ See `site/src/content/docs/tooling/storage-dumps.mdx` for capture, resume,
 logging restoration and sharing limits. The capture preview has its own
 metadata/download schema version; the existing stock reference remains separate.
 
-The private hardware smoke test uses bounded captures and explicit interruption
+Physical WP2 validation uses bounded captures and explicit interruption
 and resume. It does not turn a partial capture into a full image: `preview`
 requires complete inputs. Whole-read retries are bounded and visible, and
 NAND cache headers remain checked before and after reading the payload.
 Use saved complete inputs to test exports separately from an ongoing capture.
+
+Capture metadata supports WP2 and the experimental stock-WP3 profile. Model
+identification follows checked NOR code; capture manifests from another model
+are rejected. WP3 previews use WP3 titles, links and download filenames.
+NAND manufacturer/device tags come from capture metadata, retain the raw ID
+and lookup source, and remain unknown for raw files lacking identification.
+The WP3 geometry and chip identity used in QEMU are model values, not physical
+WP3 measurements. Never substitute them into the published WP2 reference.

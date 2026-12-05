@@ -31,7 +31,7 @@ and AT commands, watch-face upload, firmware OTA), test firmware in QEMU, and do
 ```text
 src/cmf_watch_utils/     packaged CLI, stock BLE and Actions OTA
 src/cmf_watch_utils/emu/ model profiles, runner, H4 transport and recovery
-src/cmf_watch_utils/storage/ guarded WP2 capture, resume and offline previews
+src/cmf_watch_utils/storage/ guarded capture, NAND identity and offline previews
 emulator/               QEMU machine, compatibility ROM, NAND reader and build recipe
 tests/                  synthetic emulator and OTA checks
 tooling/src/fwkit/      image/AOTA, SDFS, RES, STY, AJS, WFDL, pictures, LZ4
@@ -186,7 +186,7 @@ clean-stock free-space claims. See the WP2 storage reference for evidence limits
 ## Storage collection
 
 - Keep raw dumps, capture databases and hardware logs outside the repository.
-- `storage probe` checks a targeted WP2 firmware/hardware profile; do not bypass
+- `storage probe` checks a targeted firmware/hardware profile; do not bypass
   it for another chip or firmware. The profile is not a whole-firmware hash.
 - NAND capture requires explicit log-writeback consent. If interrupted, check
   `runtimeLogRestoreRequired` and use `storage restore-log` before leaving the
@@ -196,3 +196,20 @@ clean-stock free-space claims. See the WP2 storage reference for evidence limits
 - Generate private previews into a separate new directory with `storage preview`.
   Do not regenerate the published WP2 reference from a personal device capture.
 - Document hardware findings without addresses, personal filenames or raw values.
+
+- WP3 uses a separate experimental profile. Its cache and logger flag offsets
+  differ from WP2. Stock-code and QEMU checks do not establish physical WP3
+  geometry or manufacturer. Preserve that scope in exports and documentation.
+- NAND tags preserve the raw cached word and lookup provenance. Do not infer
+  manufacturer from model names, or capacity from a manufacturer label.
+- Old WP2 manifests must remain readable and resumable when optional tags are
+  added; identity labels must not silently replace chip/mapping/code checks.
+
+### Guided storage collection
+
+The beginner entry point is `cmf-watch-utils storage collect`. Keep model
+selection separate from firmware and chip validation: an advertisement alone
+does not establish capture compatibility. Retain explicit log-writeback consent,
+watch-bound resume checks and runtime-log recovery before further capture.
+Progress belongs on stderr; JSON results belong on stdout. A sample capture
+must not be presented as a full dump or a complete Storage Explorer.

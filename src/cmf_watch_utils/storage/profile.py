@@ -1,6 +1,9 @@
+from dataclasses import dataclass
 import hashlib
 import struct
 import zlib
+
+from .identity import nand_identity
 
 PROFILE = "wp2-1.0.0.73"
 PAGE = 2048
@@ -18,12 +21,69 @@ CODE = (
     (0x101ce91c, 12, "68fe9b3c768b0ff68f49a183f5d0d84003fd91b6a868457644bcd67883039d38"),
 )
 
+WP3_PROFILE = "wp3-1.0.1.77"
+WP3_CODE = (
+    (0x10000200, 16, "ca3b428a86a6ce3b1a76db40def2f0b786412d9a2e566b8bb13e4583b6725e58"),
+    (0x100f50dc, 184, "bbc2724eedbd2ce11cf3beff9276efccb7ae88cdfd8881efc0b4f2f945e5aaca"),
+    (0x10130a1c, 108, "a87e384b29795d353321c5515e478ad3cd499baf8d3e0aa4c037b160fd9cfe96"),
+    (0x10130aec, 80, "963f966f4a88c4e3ec5d9883c6d505970239221b238f268f074cb70adc85c73b"),
+    (0x101de632, 48, "f56e9f7f1d5aeed04bcfd4d29baaa789f9014166c83f8461eba0fb11ad632787"),
+    (0x1011a750, 80, "9db95f0c6a235781c615acab24be4f79f246814d72020a5bbbffb2463e276a77"),
+    (0x101598ac, 40, "f6dfb537d8830228d39f2a69a5276d3431929bbae617f99c08ddd9d0fbad0890"),
+    (0x101ee704, 14, "d82fe830b4cfea8018316c153a12bf285fd0ce473b07e9619916ae5fefe99da4"),
+    (0x10201668, 24, "3f32033598f3a917ff02fb0a8026409ef376101d5372c49f4daa5f4dc4f8e617"),
+    (0x1022f66c, 16, "593d9a4caf296473892a9b07645df77c75e8a2aaeaa3352d41c1fd2dede9de0b"),
+)
+
+
+@dataclass(frozen=True)
+class StorageProfile:
+    name: str
+    model: str
+    title: str
+    advertisement: str
+    chip_address: int
+    sector_address: int
+    cache_items: tuple[int, int]
+    logger_pointer: int
+    logger_flag_offset: int
+    chip_ids: tuple[int, ...]
+    compatibility_word: int | None
+    experimental: bool = False
+    nor_bytes: int = NOR_BYTES
+    nand_bytes: int = NAND_BYTES
+    physical_nand_bytes: int = PHYSICAL_NAND_BYTES
+    raw_nor: int = RAW_NOR
+
+
+PROFILES = {
+    PROFILE: StorageProfile(PROFILE, "wp2", "Watch Pro 2", "CMF Watch Pro 2",
+                            0x3802a1a4, 0x3802a1a8, CACHE_ITEMS, 0x38038edc, 0x14,
+                            (0xcd7171cd,), 0x38002af8),
+    WP3_PROFILE: StorageProfile(WP3_PROFILE, "wp3", "Watch 3 Pro", "CMF Watch 3 Pro",
+                               0x38043d00, 0x38043d04, (0x3803f084, 0x3803f88c),
+                               0x380522a4, 0x28, (0x0021aaef,), None, True),
+}
+
+
+def get_profile(name=PROFILE):
+    try:
+        return PROFILES[name]
+    except KeyError:
+        raise ValueError("Unsupported storage profile") from None
+
+
+def code_checks(name=PROFILE):
+    get_profile(name)
+    return CODE if name == PROFILE else WP3_CODE
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def partitions(data):
+def partitions(data, profile=PROFILE):
+    selected = get_profile(profile)
     if len(data) < 16 or data[:4] != b"ACPT":
         raise ValueError("Missing ACPT partition table")
     major, minor, size, count, entry_size = struct.unpack_from("<BBHHH", data, 4)
@@ -38,7 +98,7 @@ def partitions(data):
             "<8sBBBBIII", data, 16 + index * 24)
         name = name.split(b"\0")[0].decode("ascii")
         space = "nand" if flags & 32 else "nor"
-        limit = NAND_BYTES if space == "nand" else NOR_BYTES
+        limit = selected.nand_bytes if space == "nand" else selected.nor_bytes
         if (reserved or flags not in (0, 1, 15, 32) or not name or not length or
                 start + length > limit or file_start != start):
             raise ValueError("Invalid ACPT partition bounds or flags")
@@ -54,34 +114,49 @@ def partitions(data):
 
 
 async def read_range(shell, address, length):
-    return b"".join([await shell.memory(address + offset, min(512, length - offset))
-                     for offset in range(0, length, 512)])
+    aligned = address & ~3
+    skip = address - aligned
+    size = (length + skip + 3) & ~3
+    data = b"".join([await shell.memory(aligned + offset, min(512, size - offset))
+                     for offset in range(0, size, 512)])
+    return data[skip:skip + length]
 
 
-async def check_firmware(shell):
-    for address, size, expected in CODE:
-        if digest(await shell.memory(address, size)) != expected:
+async def check_firmware(shell, profile=PROFILE, require_supported_chip=True):
+    selected = get_profile(profile)
+    for address, size, expected in code_checks(profile):
+        if digest(await read_range(shell, address, size)) != expected:
             raise ValueError(f"Unsupported firmware code at {address:#x}; no dump was started")
     if await shell.memory(0x10000000, 8) != b"ACTHHTCA":
-        raise ValueError("Missing WP2 ACTH application")
-    sectors = struct.unpack("<I", await shell.memory(0x3802a1a8, 4))[0]
-    if sectors * 512 != NAND_BYTES:
-        raise ValueError("Unsupported NAND logical geometry")
-    if struct.unpack("<I", await shell.memory(0x38002af8, 4))[0] != NOR_BYTES:
-        raise ValueError("Unsupported NOR capacity")
-    chip = struct.unpack("<I", await shell.memory(0x3802a1a4, 4))[0]
-    if chip != 0xcd7171cd:
-        raise ValueError("Unsupported NAND chip ID; this hardware needs its own verified profile")
+        raise ValueError("Missing stock ACTH application")
+    sectors = struct.unpack("<I", await shell.memory(selected.sector_address, 4))[0]
+    chip = struct.unpack("<I", await shell.memory(selected.chip_address, 4))[0]
+    identity = nand_identity(chip)
+    supported_chip = chip in selected.chip_ids
+    if sectors * 512 != selected.nand_bytes:
+        if require_supported_chip:
+            raise ValueError("Unsupported NAND logical geometry")
+        return {"profile": selected.name, "firmwareCheck": "verified code regions, not a whole-application hash",
+                "nandChipId": f"0x{chip:08x}", "nandIdentity": identity,
+                "logicalSectorCount": sectors, "logicalNandBytes": sectors * 512,
+                "captureSupported": False, "captureBlockingReason": "Logical geometry differs from the checked profile",
+                "profileValidation": "Identification only; mapping and partition bounds not checked"}
+    if selected.compatibility_word is not None and struct.unpack("<I", await shell.memory(selected.compatibility_word, 4))[0] != 0x400000:
+        raise ValueError("Unexpected firmware storage compatibility word")
+    if require_supported_chip and not supported_chip:
+        raise ValueError(f"Unsupported NAND chip ID {chip:#010x} ({identity['manufacturer'] or 'unknown manufacturer'}); this hardware needs its own verified profile")
     mapping = await shell.memory(0x40010300, 64)
-    if (0x1200001f, 0) not in struct.iter_unpack("<II", mapping):
+    if (selected.raw_nor | 0x1f, 0) not in struct.iter_unpack("<II", mapping):
         raise ValueError("Verified raw NOR mapping is not present")
     table = await read_range(shell, 0x11800000, 744)
-    entries = partitions(table)
-    if (await shell.memory(RAW_NOR + 0x1000, 64) != table[:64] or
-            await shell.memory(RAW_NOR + 0x24000, 64) != await shell.memory(0x10000000, 64)):
+    entries = partitions(table, profile)
+    if (await shell.memory(selected.raw_nor + 0x1000, 64) != table[:64] or
+            await shell.memory(selected.raw_nor + 0x24000, 64) != await shell.memory(0x10000000, 64)):
         raise ValueError("NOR mapping identity check failed")
-    return {"profile": PROFILE, "firmwareCheck": "verified code regions, not a whole-application hash",
+    return {"profile": selected.name, "firmwareCheck": "verified code regions, not a whole-application hash",
             "partitionTableSha256": digest(table), "mappingSha256": digest(mapping),
             "nandChipId": f"0x{chip:08x}", "norChipId": None,
-            "norBytes": NOR_BYTES, "logicalNandBytes": NAND_BYTES,
-            "physicalNandMainBytes": PHYSICAL_NAND_BYTES, "partitions": entries}
+            "norBytes": selected.nor_bytes, "logicalNandBytes": selected.nand_bytes,
+            "physicalNandMainBytes": selected.physical_nand_bytes, "partitions": entries,
+            "nandIdentity": nand_identity(chip), "captureSupported": supported_chip,
+            "profileValidation": "Stock firmware and QEMU; physical WP3 unverified" if selected.experimental else "Bounded physical WP2 reads"}

@@ -7,7 +7,8 @@ from pathlib import Path
 import secrets
 import sqlite3
 
-from .profile import PROFILE, PAGE, NOR_BYTES, NAND_BYTES, digest
+from .profile import PROFILE, PAGE, digest, get_profile
+from .identity import compatible_evidence
 
 
 def now():
@@ -52,7 +53,8 @@ def capture_lock(directory):
 
 
 class Capture:
-    def __init__(self, directory, region=None, address=None, evidence=None, resume=False):
+    def __init__(self, directory, region=None, address=None, evidence=None, resume=False, profile=PROFILE):
+        selected = get_profile(profile)
         self.directory = Path(directory)
         self.path = self.directory / "capture.json"
         if self.path.exists():
@@ -67,21 +69,26 @@ class Capture:
             if (self.directory / "pages.sqlite3").exists():
                 raise ValueError("Unidentified page database; choose a new output directory")
             salt = secrets.token_hex(16)
-            self.meta = {"format": "cmf-wp2-capture", "schemaVersion": 1, "profile": PROFILE,
+            self.meta = {"format": "cmf-wp2-capture" if profile == PROFILE else "cmf-watch-capture",
+                         "schemaVersion": 1, "profile": profile,
                          "region": region, "pageBytes": PAGE,
-                         "sizeBytes": NOR_BYTES if region == "nor" else NAND_BYTES,
+                         "sizeBytes": selected.nor_bytes if region == "nor" else selected.nand_bytes,
                          "salt": salt, "deviceBinding": self.binding(address, salt),
                          "evidence": evidence, "started": now(), "sessions": [],
                          "runtimeLogRestoreRequired": False, "status": "incomplete"}
             atomic_json(self.path, self.meta)
         m = self.meta
-        if (m.get("format") != "cmf-wp2-capture" or m.get("schemaVersion") != 1 or
-                m.get("profile") != PROFILE or m.get("pageBytes") != PAGE or
+        selected = get_profile(m.get("profile"))
+        expected_format = "cmf-wp2-capture" if selected.name == PROFILE else "cmf-watch-capture"
+        if (m.get("format") != expected_format or m.get("schemaVersion") != 1 or
+                m.get("pageBytes") != PAGE or
                 m.get("region") not in ("nor", "nand") or
-                m.get("sizeBytes") != (NOR_BYTES if m["region"] == "nor" else NAND_BYTES)):
+                m.get("sizeBytes") != (selected.nor_bytes if m["region"] == "nor" else selected.nand_bytes)):
             raise ValueError("Unsupported capture manifest")
         if region is not None and (m["region"] != region or m["deviceBinding"] != self.binding(address, m["salt"]) or
-                                   m["evidence"] != evidence):
+                                   not compatible_evidence(m["evidence"], evidence)):
+            raise ValueError("Capture belongs to another device, firmware layout or region")
+        if region is not None and m["profile"] != profile:
             raise ValueError("Capture belongs to another device, firmware layout or region")
         database = self.directory / "pages.sqlite3"
         if (resume or region is None) and not database.is_file():

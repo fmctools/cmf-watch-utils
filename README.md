@@ -108,8 +108,20 @@ uv run python tools/cmf_watch.py ota-state --duration 5
 
 ## Storage captures
 
-`cmf-watch-utils storage` provides guarded WP2 NOR/logical-NAND capture, resume,
-offline verification and separate Storage Explorer previews. See the
+Start the guided collector from the repository root:
+
+~~~sh
+uv run cmf-watch-utils storage collect
+~~~
+
+It finds the watch, checks compatibility, offers a quick test or full collection,
+and resumes unfinished work. Full collections produce an offline Storage Explorer.
+Live progress includes transfer speed and ETA.
+
+The advanced `cmf-watch-utils storage` commands provide guarded NOR/logical-NAND capture, resume,
+offline verification, NAND identification and separate Storage Explorer previews.
+WP2 has bounded physical validation; the experimental WP3 profile is verified
+against stock firmware and QEMU, without physical WP3 validation. See the
 [storage dump guide](https://cmf.arnv.dev/tooling/storage-dumps/) for supported
 hardware, log-writeback consent and capture limits. Generated previews do not
 replace the published storage research.
