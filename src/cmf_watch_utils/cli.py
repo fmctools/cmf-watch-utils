@@ -318,6 +318,8 @@ def parser():
     actions_cli.add_argument("--connect-timeout", type=positive, default=45)
     actions_cli.add_argument("--flash", action="store_true", help="Send bytes to the physical watch")
     actions_cli.set_defaults(handler=cmd_ota)
+    from .storage.cli import register
+    register(commands)
     return top
 
 

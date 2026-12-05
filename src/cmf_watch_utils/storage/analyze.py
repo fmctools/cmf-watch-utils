@@ -1,0 +1,164 @@
+from pathlib import Path
+
+from .formats import fat16, fat_files, sdfs_files
+from .profile import CODE, NAND_BYTES, NOR_BYTES, PHYSICAL_NAND_BYTES, PROFILE, digest, partitions
+from .store import Capture, capture_lock
+
+ROLES = {"fw0_temp": "OTA staging", "fw0_boot": "Bootloader", "fw1_boot": "Secondary boot reservation",
+         "fw0_rec": "Recovery image", "fw0_sys": "Application firmware", "udisk": "Writable FAT volume",
+         "res_a": "UI resources", "res_b": "Watchface/resource storage", "res_e": "Exercise animations",
+         "font": "Fonts and watchface resources", "sdfs_k": "System resources",
+         "runtimel": "Runtime logs", "dstorage": "Device data", "coredump": "Crash data"}
+
+
+def source(path, region):
+    path = Path(path)
+    size = NOR_BYTES if region == "nor" else NAND_BYTES
+    metadata = None
+    if path.is_dir():
+        with capture_lock(path):
+            capture = Capture(path)
+            try:
+                capture.verify_export()
+                if capture.meta["region"] != region:
+                    raise ValueError("Wrong capture region")
+                metadata = capture.meta
+                data = (path / (region + ".bin")).read_bytes()
+            finally:
+                capture.close()
+    else:
+        if path.stat().st_size != size:
+            raise ValueError(f"Expected {size} bytes of {'raw-mapped NOR' if region == 'nor' else 'logical NAND'}")
+        data = path.read_bytes()
+    if len(data) != size:
+        raise ValueError("Unexpected source size")
+    record = {"id": "nor0" if region == "nor" else "nand0-logical", "kind": region,
+              "view": "raw-mapped" if region == "nor" else "FTL logical",
+              "bytes": size, "sha256": digest(data),
+              "chipId": metadata["evidence"].get(region + "ChipId") if metadata else None,
+              "captureStarted": metadata["started"] if metadata else None,
+              "verifiedCollectorManifest": metadata is not None}
+    return data, record
+
+
+def partition_node(part, blob, names):
+    start, size = part["offset"], part["bytes"]
+    data = blob[start:start + size]
+    node = {"name": part["name"], "bytes": size, "offset": start,
+            "storage": "NOR" if part["space"] == "nor" else "Logical NAND",
+            "kind": "firmware" if part["name"] in ("fw0_boot", "fw0_rec", "fw0_sys") else "metadata",
+            "fileId": part["fileId"], "role": ROLES.get(part["name"], "Partition reservation"),
+            "verification": "CRC-valid partition boundary; captured contents",
+            "source": "Captured ACPT table", "note": "Captured reservation; not a factory-state measurement.",
+            "evidence": {"SHA-256": digest(data)}}
+    if data.startswith(b"sdfs.bin"):
+        try:
+            files, total, body_valid = sdfs_files(data, names)
+            children = []
+            for item in files:
+                children.append({"name": item["name"], "bytes": item["bytes"],
+                                 "kind": item["kind"], "offset": start + item["offset"],
+                                 "storage": node["storage"],
+                                 "verification": "SDFS file checksum valid" if item["checksumValid"] else "SDFS file checksum FAILED",
+                                 "evidence": {"SHA-256": item["sha256"]}})
+            remainder = size - sum(item["bytes"] for item in files)
+            if remainder:
+                children.append({"name": "Tables, padding and other non-file bytes",
+                                 "bytes": remainder, "kind": "reserved",
+                                 "note": "Not a free-space measurement; may combine disjoint ranges."})
+            node.update(kind="resources", children=children,
+                        note=f"SDFS image length {total} bytes. Body checksum {'valid' if body_valid else 'FAILED'}.")
+        except (ValueError, IndexError) as error:
+            node.update(note=str(error) + "; file inventory is not trusted.", verification="SDFS structure invalid")
+    elif part["name"] == "udisk":
+        try:
+            geometry = fat16(data)
+            allocated = geometry["dataBytes"] - geometry["freeBytes"]
+            children = []
+            if geometry["freeBytes"]:
+                children.append({"name": "Free file-data clusters", "bytes": geometry["freeBytes"], "kind": "free",
+                                 "verification": "Matching captured FAT copies", "note": "Captured free clusters, not factory free space."})
+            if allocated:
+                used = {"name": "Allocated file-data clusters", "bytes": allocated, "kind": "files"}
+                try:
+                    inventory = fat_files(data, geometry, names)
+                    accounted = sum(item["bytes"] for item in inventory)
+                    if accounted > allocated:
+                        raise ValueError("File allocation exceeds FAT allocation")
+                    if allocated > accounted:
+                        inventory.append({"name": "Other allocation and bad clusters",
+                                          "bytes": allocated - accounted, "kind": "metadata",
+                                          "note": "Allocated clusters not attributed to the directory tree; not free."})
+                    used["children"] = inventory
+                except ValueError as error:
+                    used["note"] = str(error) + "; individual file allocation is not shown."
+                children.append(used)
+            overhead = size - geometry["dataBytes"]
+            if overhead:
+                children.append({"name": "Filesystem metadata and volume remainder",
+                                 "bytes": overhead, "kind": "metadata"})
+            node.update(kind="data", children=children, note="FAT16; both captured allocation tables agree.",
+                        verification="Captured FAT16 geometry and free-cluster count",
+                        evidence={**node["evidence"], "Cluster size": str(geometry["clusterBytes"]),
+                                  "Bad cluster bytes": str(geometry["badBytes"])})
+        except ValueError as error:
+            node.update(note=str(error), verification="Filesystem contents unverified")
+    elif data.count(255) == len(data):
+        node["note"] = "All captured bytes are FF. This does not establish usable or reclaimable storage."
+    return node
+
+
+def analyze(nor_path, nand_path, label="WP2 capture", names=False):
+    nor, nor_source = source(nor_path, "nor")
+    nand, nand_source = source(nand_path, "nand")
+    if not label.strip() or len(label) > 120:
+        raise ValueError("Device label must contain 1–120 characters")
+    for address, size, expected in CODE:
+        offset = 0x24000 + address - 0x10000000
+        if digest(nor[offset:offset + size]) != expected:
+            raise ValueError("NOR code does not match the supported WP2 storage profile")
+    table = nor[0x1000:0x1000 + 744]
+    parts = partitions(table)
+    chips = {}
+    for space, data in (("nor", nor), ("nand", nand)):
+        children = []
+        end = 0
+        for part in sorted((p for p in parts if p["space"] == space), key=lambda p: p["offset"]):
+            if part["offset"] > end:
+                children.append({"name": f"Unpartitioned range {end:#x}", "bytes": part["offset"] - end,
+                                 "offset": end, "storage": "NOR" if space == "nor" else "Logical NAND",
+                                 "kind": "reserved", "note": "No ACPT partition; not verified free file space."})
+            children.append(partition_node(part, data, names))
+            end = part["offset"] + part["bytes"]
+        if end < len(data):
+            tail = data[end:]
+            children.append({"name": "Unpartitioned logical tail" if space == "nand" else "Unpartitioned NOR range",
+                             "bytes": len(tail), "offset": end, "storage": "Logical NAND" if space == "nand" else "NOR",
+                             "kind": "reserved", "verification": "Captured bytes and ACPT bounds",
+                             "note": ("All bytes are FF. " if tail.count(255) == len(tail) else "Contains non-FF bytes. ") +
+                                     "This is not verified free or reusable storage."})
+        chips[space] = children
+    tree = {"name": label, "bytes": NOR_BYTES + PHYSICAL_NAND_BYTES, "kind": "data",
+            "verification": "WP2 storage profile and supplied capture",
+            "note": "Captured storage view. Original stock research remains a separate reference.",
+            "children": [
+                {"name": "NAND", "bytes": PHYSICAL_NAND_BYTES, "kind": "data",
+                 "note": "Main-area capacity from the WP2 profile; logical dump does not include physical management blocks or OOB.",
+                 "children": [
+                     {"name": "Logical NAND", "bytes": NAND_BYTES, "kind": "data",
+                      "note": "FTL-translated view of NAND chip 0, not an additional chip.", "children": chips["nand"]},
+                     {"name": "FTL-managed capacity (not captured)", "bytes": PHYSICAL_NAND_BYTES - NAND_BYTES,
+                      "kind": "reserved", "verification": "Profile capacity difference; raw contents not acquired",
+                      "note": "Disjoint physical blocks managed by the FTL; not a contiguous free tail."}]},
+                {"name": "NOR", "bytes": NOR_BYTES, "kind": "firmware",
+                 "note": "Separate system NOR chip 0.", "children": chips["nor"]}]}
+    def count(node):
+        return 1 + sum(count(child) for child in node.get("children", []))
+    return {"tree": tree, "nodes": count(tree), "captured": nor_source["captureStarted"] or "Not recorded",
+            "view": "Captured device storage; not stock factory usage", "loaderContext": "Local dump preview",
+            "stockPackage": {"file": "Not used", "sha256": None},
+            "capture": {"profile": PROFILE, "sources": [nor_source, nand_source],
+                        "fileNamesIncluded": names, "captureIsAtomic": False,
+                        "geometrySource": "Verified WP2 profile; not inferred for other watches",
+                        "sourcePairing": "Caller-supplied NOR/NAND pair; same-device origin not established"},
+            "verifiedImages": [], "regionAudit": []}

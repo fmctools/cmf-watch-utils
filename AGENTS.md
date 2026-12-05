@@ -31,6 +31,7 @@ and AT commands, watch-face upload, firmware OTA), test firmware in QEMU, and do
 ```text
 src/cmf_watch_utils/     packaged CLI, stock BLE and Actions OTA
 src/cmf_watch_utils/emu/ model profiles, runner, H4 transport and recovery
+src/cmf_watch_utils/storage/ guarded WP2 capture, resume and offline previews
 emulator/               QEMU machine, compatibility ROM, NAND reader and build recipe
 tests/                  synthetic emulator and OTA checks
 tooling/src/fwkit/      image/AOTA, SDFS, RES, STY, AJS, WFDL, pictures, LZ4
@@ -181,3 +182,17 @@ Run `python tools/storage_explorer/build.py` after changing its sources or data.
 Normal site builds need no firmware, private dump, device connection or Python
 generation step. Keep partition purpose separate from captured contents and
 clean-stock free-space claims. See the WP2 storage reference for evidence limits.
+
+## Storage collection
+
+- Keep raw dumps, capture databases and hardware logs outside the repository.
+- `storage probe` checks a targeted WP2 firmware/hardware profile; do not bypass
+  it for another chip or firmware. The profile is not a whole-firmware hash.
+- NAND capture requires explicit log-writeback consent. If interrupted, check
+  `runtimeLogRestoreRequired` and use `storage restore-log` before leaving the
+  device. Restoring runtime logging does not require a firmware flash or reset.
+- A bounded physical sample tests its sampled pages only. Do not describe an
+  incomplete capture as a complete physical dump or a factory-state image.
+- Generate private previews into a separate new directory with `storage preview`.
+  Do not regenerate the published WP2 reference from a personal device capture.
+- Document hardware findings without addresses, personal filenames or raw values.

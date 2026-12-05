@@ -49,3 +49,29 @@ change, also build the site, follow the storage-docs link to the explorer and
 back, test Map/List and search, check narrow-screen layout, and exercise all
 download formats. Open the downloaded HTML offline and check navigation and
 re-export without network access.
+
+## Separate previews from captured dumps
+
+The packaged CLI reuses this viewer without changing `data.json` or the public
+reference. Its output directory must be new or empty:
+
+```sh
+uv run cmf-watch-utils storage preview --nor ../captures/nor.bin --nand ../captures/nand.bin --output ../captures/preview --label "WP2 capture"
+```
+
+Completed collector directories are also accepted. Inputs must match the
+verified WP2 profile: 4 MiB NOR and 123 MiB logical NAND. The generator reads
+the supplied partition table, validates filesystem structures and records
+source hashes and address spaces. It does not assume factory contents or
+classify erased gaps as free file space. Unsupported hardware needs its own
+verified profile. File names are omitted unless `--file-names` is supplied.
+
+See `site/src/content/docs/tooling/storage-dumps.mdx` for capture, resume,
+logging restoration and sharing limits. The capture preview has its own
+metadata/download schema version; the existing stock reference remains separate.
+
+The private hardware smoke test uses bounded captures and explicit interruption
+and resume. It does not turn a partial capture into a full image: `preview`
+requires complete inputs. Whole-read retries are bounded and visible, and
+NAND cache headers remain checked before and after reading the payload.
+Use saved complete inputs to test exports separately from an ongoing capture.

@@ -25,3 +25,10 @@ cmf-watch-fwkit = { workspace = true }
 
 [tool.uv.workspace]
 members = ["tooling", "tools"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"tools/storage_explorer/assets" = "cmf_watch_utils/storage/explorer_assets/assets"
+"tools/storage_explorer/template.html" = "cmf_watch_utils/storage/explorer_assets/template.html"
+"tools/storage_explorer/editor-theme.css" = "cmf_watch_utils/storage/explorer_assets/editor-theme.css"
+"tools/storage_explorer/poster-exports.js" = "cmf_watch_utils/storage/explorer_assets/poster-exports.js"
+"tools/storage_explorer/reference_exports.py" = "cmf_watch_utils/storage/explorer_assets/reference_exports.py"

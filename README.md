@@ -106,6 +106,14 @@ uv run python tools/cmf_watch.py info
 uv run python tools/cmf_watch.py ota-state --duration 5
 ```
 
+## Storage captures
+
+`cmf-watch-utils storage` provides guarded WP2 NOR/logical-NAND capture, resume,
+offline verification and separate Storage Explorer previews. See the
+[storage dump guide](https://cmf.arnv.dev/tooling/storage-dumps/) for supported
+hardware, log-writeback consent and capture limits. Generated previews do not
+replace the published storage research.
+
 ## Emulator and Actions OTA
 
 ```bash
