@@ -1,0 +1,230 @@
+---
+title: Storage dumps
+description: Capture supported Watch Pro 2 storage, resume reads and generate a separate offline Storage Explorer.
+---
+
+These commands read the supported Watch Pro 2 storage layout over its existing
+Bluetooth debug service. They do not install firmware, reset the watch or
+write application files. NAND reads have a separate log-writeback requirement.
+
+The collector follows the read paths used for the saved hardware captures.
+The packaged collector has automated transport, cache and resume tests; it has
+not yet completed a fresh full-device acquisition. Offline analysis and preview
+generation have been checked against saved complete NAND and NOR dumps.
+Bounded physical interruption/resume results are described below.
+
+## Supported storage
+
+| Input | Size | Meaning |
+| --- | ---: | --- |
+| NOR | 4 MiB | Raw-mapped system flash, including its partition table |
+| Logical NAND | 123 MiB | The NAND driver's translated address space |
+| NAND main capacity | 128 MiB | Verified profile capacity; not the logical dump size |
+
+The wp2-1.0.0.73 profile checks selected firmware code regions, NAND chip ID
+0xcd7171cd, logical capacity, NOR capacity, the raw NOR mapping and the
+partition-table checksum before reading storage. These targeted compatibility
+checks do not establish whole-firmware identity or guarantee safety.
+An unsupported chip, firmware or mapping stops the collector. There is no
+force option. Watch 3 Pro and other hardware revisions need separately verified
+profiles.
+
+The logical dump excludes physical FTL management blocks and spare/OOB bytes.
+It must not be labelled a full physical NAND image. Partitions and filesystem
+mounts are subdivisions of a chip, not additional NAND chips.
+
+## Prepare
+
+Follow [host setup](/getting-started/setup/), then run commands from the
+repository root. Replace WATCH_ADDRESS with the identifier shown by:
+
+~~~sh
+uv run python tools/cmf_watch.py scan
+~~~
+
+Keep captures outside the repository, for example in a new captures directory
+beside it. Allow at least twice the region size, plus filesystem overhead, for
+the page database and exported binary.
+
+Disconnect other Bluetooth clients if they hold the watch connection. Leave
+the normal watch face showing and avoid changing files during capture.
+NOR and NAND are acquired separately while the watch runs: this is not an
+atomic snapshot.
+
+Check compatibility:
+
+~~~sh
+uv run cmf-watch-utils storage probe --address WATCH_ADDRESS
+~~~
+
+The result records capacities, NAND chip ID, partition boundaries and hashes
+of the partition table and mapping registers. A null NOR chip ID means that
+identity has not been established by this reader.
+
+## Capture NOR
+
+~~~sh
+uv run cmf-watch-utils storage dump --address WATCH_ADDRESS --region nor --output ../captures/wp2-nor
+~~~
+
+This reads the checked raw mapping rather than the application alias. Each
+2 KiB page is committed to SQLite with its SHA-256. A completed capture also
+produces nor.bin and its hash in capture.json.
+
+## Capture logical NAND
+
+The stock NAND adapter can flush already-dirty runtime-log pages while loading
+a page into its cache. A strict zero-write capture is therefore not promised.
+The log-writeback option explicitly permits existing cache writeback and a
+temporary runtime-log pause. It does not authorize firmware installation or
+filesystem editing.
+
+~~~sh
+uv run cmf-watch-utils storage dump --address WATCH_ADDRESS --region nand --output ../captures/wp2-nand --allow-log-writeback
+~~~
+
+The collector checks the cache's valid/dirty flags and sector tag before and
+after every page. On an incomplete response it repeats the whole memory read,
+up to three attempts, and prints a retry warning. Partial replies are never
+merged. A partially received protocol frame stops retries because its framing
+cannot safely be reused. A dirty page, changed tag or exhausted retries stops
+capture rather than filling gaps with zeros. Retry counts are recorded in the
+capture session metadata.
+
+Runtime logging is restored on normal exit or a handled interruption. A
+persistent restoration marker is saved before pausing it. If the process is
+killed or Bluetooth disconnects during restoration, reconnect and run:
+
+~~~sh
+uv run cmf-watch-utils storage restore-log --address WATCH_ADDRESS --capture ../captures/wp2-nand
+~~~
+
+This restores logging only when the capture records an outstanding restore.
+An originally disabled logger stays disabled during a normal capture.
+
+## Resume and verify
+
+Repeat the command with --resume, the same output directory and the same watch
+identifier. NAND still requires --allow-log-writeback.
+
+~~~sh
+uv run cmf-watch-utils storage dump --address WATCH_ADDRESS --region nand --output ../captures/wp2-nand --allow-log-writeback --resume
+~~~
+
+Resume checks the device binding, firmware evidence, geometry and every saved
+page hash. It rereads the first and last saved pages before continuing.
+These checks cannot establish that all live storage stayed unchanged while
+the process was stopped. Start a new capture after firmware updates, reset or
+significant file changes.
+
+For a short initial run, add --max-pages 32; resume later without that option.
+Speed depends on Bluetooth and shell response times. Progress appears every
+32 new pages.
+
+Verify a completed capture offline:
+
+~~~sh
+uv run cmf-watch-utils storage verify --capture ../captures/wp2-nand
+~~~
+
+This checks database pages and the exported binary against the manifest.
+It verifies saved-data integrity, not whether the watch was in factory state.
+
+## Preview in Storage Explorer
+
+Generate a separate preview from completed capture directories:
+
+~~~sh
+uv run cmf-watch-utils storage preview --nor ../captures/wp2-nor --nand ../captures/wp2-nand --output ../captures/wp2-preview --label "Watch Pro 2 capture"
+~~~
+
+Existing raw nor.bin and logical nand.bin files are also accepted. The NOR code
+and partition table must match the supported profile. Raw files lack collector
+metadata, so chip identity and capture date remain unknown.
+Supply the matching NOR and NAND pair: the analyzer cannot prove that two
+raw files came from the same watch.
+
+Open wp2-preview/index.html in a browser. It provides map, tree, list, details
+and offline HTML, JSON and Markdown downloads, plus browser-generated SVG and
+PNG posters. JSON records source sizes, hashes, address spaces, profile and
+available chip identifiers. No raw file contents are embedded.
+
+Output must be new or empty. The command never replaces the published
+[WP2 storage reference](/devices/cmf-watch-pro-2/internals/storage/).
+Capture contents are labelled separately from stock factory usage. Partition
+boundaries come from the supplied NOR table, including supported modified
+layouts. Free space requires consistent, matching FAT16 allocation tables.
+Erased bytes and gaps are not presented as usable file space.
+
+Filenames become numbered entries by default. Add --file-names only when
+captured names may be included. This is not a general anonymizer: raw dumps,
+databases, source hashes and optional names need review before sharing.
+
+Generate metadata without the viewer:
+
+~~~sh
+uv run cmf-watch-utils storage analyze --nor ../captures/wp2-nor --nand ../captures/wp2-nand --output ../captures/wp2-analysis.json
+~~~
+
+## Troubleshooting
+
+- **Watch not found:** check its address, bring it nearby and disconnect another
+  client holding its Bluetooth connection.
+- **Unsupported firmware or chip:** keep existing captures. A new verified
+  profile is needed; bypassing checks by changing constants is unsafe.
+- **Incomplete response or changed cache:** reconnect and resume. Saved pages
+  remain in the database; the incomplete page is not committed. A timeout
+  identifies the read command without printing captured contents. Repeated
+  failures need read-path investigation.
+- **Runtime-log restoration required:** run storage restore-log with the
+  original watch and capture directory before continuing.
+- **Resume boundary differs:** start a new directory. Do not combine pages
+  from different firmware states.
+- **FAT copies differ or checksum fails:** inspect the warning. The preview
+  preserves partition bounds without inventing trusted file contents or free space.
+
+## Collector behavior verified on Windows
+
+Windows can report a device address before the advertisement containing its
+name arrives. Discovery waits for a named advertisement matching the explicit
+identifier; a missing name in the first packet is not treated as a different
+watch. Firmware and storage checks still run after connection.
+
+A forced process stop leaves committed pages available for resume. An
+uncommitted page is read again. The capture remains incomplete until all
+expected pages and the exported binary have been verified. A successful
+partial resume does not establish that a full acquisition will finish without
+Bluetooth interruptions.
+
+A debug-shell timeout was observed during hardware testing. The collector
+refused the incomplete response and retained earlier committed pages. This
+is a collection failure, not proof of a damaged flash page. Some responses
+omitted memory rows while unrelated logs continued. Bounded whole-read
+retries recovered the observed failures in the final tests; the underlying
+transport loss has not been fully isolated.
+
+## Validation scope
+
+On a physical WP2, bounded NOR and logical-NAND captures were force-stopped
+after eight committed pages and then resumed. NAND interruption left the
+persistent logging-restoration marker set; the restore command recovered it.
+Subsequent bounded resumes and repeated boundary reads were tested separately
+from the initial failed response sequences.
+
+The sampled boundaries include both storage spaces' final pages, the NOR
+application start and the NAND udisk boot sector. This checks address bounds
+and repeated reads at those locations, not every byte in either chip. A new
+full NAND/NOR acquisition has not been completed with this collector.
+
+Explorer generation and all six download formats were checked using the
+previously saved complete dumps. Incomplete new captures remain incomplete:
+the preview command does not fill unread regions from an older dump.
+
+### Comparing captures
+
+The ACPT table identifies fw0_temp as OTA staging. Its captured contents can
+differ between collection dates even when the firmware code profile and
+partition table still match. Different staging bytes alone do not establish
+a read failure. Compare live reads and saved page hashes within the same
+capture, and retain each source's own provenance instead of combining dumps
+from different dates into a claimed atomic snapshot.
