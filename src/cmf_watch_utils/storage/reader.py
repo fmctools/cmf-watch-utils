@@ -63,7 +63,7 @@ async def restore_log(shell, capture, reporter=None):
     if capture.meta["runtimeLogRestoreRequired"]:
         if reporter:
             reporter.phase("Restoring and checking runtime logging")
-        await shell.request("actlog rt_log enable", lambda text: "actlog rt_log enable" in text)
+        await shell.request("actlog rt_log enable", lambda text: True)
         if not await log_enabled(shell):
             raise ValueError("Runtime logging was not restored; run storage restore-log")
         capture.meta["runtimeLogRestoreRequired"] = False
@@ -83,7 +83,7 @@ async def quiet_log(shell, capture, reporter=None):
         if original:
             if reporter:
                 reporter.phase("Pausing runtime-log writeback during capture")
-            await shell.request("actlog rt_log disable", lambda text: "actlog rt_log disable" in text)
+            await shell.request("actlog rt_log disable", lambda text: True)
             if await log_enabled(shell):
                 raise ValueError("Runtime logging did not pause")
         yield

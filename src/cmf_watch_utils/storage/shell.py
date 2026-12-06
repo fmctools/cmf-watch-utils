@@ -3,7 +3,7 @@ import re
 import struct
 import sys
 
-from .profile import PROFILE, get_profile
+from .profile import PROFILE, WP3_PROFILE, get_profile
 
 SERVICE = "e49a3001-f69a-11e8-8eb2-f2801f1b9fd1"
 WRITE = "e49a3002-f69a-11e8-8eb2-f2801f1b9fd1"
@@ -144,7 +144,7 @@ class Shell:
 
     async def open(self):
         await self.client.start_notify(NOTIFY, self.frames.notify)
-        for code in (1, 0x20):
+        for code in (1, 0x21 if self.profile.name == WP3_PROFILE else 0x20):
             self.drain()
             await self.send(packet(0, struct.pack("<H", code)))
             await self.collect()
@@ -154,16 +154,22 @@ class Shell:
             commands = [commands]
         if not 1 <= len(commands) <= 8:
             raise ValueError("Invalid debug-shell command count")
+        if self.profile.name == WP3_PROFILE and len(commands) != 1:
+            raise ValueError("WP3 storage requests require one command per transaction")
         for command in commands:
             if re.fullmatch(r"dbg mdw [0-9a-f]+ [0-9a-f]+", command):
                 _, _, address, count = command.split()
                 self.check_memory(int(address, 16), int(count, 16) * 4)
+                if self.profile.name == WP3_PROFILE and int(count, 16) > 16:
+                    raise ValueError("Use memory() for WP3 reads larger than 64 bytes")
             elif re.fullmatch(r"dbg fread spinand_flash 0x[0-9a-f]+", command):
                 offset = int(command.rsplit(" ", 1)[1], 16)
                 if not self.allow_log_control or offset % 2048 or not 0 <= offset < self.profile.nand_bytes:
                     raise ValueError("NAND adapter reads require log-writeback consent and valid bounds")
             elif command not in ("actlog rt_log enable", "actlog rt_log disable") or not self.allow_log_control:
                 raise ValueError("Command is outside the storage reader allowlist")
+        if self.profile.name == WP3_PROFILE:
+            commands = [*commands, "dbg mdw 10000000 20"]
         body = b"".join(struct.pack("<BH", 1, len(command)) + command.encode("ascii") for command in commands)
         wire = struct.pack("<BBBH", 0x1d, 0x10, 0x81, len(body)) + body
         if len(wire) > 244:
@@ -186,6 +192,9 @@ class Shell:
 
     async def memory(self, address, size):
         self.check_memory(address, size)
+        if self.profile.name == WP3_PROFILE and size > 64:
+            return b"".join([await self.memory(address + offset, min(64, size - offset))
+                             for offset in range(0, size, 64)])
         def ready(text):
             values = memory_rows(text)
             return all(address + offset in values for offset in range(size))

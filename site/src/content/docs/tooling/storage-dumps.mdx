@@ -274,6 +274,27 @@ uv run cmf-watch-utils storage analyze --nor ../captures/wp2-nor --nand ../captu
 - **FAT copies differ or checksum fails:** inspect the warning. The preview
   preserves partition bounds without inventing trusted file contents or free space.
 
+## Watch 3 Pro shell replies
+
+The `wp3-1.0.1.77` profile uses small memory reads with live Bluetooth log
+forwarding disabled. Each requested reply is followed by a read-only application
+header read that flushes the shell's buffered output. This does not disable the
+watch's stored runtime logs; NAND logging is managed and restored separately.
+
+Stock `1.0.1.77` has an 8-bit counter rollover problem in its Bluetooth log queue.
+When the write counter wraps before the read counter, the queue can report full
+and omit part of a shell reply. Large memory reads reproduced periodic incomplete
+responses in QEMU. The collector keeps each requested reply within one queue
+buffer and puts the extra flush output afterward, so a rollover can discard that
+extra output without removing requested bytes. The parser still requires every
+requested byte and its acknowledgement, and rejects malformed frames.
+
+This behavior is covered by stock-firmware QEMU tests and a regression model of
+the queue. A complete physical Watch 3 Pro capture remains unverified. Existing
+capture folders retain their device, firmware and page-integrity checks when
+resumed with this transport change. Watch Pro 2 retains its existing read sizes
+and Bluetooth logging mode.
+
 ## Collector behavior verified on Windows
 
 Windows can report a device address before the advertisement containing its
