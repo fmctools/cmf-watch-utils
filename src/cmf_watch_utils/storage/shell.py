@@ -16,6 +16,10 @@ def packet(kind, value):
     return struct.pack("<BBBH", 0x1d, 0x10, 0x81, len(body)) + body
 
 
+class DebugStreamError(ValueError):
+    pass
+
+
 class LogFrames:
     def __init__(self):
         self.buffer = bytearray()
@@ -34,7 +38,7 @@ class LogFrames:
                 if service != 0x1d or kind != 0x81 or size > 4096:
                     reason = "service" if service != 0x1d else "parameter type" if kind != 0x81 else "length"
                     previous = "none" if self.previous is None else f"command {self.previous[0]:#04x}, length {self.previous[1]}"
-                    raise ValueError(f"Invalid debug-shell frame: unexpected {reason}; stream offset {self.offset}; "
+                    raise DebugStreamError(f"Invalid debug-shell frame: unexpected {reason}; stream offset {self.offset}; "
                                      f"notification length {len(data)}; previous frame {previous}. Reconnect and resume")
                 if len(self.buffer) < 5 + size:
                     break
@@ -43,7 +47,7 @@ class LogFrames:
                 self.offset += 5 + size
                 self.previous = (command, size)
                 if self.queue.qsize() >= 2048:
-                    raise ValueError("Debug-shell receive queue overflow")
+                    raise DebugStreamError("Debug-shell receive queue overflow")
                 self.queue.put_nowait((command, body))
         except ValueError as error:
             self.error = error

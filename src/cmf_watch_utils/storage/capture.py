@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 
 from bleak import BleakClient, BleakScanner
@@ -8,7 +9,7 @@ from bleak.exc import BleakError
 
 from .profile import PROFILE, PAGE, check_firmware, get_profile
 from .reader import NandReader, nor_page, quiet_log, restore_log
-from .shell import Shell, SERVICE
+from .shell import Shell, SERVICE, DebugStreamError
 from .store import Capture, capture_lock, now
 from .progress import Progress
 
@@ -130,6 +131,26 @@ async def dump(args, reporter=None, existing=None):
                     session["memoryReadRetries"] = getattr(shell, "memory_retries", 0)
                     capture.save()
                 capture.close()
+
+
+async def recover_dump(args, reporter, expected_evidence):
+    options = SimpleNamespace(**vars(args))
+    for attempt in range(4):
+        try:
+            async with connect(options, reporter=reporter) as shell:
+                current = await check_firmware(shell, options.profile, require_supported_chip=False)
+                if current != expected_evidence:
+                    raise ValueError("Device identity or storage layout changed after confirmation; reconnect and retry")
+                return await dump(options, reporter=reporter, existing=shell)
+        except (ValueError, RuntimeError) as error:
+            cause = error
+            while cause.__cause__ is not None:
+                cause = cause.__cause__
+            if not isinstance(cause, DebugStreamError) or attempt == 3 or options.max_pages is not None:
+                raise
+            options.resume = (Path(options.output) / "capture.json").is_file()
+            reporter.warning(f"Debug stream interrupted. Reconnecting and rechecking saved pages ({attempt + 1}/3). {cause}")
+            await asyncio.sleep(2)
 
 
 async def restore(args, reporter=None, existing=None):

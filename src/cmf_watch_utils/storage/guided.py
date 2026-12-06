@@ -295,25 +295,20 @@ async def collect_job(args, reporter, watch, root, plan):
         plan["allowLogWriteback"] = True
         atomic_json(root / "collection.json", plan)
         connection_args.allow_log_writeback = True
-        reporter.phase("Reconnecting for collection")
-        async with capture.connect(connection_args, reporter=reporter) as shell:
-            current = await check_firmware(shell, watch.profile, require_supported_chip=False)
-            if current != evidence:
-                raise ValueError("Device identity or storage layout changed after confirmation; reconnect and retry")
-            captures = {}
-            for index, region in enumerate(("nor", "nand"), 1):
-                reporter.context = f"{index}/3"
-                region_args = SimpleNamespace(**vars(connection_args), region=region, output=root / region,
-                                             resume=(root / region / "capture.json").exists(),
-                                             max_pages=SAMPLE_PAGES if mode == "sample" else None)
-                region_args.allow_log_writeback = region == "nand"
-                result = await capture.dump(region_args, reporter=reporter, existing=shell)
-                if result.get("status") == "verified":
-                    captures[region] = {**result, "complete": True}
-                else:
-                    captures[region] = inspect_capture(root / region, reporter)
-                reporter.finish(f"{region.upper()}: " + ("complete and verified." if captures[region]["complete"] else
-                                                         f"{captures[region]['savedPages']} pages saved and checked; capture is partial."))
+        captures = {}
+        for index, region in enumerate(("nor", "nand"), 1):
+            reporter.context = f"{index}/3"
+            region_args = SimpleNamespace(**vars(connection_args), region=region, output=root / region,
+                                         resume=(root / region / "capture.json").exists(),
+                                         max_pages=SAMPLE_PAGES if mode == "sample" else None)
+            region_args.allow_log_writeback = region == "nand"
+            result = await capture.recover_dump(region_args, reporter, evidence)
+            if result.get("status") == "verified":
+                captures[region] = {**result, "complete": True}
+            else:
+                captures[region] = inspect_capture(root / region, reporter)
+            reporter.finish(f"{region.upper()}: " + ("complete and verified." if captures[region]["complete"] else
+                                                     f"{captures[region]['savedPages']} pages saved and checked; capture is partial."))
         reporter.context = "3/3"
         if all(item["complete"] for item in captures.values()):
             reporter.phase("Building the offline Storage Explorer")

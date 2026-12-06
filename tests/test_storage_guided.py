@@ -154,13 +154,17 @@ class GuidedTests(unittest.IsolatedAsyncioTestCase):
             return prompt(text, read)
         reporter.prompt = disconnected_prompt
 
-        async def dump(options, **kwargs):
-            self.assertIs(kwargs["existing"], shell)
+        async def dump(options, reporter, expected_evidence):
+            self.assertEqual(expected_evidence, evidence)
+            events.append("connect")
+            if changed:
+                raise ValueError("Device identity or storage layout changed after confirmation")
             self.assertEqual(options.allow_log_writeback, options.region == "nand")
             self.assertEqual(options.max_pages, None if full else 8)
             events.append(options.region)
             if failing:
                 raise RuntimeError("lost connection")
+            events.append("disconnect")
             return {"status": "verified"} if full else {"status": "incomplete"}
 
         def render(payload, output):
@@ -181,7 +185,7 @@ class GuidedTests(unittest.IsolatedAsyncioTestCase):
             checks.side_effect = [evidence, dict(evidence, nandChipId="different")]
         with patch.object(guided.capture, "connect", connect), \
              patch.object(guided, "check_firmware", checks), \
-             patch.object(guided.capture, "dump", side_effect=dump), \
+             patch.object(guided.capture, "recover_dump", side_effect=dump), \
              patch.object(guided.capture, "restore", side_effect=restore), \
              patch.object(guided, "inspect_capture", return_value={"complete": False, "savedPages": 8}), \
              patch.object(guided, "analyze", return_value={}), \
@@ -209,7 +213,7 @@ class GuidedTests(unittest.IsolatedAsyncioTestCase):
             result, events = await self.run_job(Path(temporary), Reporter(["y"]))
             self.assertEqual(result["status"], "sample-complete")
             self.assertIsNone(result["explorer"])
-            self.assertEqual(events, ["connect", "disconnect", "connect", "nor", "nand", "disconnect"])
+            self.assertEqual(events, ["connect", "disconnect", "connect", "nor", "disconnect", "connect", "nand", "disconnect"])
 
     async def test_changed_identity_after_confirmation_stops_before_capture(self):
         with tempfile.TemporaryDirectory() as temporary:

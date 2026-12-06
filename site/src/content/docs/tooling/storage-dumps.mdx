@@ -250,7 +250,15 @@ uv run cmf-watch-utils storage analyze --nor ../captures/wp2-nor --nand ../captu
   failures need read-path investigation.
 - **Invalid debug-shell frame:** the receive stream is incomplete or does not
   match the expected framing. Stop and resume the same collection; the collector
-  does not guess where the next frame starts. If it repeats, report the full
+  does not guess where the next frame starts. During a guided Full collection,
+  the collector allows up to three reconnect attempts per region. Each uses a
+  fresh connection and rechecks firmware, storage layout, saved-page hashes and
+  live resume boundaries before collecting more pages. An interrupted page is
+  read again in full. Quick tests and direct `storage dump` commands stop for
+  manual resume. A changed boundary, corrupt saved page or reported flash read
+  failure still stops collection. Automatic recovery is covered by simulated
+  transport tests; a full physical WP3 collection remains unverified.
+  If collection still stops, resume the same folder and report the full
   error and last progress line, not the dump. The error includes framing and
   request context without captured contents. Guided collection disconnects
   before asking for confirmation, then reconnects and rechecks compatibility.
