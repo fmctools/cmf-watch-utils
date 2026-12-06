@@ -13,7 +13,7 @@ from cmf_watch_utils.cli import parser
 from cmf_watch_utils.storage import capture, profile
 from cmf_watch_utils.storage.formats import fat16, fat_files, sdfs_files
 from cmf_watch_utils.storage.reader import NandReader, quiet_log
-from cmf_watch_utils.storage.shell import ACK, LogFrames, Shell, memory_rows, packet
+from cmf_watch_utils.storage.shell import ACK, LogFrames, Shell, ShortDebugReply, memory_rows, packet
 from cmf_watch_utils.storage.store import Capture, capture_lock
 from fwkit import sdfs
 
@@ -64,7 +64,7 @@ class ShellTests(unittest.IsolatedAsyncioTestCase):
         shell.frames.notify(None, b"\0\0\0\0\0PRIVATE")
         with self.assertRaisesRegex(ValueError, "stream offset") as raised:
             await shell.memory(0x12000000, 4)
-        self.assertIn("request: dbg mdw 12000000 1", str(raised.exception))
+        self.assertIn("Reconnect and resume", str(raised.exception))
         self.assertNotIn("PRIVATE", str(raised.exception))
         client.write_gatt_char.assert_not_awaited()
         shell.frames.notify(None, frame(0x10, ACK))
@@ -439,14 +439,14 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
 class MemoryDeliveryTests(unittest.IsolatedAsyncioTestCase):
     async def test_retry_requires_one_whole_response(self):
         shell = Shell(SimpleNamespace(), timeout=.01)
-        shell.request = AsyncMock(side_effect=[TimeoutError("partial"), memory_text(0x12004000,bytes(512))])
+        shell.request = AsyncMock(side_effect=[ShortDebugReply("partial"), memory_text(0x12004000,bytes(512))])
         self.assertEqual(await shell.memory(0x12004000,512),bytes(512))
         self.assertEqual(shell.request.await_count,2)
         self.assertEqual(shell.memory_retries,1)
         self.assertEqual(shell.request.call_args_list[0].args[0], shell.request.call_args_list[1].args[0])
 
     async def test_retry_is_bounded_and_does_not_retry_broken_frame(self):
-        for buffered,expected in ((b"",3),(b"partial",1)):
+        for buffered,expected in ((b"",1),(b"partial",1)):
             shell=Shell(SimpleNamespace(),timeout=.01)
             shell.frames.buffer.extend(buffered)
             shell.request=AsyncMock(side_effect=TimeoutError("partial"))

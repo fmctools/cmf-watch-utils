@@ -3,6 +3,8 @@ import re
 import struct
 import sys
 
+from bleak.exc import BleakError
+
 from .profile import PROFILE, WP3_PROFILE, get_profile
 
 SERVICE = "e49a3001-f69a-11e8-8eb2-f2801f1b9fd1"
@@ -20,8 +22,21 @@ class ShortDebugReply(TimeoutError):
     pass
 
 
+class DebugTransportError(ConnectionError):
+    pass
+
+
+class DebugShellTimeout(TimeoutError):
+    pass
+
+
 class DebugStreamError(ValueError):
     pass
+
+
+def is_transport_error(error):
+    return (not isinstance(error, ShortDebugReply) and
+            isinstance(error, (DebugStreamError, TimeoutError, ConnectionError, BleakError)))
 
 
 class LogFrames:
@@ -104,10 +119,28 @@ class Shell:
         self._queue_anchor = None
         self._queue_supported = False
 
+    def connection_lost(self, error=None):
+        if self.frames.error is None:
+            self.frames.error = error or DebugTransportError("Debug-shell Bluetooth connection was lost")
+        while not self.frames.queue.empty():
+            self.frames.queue.get_nowait()
+        self.frames.queue.put_nowait(self.frames.error)
+        return self.frames.error
+
     async def send(self, data):
+        if self.frames.error is not None:
+            raise self.frames.error
         if len(data) > 244:
             raise ValueError("Oversized debug-shell packet")
-        await asyncio.wait_for(self.client.write_gatt_char(WRITE, data, response=True), self.timeout)
+        try:
+            await asyncio.wait_for(self.client.write_gatt_char(WRITE, data, response=True), self.timeout)
+        except TimeoutError:
+            raise self.connection_lost(DebugShellTimeout("Timed out writing debug-shell request; reconnect and resume")) from None
+        except (BleakError, ConnectionError):
+            raise self.connection_lost() from None
+        except asyncio.CancelledError:
+            self.connection_lost(DebugTransportError("Debug-shell request was cancelled; reconnect before further requests"))
+            raise
 
     async def collect(self, expect=None, terminal_ack=False):
         deadline = asyncio.get_running_loop().time() + self.timeout
@@ -116,13 +149,13 @@ class Shell:
         while True:
             left = deadline - asyncio.get_running_loop().time()
             if left <= 0:
-                raise TimeoutError("Incomplete debug-shell response; reconnect and resume")
+                raise self.connection_lost(DebugShellTimeout("Incomplete debug-shell response; reconnect and resume"))
             try:
                 item = await asyncio.wait_for(self.frames.queue.get(), min(left, .3) if ack and expect is None else left)
             except asyncio.TimeoutError:
                 if ack and expect is None:
                     return text
-                raise TimeoutError("Incomplete debug-shell response; reconnect and resume") from None
+                raise self.connection_lost(DebugShellTimeout("Incomplete debug-shell response; reconnect and resume")) from None
             if isinstance(item, Exception):
                 raise item
             command, body = item
@@ -159,6 +192,8 @@ class Shell:
             await self.collect()
 
     async def request(self, commands, expect):
+        if self.frames.error is not None:
+            raise self.frames.error
         if isinstance(commands, str):
             commands = [commands]
         if not 1 <= len(commands) <= 8:
@@ -189,6 +224,9 @@ class Shell:
             if self.profile.name == WP3_PROFILE and not expect(text):
                 raise ShortDebugReply("Watch acknowledged an incomplete debug-shell reply")
             return text
+        except asyncio.CancelledError:
+            self.connection_lost(DebugTransportError("Debug-shell response was cancelled; reconnect before further requests"))
+            raise
         except (TimeoutError, ValueError) as error:
             raise type(error)(str(error) + "; request: " + "; ".join(commands)) from None
 
@@ -214,7 +252,7 @@ class Shell:
                 values = memory_rows(text)
                 return bytes(values[address + offset] for offset in range(size))
             except TimeoutError as error:
-                if attempt == 2 or self.frames.buffer:
+                if not isinstance(error, ShortDebugReply) or attempt == 2 or self.frames.buffer:
                     raise
                 self.memory_retries += 1
                 if isinstance(error, ShortDebugReply):
@@ -248,7 +286,7 @@ class Shell:
                 values = memory_rows(text)
                 return [bytes(values[address + offset] for offset in range(size)) for address, size in ranges]
             except TimeoutError as error:
-                if attempt == 2 or self.frames.buffer:
+                if not isinstance(error, ShortDebugReply) or attempt == 2 or self.frames.buffer:
                     raise
                 self.memory_retries += 1
                 if isinstance(error, ShortDebugReply):

@@ -327,12 +327,31 @@ expected pages and the exported binary have been verified. A successful
 partial resume does not establish that a full acquisition will finish without
 Bluetooth interruptions.
 
-A debug-shell timeout was observed during hardware testing. The collector
-refused the incomplete response and retained earlier committed pages. This
-is a collection failure, not proof of a damaged flash page. Some responses
-omitted memory rows while unrelated logs continued. Bounded whole-read
-retries recovered the observed failures in the final tests; the underlying
-transport loss has not been fully isolated.
+A short reply with a final acknowledgement can be retried on the same
+connection because the firmware has finished that request. A timeout, lost
+connection or malformed frame ends the debug session. The collector ignores
+late replies and sends no further commands on that session, including logging
+commands.
+
+Guided collection reconnects up to three times after these transport failures.
+Each connection rechecks the firmware and storage identity, restores any pending
+runtime logging, and verifies saved pages and live resume boundaries before
+collecting more data. Integrity failures stop collection rather than being
+retried as connection failures.
+
+If collection cannot continue, the collector attempts runtime-log recovery on a
+fresh connection, with up to two further connection retries. It checks the
+logging flag first: if an earlier enable command succeeded but its reply was
+lost, the verified flag is enough to complete recovery. The persistent recovery
+marker is cleared only after logging is verified. If recovery still fails, both
+the capture error and restoration error are reported, and the marker remains
+for the next guided resume or `storage restore-log` run. Saved pages are retained.
+
+Stock WP3 firmware in QEMU was tested with deliberately lost replies, partial
+frames and a lost logging-enable acknowledgement. These tests covered fresh
+connection recovery, saved-page resume and a bounded capture that stops after
+recovering logging. They reproduce transport failures, not the physical cause
+of missing Bluetooth data. Full physical NAND acquisition remains unverified.
 
 ## Validation scope
 

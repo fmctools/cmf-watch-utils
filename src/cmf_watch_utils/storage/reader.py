@@ -5,6 +5,15 @@ import struct
 from .profile import PAGE, WP3_PROFILE, get_profile
 
 
+class LogRestoreError(RuntimeError):
+    def __init__(self, capture_error, restore_error):
+        self.capture_error = capture_error
+        self.restore_error = restore_error
+        original = f" Capture error: {capture_error}." if capture_error is not None else ""
+        super().__init__("Runtime-log restoration is still required. Reconnect and resume the collection "
+                         f"or run storage restore-log.{original} Restoration error: {restore_error}")
+
+
 async def nor_page(shell, offset):
     selected = getattr(shell, "profile", get_profile())
     return b"".join([await shell.memory(selected.raw_nor + offset + part, 512)
@@ -74,7 +83,8 @@ async def restore_log(shell, capture, reporter=None):
     if capture.meta["runtimeLogRestoreRequired"]:
         if reporter:
             reporter.phase("Restoring and checking runtime logging")
-        await shell.request("actlog rt_log enable", lambda text: True)
+        if not await log_enabled(shell):
+            await shell.request("actlog rt_log enable", lambda text: True)
         if not await log_enabled(shell):
             raise ValueError("Runtime logging was not restored; run storage restore-log")
         capture.meta["runtimeLogRestoreRequired"] = False
@@ -90,6 +100,7 @@ async def quiet_log(shell, capture, reporter=None):
     if original:
         capture.meta["runtimeLogRestoreRequired"] = True
         capture.save()
+    capture_error = None
     try:
         if original:
             if reporter:
@@ -98,10 +109,12 @@ async def quiet_log(shell, capture, reporter=None):
             if await log_enabled(shell):
                 raise ValueError("Runtime logging did not pause")
         yield
+    except BaseException as error:
+        capture_error = error
+        raise
     finally:
         if original:
             try:
                 await restore_log(shell, capture, reporter)
             except BaseException as error:
-                raise RuntimeError("Capture stopped; runtime-log restoration is still required. "
-                                   "Reconnect and run storage restore-log with this capture directory.") from error
+                raise LogRestoreError(capture_error, error) from error

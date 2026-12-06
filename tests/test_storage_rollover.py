@@ -99,13 +99,14 @@ class RolloverTests(unittest.IsolatedAsyncioTestCase):
         await shell.open()
         with redirect_stderr(io.StringIO()):
             for offset in range(0, 64 * 1024, 512):
-                data = await shell.memory(0x12024000 + offset, 512)
-                self.assertEqual(data, peer.data(0x12024000 + offset, 512))
-                if shell.memory_retries:
+                try:
+                    data = await shell.memory(0x12024000 + offset, 512)
+                except TimeoutError:
                     break
+                self.assertEqual(data, peer.data(0x12024000 + offset, 512))
         self.assertGreater(peer.wraps, 0)
         self.assertGreater(peer.dropped, 0)
-        self.assertGreater(shell.memory_retries, 0)
+        self.assertIsInstance(shell.frames.error, TimeoutError)
         self.assertLess(offset, 32 * 1024)
 
     async def test_wp3_large_reads_retry_short_replies_without_waiting_for_timeout(self):
@@ -168,7 +169,7 @@ class RolloverTests(unittest.IsolatedAsyncioTestCase):
         with redirect_stderr(io.StringIO()):
             with self.assertRaises(TimeoutError):
                 await shell.memory(0x12024000, 512)
-        self.assertEqual(shell.memory_retries, 2)
+        self.assertEqual(shell.memory_retries, 0)
 
 
     async def test_page_batch_is_correct_at_every_counter_start_position(self):
@@ -320,4 +321,4 @@ class LogAcknowledgementTests(unittest.IsolatedAsyncioTestCase):
                 async with quiet_log(shell, state):
                     self.fail("Capture started without verifying logging was disabled")
         self.assertFalse(state.meta["runtimeLogRestoreRequired"])
-        self.assertEqual(shell.request.await_count, 2)
+        self.assertEqual(shell.request.await_count, 1)

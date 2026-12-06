@@ -173,7 +173,7 @@ class GuidedTests(unittest.IsolatedAsyncioTestCase):
             return {"index": str(output / "index.html")}
 
         async def restore(*unused, **kwargs):
-            events.append("restore")
+            events.extend(["connect", "restore", "disconnect"])
             return {}
 
         watch = guided.Watch("TEST", "CMF Watch Pro 2", PROFILE)
@@ -186,7 +186,7 @@ class GuidedTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(guided.capture, "connect", connect), \
              patch.object(guided, "check_firmware", checks), \
              patch.object(guided.capture, "recover_dump", side_effect=dump), \
-             patch.object(guided.capture, "restore", side_effect=restore), \
+             patch.object(guided.capture, "recover_restore", side_effect=restore), \
              patch.object(guided, "inspect_capture", return_value={"complete": False, "savedPages": 8}), \
              patch.object(guided, "analyze", return_value={}), \
              patch.object(guided, "render", side_effect=render):
@@ -235,7 +235,7 @@ class GuidedTests(unittest.IsolatedAsyncioTestCase):
             (root / "nand").mkdir()
             atomic_json(root / "nand" / "capture.json", {"runtimeLogRestoreRequired": True})
             _, events = await self.run_job(root, Reporter(), saved=saved)
-            self.assertEqual(events[:5], ["connect", "restore", "disconnect", "connect", "nor"])
+            self.assertEqual(events[:5], ["connect", "disconnect", "connect", "restore", "disconnect"])
 
     async def test_failure_retains_plan_and_provides_resume_hint(self):
         with tempfile.TemporaryDirectory() as temporary:

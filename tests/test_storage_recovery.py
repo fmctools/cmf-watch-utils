@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from cmf_watch_utils.storage import capture
+from cmf_watch_utils.storage.reader import LogRestoreError
 from cmf_watch_utils.storage.profile import PAGE, PROFILE
 from cmf_watch_utils.storage.shell import DebugStreamError
 from cmf_watch_utils.storage.store import Capture
@@ -125,8 +126,7 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(count, 1)
 
     async def test_log_restore_failure_caused_by_broken_stream_can_reconnect(self):
-        error = RuntimeError("runtime-log restoration is still required")
-        error.__cause__ = DebugStreamError("broken stream")
+        error = LogRestoreError(DebugStreamError("broken stream"), DebugStreamError("broken stream"))
         result, events, count = await self.exercise([error, {"status": "verified"}])
         self.assertEqual(result, {"status": "verified"})
         self.assertEqual(count, 2)

@@ -261,6 +261,7 @@ async def collect_job(args, reporter, watch, root, plan):
                     "salt": salt, "deviceBinding": Capture.binding(watch.address, salt),
                     "allowLogWriteback": False, "started": now()}
             atomic_json(root / "collection.json", plan)
+        recovery = None
         async with capture.connect(connection_args, reporter=reporter) as shell:
             reporter.phase("Identifying the chip and checking compatibility")
             evidence = await check_firmware(shell, watch.profile, require_supported_chip=False)
@@ -281,8 +282,9 @@ async def collect_job(args, reporter, watch, root, plan):
                     raise ValueError("Pending runtime-log recovery needs the original writeback consent.")
                 recovery = SimpleNamespace(**vars(connection_args), capture=root / "nand")
                 recovery.allow_log_writeback = True
-                await capture.restore(recovery, reporter=reporter, existing=shell)
-                reporter.message("Recovered runtime logging from the interrupted collection.")
+        if recovery is not None:
+            await capture.recover_restore(recovery, reporter, evidence)
+            reporter.message("Recovered runtime logging from the interrupted collection.")
         mode = choose_mode(args, reporter)
         check_space(root, selected, mode, resuming)
         permission = args.allow_log_writeback or bool(plan and plan["allowLogWriteback"])
