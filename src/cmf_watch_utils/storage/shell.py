@@ -31,6 +31,7 @@ class LogFrames:
         self.error = None
         self.offset = 0
         self.previous = None
+        self.data_frames = 0
 
     def notify(self, sender, data):
         if self.error is not None:
@@ -50,6 +51,8 @@ class LogFrames:
                 del self.buffer[:5 + size]
                 self.offset += 5 + size
                 self.previous = (command, size)
+                if command == 0xf0:
+                    self.data_frames += 1
                 if self.queue.qsize() >= 2048:
                     raise DebugStreamError("Debug-shell receive queue overflow")
                 self.queue.put_nowait((command, body))
@@ -98,6 +101,8 @@ class Shell:
         self.allow_log_control = allow_log_control
         self.memory_retries = 0
         self.progress = None
+        self._queue_anchor = None
+        self._queue_supported = False
 
     async def send(self, data):
         if len(data) > 244:
@@ -212,6 +217,8 @@ class Shell:
                 if attempt == 2 or self.frames.buffer:
                     raise
                 self.memory_retries += 1
+                if isinstance(error, ShortDebugReply):
+                    self._queue_anchor = None
                 reason = "Short firmware reply" if isinstance(error, ShortDebugReply) else "Incomplete memory response"
                 message = f"{reason} at {address:#x}; repeating the full read ({attempt + 2}/3)"
                 if self.progress:
@@ -221,8 +228,8 @@ class Shell:
 
 
     async def memories(self, ranges, before=None, ready=None):
-        if not ranges:
-            raise ValueError("Memory batch must contain at least one range")
+        if not 1 <= len(ranges) <= 16:
+            raise ValueError("Memory batch requires 1 to 16 ranges")
         for address, size in ranges:
             self.check_memory(address, size)
         commands = ([before] if before is not None else []) + [
@@ -233,16 +240,56 @@ class Shell:
                     and (ready is None or ready(text)))
         for attempt in range(3):
             try:
-                text = await self.request(commands, complete)
+                replies = [await self.request(commands[offset:offset + 7], lambda _: True)
+                           for offset in range(0, len(commands), 7)]
+                text = "\n".join(replies)
+                if not complete(text):
+                    raise ShortDebugReply("Watch acknowledged an incomplete debug-shell reply")
                 values = memory_rows(text)
                 return [bytes(values[address + offset] for offset in range(size)) for address, size in ranges]
             except TimeoutError as error:
                 if attempt == 2 or self.frames.buffer:
                     raise
                 self.memory_retries += 1
+                if isinstance(error, ShortDebugReply):
+                    self._queue_anchor = None
                 reason = "Short firmware reply" if isinstance(error, ShortDebugReply) else "Incomplete memory response"
                 message = f"{reason} at {ranges[0][0]:#x}; repeating the full read ({attempt + 2}/3)"
                 if self.progress:
                     self.progress.warning(message)
                 else:
                     print(message, file=sys.stderr)
+
+
+    async def sync_log_queue(self):
+        if self.profile.name != WP3_PROFILE:
+            return
+        context = struct.unpack("<I", await self.memory(0x38023c5c, 4))[0]
+        if context % 4 or not 0x38000000 <= context <= 0x38800000 - 84:
+            self._queue_supported = False
+            self._queue_anchor = None
+            return
+        frames = self.frames.data_frames
+        state = await self.memory(context + 4, 8)
+        if state[3] != state[4]:
+            self._queue_supported = False
+            self._queue_anchor = None
+            return
+        position = (state[4] + self.frames.data_frames - frames) & 255
+        self._queue_anchor = (position, self.frames.data_frames)
+        self._queue_supported = True
+
+    async def nand_read_step(self):
+        if not self._queue_supported:
+            return 512
+        if self._queue_anchor is None:
+            await self.sync_log_queue()
+        if self._queue_anchor is None:
+            return 512
+        position, frames = self._queue_anchor
+        position = (position + self.frames.data_frames - frames) & 255
+        if position <= 228:
+            return 512
+        if position & 1:
+            await self.request("dbg mdw 10000000 80", lambda _: True)
+        return 224

@@ -4,7 +4,7 @@ import unittest
 from contextlib import redirect_stderr
 import io
 
-from cmf_watch_utils.storage.profile import WP3_PROFILE, get_profile, PAGE
+from cmf_watch_utils.storage.profile import WP3_PROFILE, get_profile, check_firmware, PAGE
 from cmf_watch_utils.storage.reader import NandReader, quiet_log, restore_log
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -79,6 +79,17 @@ class StockLogPeer:
                 self.save(f"{address + offset:08x}: {words}    ................\n".encode("ascii"))
             self.flush()
         self.emit(frame(0x10, ACK))
+
+
+class QueuePositionPeer(StockLogPeer):
+    context = 0x38050000
+
+    def data(self, address, size):
+        if address == 0x38023c5c and size == 4:
+            return struct.pack("<I", self.context)
+        if address == self.context + 4 and size == 8:
+            return bytes([0, 255, 255, self.read, self.write, 0, 0, 0])
+        return super().data(address, size)
 
 
 class RolloverTests(unittest.IsolatedAsyncioTestCase):
@@ -172,6 +183,100 @@ class RolloverTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(actual, [peer.data(address, size) for address, size in ranges])
             self.assertLessEqual(shell.memory_retries, 1)
             self.assertIsNone(shell.frames.error)
+
+
+    async def test_two_buffer_chunks_at_every_counter_start_position(self):
+        ranges = [(0x38010000 + offset, min(224, PAGE - offset)) for offset in range(0, PAGE, 224)]
+        ranges.append((0x3800fff8, 8))
+        expected = [StockLogPeer.data(address, size) for address, size in ranges]
+        for start in range(256):
+            peer = StockLogPeer()
+            shell = Shell(peer, timeout=60, profile=WP3_PROFILE)
+            peer.notify = shell.frames.notify
+            peer.read = peer.write = start
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(await asyncio.wait_for(shell.memories(ranges), 1), expected)
+            self.assertLessEqual(shell.memory_retries, 1)
+
+    async def test_two_buffer_chunks_do_not_keep_failing_after_alignment(self):
+        peer = StockLogPeer()
+        shell = Shell(peer, timeout=60, profile=WP3_PROFILE)
+        peer.notify = shell.frames.notify
+        peer.read = peer.write = 1
+        for page in range(64):
+            ranges = [(0x38010000 + offset, min(224, PAGE - offset)) for offset in range(0, PAGE, 224)]
+            ranges.append((0x3800fff8, 8))
+            with redirect_stderr(io.StringIO()):
+                actual = await asyncio.wait_for(shell.memories(ranges), 1)
+            self.assertEqual(actual, [peer.data(address, size) for address, size in ranges])
+        self.assertGreaterEqual(peer.wraps, 5)
+        self.assertEqual(shell.memory_retries, 1)
+
+
+    async def test_queue_snapshot_matches_writer_at_all_start_positions(self):
+        for start in range(256):
+            peer = QueuePositionPeer()
+            peer.read = peer.write = start
+            shell = Shell(peer, timeout=60, profile=WP3_PROFILE)
+            peer.notify = shell.frames.notify
+            await shell.sync_log_queue()
+            self.assertTrue(shell._queue_supported)
+            position, frames = shell._queue_anchor
+            self.assertEqual((position + shell.frames.data_frames - frames) & 255, peer.write)
+
+    async def test_guarded_page_reads_never_lose_requested_bytes_at_any_start(self):
+        for start in range(256):
+            peer = QueuePositionPeer()
+            peer.read = peer.write = start
+            shell = Shell(peer, timeout=60, profile=WP3_PROFILE)
+            peer.notify = shell.frames.notify
+            await shell.sync_log_queue()
+            for _ in range(3):
+                await shell.memories([(0x3800fff0, 8), (0x3800fff8, 8)])
+                step = await shell.nand_read_step()
+                ranges = [(0x38010000 + offset, min(step, PAGE - offset)) for offset in range(0, PAGE, step)]
+                ranges.append((0x3800fff8, 8))
+                actual = await asyncio.wait_for(shell.memories(ranges), 1)
+                self.assertEqual(actual, [peer.data(address, size) for address, size in ranges])
+            self.assertEqual(shell.memory_retries, 0)
+
+    async def test_invalid_queue_pointer_keeps_the_existing_read_path(self):
+        for pointer in (0, 0x38000001, 0x40000000, 0x387ffffc):
+            shell = Shell(SimpleNamespace(), profile=WP3_PROFILE)
+            shell.memory = AsyncMock(return_value=struct.pack("<I", pointer))
+            await shell.sync_log_queue()
+            self.assertFalse(shell._queue_supported)
+            self.assertEqual(await shell.nand_read_step(), 512)
+            self.assertEqual(shell.memory.await_count, 1)
+
+    async def test_nonempty_queue_snapshot_does_not_enable_the_guard(self):
+        shell = Shell(SimpleNamespace(), profile=WP3_PROFILE)
+        shell.memory = AsyncMock(side_effect=[struct.pack("<I", 0x38050000), bytes([0, 255, 255, 2, 3, 0, 0, 0])])
+        await shell.sync_log_queue()
+        self.assertFalse(shell._queue_supported)
+        self.assertEqual(await shell.nand_read_step(), 512)
+
+
+    async def test_queue_guard_is_not_started_for_unverified_firmware(self):
+        shell = SimpleNamespace(memory=AsyncMock(return_value=bytes(16)), sync_log_queue=AsyncMock())
+        with self.assertRaisesRegex(ValueError, "Unsupported firmware"):
+            await check_firmware(shell, WP3_PROFILE)
+        shell.sync_log_queue.assert_not_called()
+
+    async def test_unexpected_short_reply_requires_a_fresh_queue_snapshot(self):
+        peer = QueuePositionPeer()
+        shell = Shell(peer, timeout=60, profile=WP3_PROFILE)
+        peer.notify = shell.frames.notify
+        shell._queue_supported = True
+        shell._queue_anchor = (0, 0)
+        peer.read = peer.write = 255
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(await shell.memory(0x38010000, 512), peer.data(0x38010000, 512))
+        self.assertIsNone(shell._queue_anchor)
+        await shell.nand_read_step()
+        self.assertIsNotNone(shell._queue_anchor)
+        position, frames = shell._queue_anchor
+        self.assertEqual((position + shell.frames.data_frames - frames) & 255, peer.write)
 
 
 class BatchedNandTests(unittest.IsolatedAsyncioTestCase):

@@ -47,7 +47,8 @@ class NandReader:
         if len(found) != 1:
             raise ValueError("NAND adapter did not expose one valid, clean page")
         address, before = found[0]
-        ranges = [(address + 8 + part, 512) for part in range(0, PAGE, 512)]
+        step = await self.shell.nand_read_step() if batched and hasattr(self.shell, "nand_read_step") else 512
+        ranges = [(address + 8 + part, min(step, PAGE - part)) for part in range(0, PAGE, step)]
         if batched:
             chunks = await self.shell.memories([*ranges, (address, 8)])
             data, after = b"".join(chunks[:-1]), chunks[-1]

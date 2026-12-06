@@ -33,6 +33,9 @@ WP3_CODE = (
     (0x101ee704, 14, "d82fe830b4cfea8018316c153a12bf285fd0ce473b07e9619916ae5fefe99da4"),
     (0x10201668, 24, "3f32033598f3a917ff02fb0a8026409ef376101d5372c49f4daa5f4dc4f8e617"),
     (0x1022f66c, 16, "593d9a4caf296473892a9b07645df77c75e8a2aaeaa3352d41c1fd2dede9de0b"),
+    (0x1004439e, 12, "f0cc00fa4f8795fd200a554f8f66864201d4c777a4a4283854f3301b08f9e737"),
+    (0x101c6eac, 20, "664a9974a8984b52e32b9565a5f42e964b385897164cee5594fb22226d97ba44"),
+    (0x100444a4, 20, "d476478a5c3057d95ab5ba3755dbe16d1de11ce309feb198b37f9f42c50d78b7"),
 )
 
 
@@ -175,6 +178,8 @@ async def check_firmware(shell, profile=PROFILE, require_supported_chip=True):
             await shell.memory(selected.raw_nor + 0x24000, 64) != await shell.memory(0x10000000, 64)):
         raise ValueError("NOR mapping identity check failed")
     shell.profile = selected
+    if selected.name == WP3_PROFILE and hasattr(shell, "sync_log_queue"):
+        await shell.sync_log_queue()
     return {"profile": selected.name, "firmwareCheck": "verified code regions, not a whole-application hash",
             "partitionTableSha256": digest(table), "mappingSha256": digest(mapping),
             "nandChipId": f"0x{chip:08x}", "norChipId": None,

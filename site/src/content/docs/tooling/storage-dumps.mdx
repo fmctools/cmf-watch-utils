@@ -294,12 +294,19 @@ repeat the complete transaction, rather than waiting for a response timeout.
 Every requested byte and the acknowledgement are required; malformed frames and
 conflicting memory values are still rejected.
 
-Memory reads use up to 512 bytes per command. NAND reads group the page load and
-cache headers into one transaction, then read the page and its final cache header
-in another. The cache must still identify the same clean page before and after
-the data is read. This reduces round trips without changing the captured page
-size, firmware checks or resume format. Watch Pro 2 retains its existing read
-sizes and Bluetooth logging mode.
+Memory reads normally use up to 512 bytes per command. After checking the
+firmware code, the WP3 collector reads the debug queue position and tracks its
+output buffers. Near a counter wrap it switches NAND data reads to 224-byte
+chunks, whose text occupies two buffers, so the counter can wrap between replies.
+A read-only padding request aligns an odd queue position when needed. The
+collector does not write the queue counters or modify firmware. If a valid queue
+snapshot is unavailable, the existing checked read path remains available.
+
+NAND reads group the page load and cache headers, then read the page and its
+final cache header in bounded command groups. The cache must identify the same
+clean page before and after the data is read. Page hashes, firmware checks and
+the resume format are unchanged. Watch Pro 2 retains its existing read sizes
+and Bluetooth logging mode.
 
 The transport is covered by stock-firmware QEMU tests and a regression model of
 all 256 queue-counter starting positions. A complete physical 4 MiB NOR capture
