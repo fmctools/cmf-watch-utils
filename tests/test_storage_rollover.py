@@ -4,11 +4,11 @@ import unittest
 from contextlib import redirect_stderr
 import io
 
-from cmf_watch_utils.storage.profile import WP3_PROFILE
-from cmf_watch_utils.storage.reader import quiet_log, restore_log
+from cmf_watch_utils.storage.profile import WP3_PROFILE, get_profile, PAGE
+from cmf_watch_utils.storage.reader import NandReader, quiet_log, restore_log
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
-from cmf_watch_utils.storage.shell import ACK, Shell, packet
+from cmf_watch_utils.storage.shell import ACK, Shell, ShortDebugReply, packet
 
 
 def frame(command, body):
@@ -97,22 +97,21 @@ class RolloverTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(shell.memory_retries, 0)
         self.assertLess(offset, 32 * 1024)
 
-    async def test_wp3_requested_data_survives_repeated_wraps_without_retry(self):
+    async def test_wp3_large_reads_retry_short_replies_without_waiting_for_timeout(self):
         peer = StockLogPeer()
-        shell = Shell(peer, timeout=.1, profile=WP3_PROFILE)
+        shell = Shell(peer, timeout=60, profile=WP3_PROFILE)
         await shell.open()
         peer.read = peer.write = 255
         for offset in range(0, 64 * 1024, 512):
             data = await shell.memory(0x12024000 + offset, 512)
             self.assertEqual(data, peer.data(0x12024000 + offset, 512))
         self.assertEqual(peer.codes, [1, 0x21])
-        self.assertGreaterEqual(peer.wraps, 4)
+        self.assertGreaterEqual(peer.wraps, 3)
         self.assertGreater(peer.dropped, 0)
-        self.assertEqual(shell.memory_retries, 0)
+        self.assertGreater(shell.memory_retries, 0)
         self.assertIsNone(shell.frames.error)
-        for target, padding in zip(peer.commands[::2], peer.commands[1::2]):
-            self.assertLessEqual(int(target.split()[-1], 16), 16)
-            self.assertEqual(padding, "dbg mdw 10000000 20")
+        self.assertTrue(all(command.split()[-1] == "80" for command in peer.commands))
+        self.assertLess(len(peer.commands), 140)
 
     async def test_wp3_single_short_response_is_flushed_before_ack(self):
         peer = StockLogPeer()
@@ -121,10 +120,10 @@ class RolloverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await shell.memory(0x38000000, 4), peer.data(0x38000000, 4))
         self.assertFalse(shell.frames.buffer)
 
-    async def test_wp3_direct_oversized_or_batched_reads_are_rejected_before_write(self):
+    async def test_wp3_oversized_reads_or_transactions_are_rejected_before_write(self):
         peer = StockLogPeer()
         shell = Shell(peer, profile=WP3_PROFILE)
-        for commands in ("dbg mdw 12000000 80", ["dbg mdw 12000000 10", "dbg mdw 12000040 10"]):
+        for commands in ("dbg mdw 12000000 100", ["dbg mdw 12000000 10"] * 8):
             with self.assertRaises(ValueError):
                 await shell.request(commands, lambda _: True)
         self.assertEqual(peer.commands, [])
@@ -132,6 +131,70 @@ class RolloverTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 await shell.memory(address, size)
         self.assertEqual(peer.commands, [])
+
+
+    async def test_terminal_ack_without_requested_bytes_is_retried_and_rejected(self):
+        peer = StockLogPeer()
+        shell = Shell(peer, timeout=1, profile=WP3_PROFILE)
+        await shell.open()
+        calls = []
+        async def ack_only(uuid, wire, response):
+            calls.append(wire)
+            peer.emit(frame(0x10, ACK))
+        peer.write_gatt_char = ack_only
+        with redirect_stderr(io.StringIO()):
+            with self.assertRaises(ShortDebugReply):
+                await asyncio.wait_for(shell.memory(0x12024000, 512), .5)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(shell.memory_retries, 2)
+
+    async def test_complete_data_without_ack_is_never_accepted(self):
+        peer = StockLogPeer()
+        shell = Shell(peer, timeout=.02, profile=WP3_PROFILE)
+        await shell.open()
+        original_emit = peer.emit
+        peer.emit = lambda raw: original_emit(raw) if raw[1] != 0x10 else None
+        with redirect_stderr(io.StringIO()):
+            with self.assertRaises(TimeoutError):
+                await shell.memory(0x12024000, 512)
+        self.assertEqual(shell.memory_retries, 2)
+
+
+    async def test_page_batch_is_correct_at_every_counter_start_position(self):
+        ranges = [(0x38010000 + i * 512, 512) for i in range(4)] + [(0x3800fff8, 8)]
+        for start in range(256):
+            peer = StockLogPeer()
+            shell = Shell(peer, timeout=60, profile=WP3_PROFILE)
+            peer.notify = shell.frames.notify
+            peer.read = peer.write = start
+            with redirect_stderr(io.StringIO()):
+                actual = await asyncio.wait_for(shell.memories(ranges), 1)
+            self.assertEqual(actual, [peer.data(address, size) for address, size in ranges])
+            self.assertLessEqual(shell.memory_retries, 1)
+            self.assertIsNone(shell.frames.error)
+
+
+class BatchedNandTests(unittest.IsolatedAsyncioTestCase):
+    async def test_page_data_and_cache_guard_are_read_in_two_transactions(self):
+        selected = get_profile(WP3_PROFILE)
+        header = struct.pack("<II", 1, 0)
+        data = [bytes([i]) * 512 for i in range(4)]
+        shell = SimpleNamespace(profile=selected, memories=AsyncMock(side_effect=[
+            [header, bytes(8)], [*data, header]]))
+        self.assertEqual(await NandReader(shell).page(0), b"".join(data))
+        self.assertEqual(shell.memories.await_count, 2)
+        self.assertEqual(shell.memories.call_args_list[0].kwargs["before"], "dbg fread spinand_flash 0x0")
+        self.assertTrue(shell.memories.call_args_list[0].kwargs["ready"]("fread 512b: offset=0x0,"))
+        self.assertFalse(shell.memories.call_args_list[0].kwargs["ready"]("fread 512b: offset=0x800,"))
+        self.assertEqual(shell.memories.call_args_list[1].args[0][-1], (selected.cache_items[0], 8))
+
+    async def test_page_is_rejected_when_trailing_cache_header_changes(self):
+        selected = get_profile(WP3_PROFILE)
+        for after in (struct.pack("<II", 1, 4), struct.pack("<II", 3, 0)):
+            shell = SimpleNamespace(profile=selected, memories=AsyncMock(side_effect=[
+                [struct.pack("<II", 1, 0), bytes(8)], [*[bytes(512)] * 4, after]]))
+            with self.assertRaisesRegex(ValueError, "cache changed"):
+                await NandReader(shell).page(0)
 
 
 class LogAcknowledgementTests(unittest.IsolatedAsyncioTestCase):

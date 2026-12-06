@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 import re
 import struct
 
-from .profile import PAGE, get_profile
+from .profile import PAGE, WP3_PROFILE, get_profile
 
 
 async def nor_page(shell, offset):
@@ -32,18 +32,28 @@ class NandReader:
             raise ValueError("Unaligned NAND page")
         if not 0 <= offset <= self.profile.nand_bytes - PAGE:
             raise ValueError("NAND page outside the verified logical capacity")
-        await self.load(offset)
-        found = []
-        for address in self.profile.cache_items:
-            header = await self.shell.memory(address, 8)
-            if cache_header(header, offset):
-                found.append((address, header))
+        batched = self.profile.name == WP3_PROFILE and hasattr(self.shell, "memories")
+        if batched:
+            def ready(text):
+                match = re.search(r"fread 512b: offset=0x([0-9a-fA-F]+),", text)
+                return match is not None and int(match[1], 16) == offset
+            headers = await self.shell.memories([(address, 8) for address in self.profile.cache_items],
+                                               before=f"dbg fread spinand_flash 0x{offset:x}", ready=ready)
+        else:
+            await self.load(offset)
+            headers = [await self.shell.memory(address, 8) for address in self.profile.cache_items]
+        found = [(address, header) for address, header in zip(self.profile.cache_items, headers)
+                 if cache_header(header, offset)]
         if len(found) != 1:
             raise ValueError("NAND adapter did not expose one valid, clean page")
         address, before = found[0]
-        data = b"".join([await self.shell.memory(address + 8 + part, 512)
-                         for part in range(0, PAGE, 512)])
-        after = await self.shell.memory(address, 8)
+        ranges = [(address + 8 + part, 512) for part in range(0, PAGE, 512)]
+        if batched:
+            chunks = await self.shell.memories([*ranges, (address, 8)])
+            data, after = b"".join(chunks[:-1]), chunks[-1]
+        else:
+            data = b"".join([await self.shell.memory(start, size) for start, size in ranges])
+            after = await self.shell.memory(address, 8)
         if before != after or not cache_header(after, offset):
             raise ValueError("NAND cache changed during capture; reconnect and resume")
         return data

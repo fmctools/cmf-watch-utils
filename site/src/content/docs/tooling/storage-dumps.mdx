@@ -262,6 +262,10 @@ uv run cmf-watch-utils storage analyze --nor ../captures/wp2-nor --nand ../captu
   error and last progress line, not the dump. The error includes framing and
   request context without captured contents. Guided collection disconnects
   before asking for confirmation, then reconnects and rechecks compatibility.
+- **Short firmware reply:** the WP3 firmware acknowledged a response with missing
+  requested bytes. The collector repeats the complete transaction immediately.
+  An occasional message can occur at the stock queue-counter rollover and does
+  not mean a corrupt page was saved. Repeated failures still stop collection.
 - **Watch reported a debug-shell read failure:** the error includes a fixed
   category such as `flash read fail` or `malloc fail`. Keep the last progress
   line and the request address when reporting it. Error phrases in the printable
@@ -276,24 +280,32 @@ uv run cmf-watch-utils storage analyze --nor ../captures/wp2-nor --nand ../captu
 
 ## Watch 3 Pro shell replies
 
-The `wp3-1.0.1.77` profile uses small memory reads with live Bluetooth log
-forwarding disabled. Each requested reply is followed by a read-only application
-header read that flushes the shell's buffered output. This does not disable the
-watch's stored runtime logs; NAND logging is managed and restored separately.
+The `wp3-1.0.1.77` profile disables live Bluetooth log forwarding during
+collection. This does not disable the watch's stored runtime logs; NAND logging
+is managed and restored separately. Small commands include an extra read-only
+application-header read to flush the shell's buffered output. Larger memory
+reads do not need that extra data.
 
 Stock `1.0.1.77` has an 8-bit counter rollover problem in its Bluetooth log queue.
 When the write counter wraps before the read counter, the queue can report full
-and omit part of a shell reply. Large memory reads reproduced periodic incomplete
-responses in QEMU. The collector keeps each requested reply within one queue
-buffer and puts the extra flush output afterward, so a rollover can discard that
-extra output without removing requested bytes. The parser still requires every
-requested byte and its acknowledgement, and rejects malformed frames.
+and omit part of a shell reply. The firmware still sends a final acknowledgement.
+The collector uses that acknowledgement to detect a short reply immediately and
+repeat the complete transaction, rather than waiting for a response timeout.
+Every requested byte and the acknowledgement are required; malformed frames and
+conflicting memory values are still rejected.
 
-This behavior is covered by stock-firmware QEMU tests and a regression model of
-the queue. A complete physical Watch 3 Pro capture remains unverified. Existing
-capture folders retain their device, firmware and page-integrity checks when
-resumed with this transport change. Watch Pro 2 retains its existing read sizes
-and Bluetooth logging mode.
+Memory reads use up to 512 bytes per command. NAND reads group the page load and
+cache headers into one transaction, then read the page and its final cache header
+in another. The cache must still identify the same clean page before and after
+the data is read. This reduces round trips without changing the captured page
+size, firmware checks or resume format. Watch Pro 2 retains its existing read
+sizes and Bluetooth logging mode.
+
+The transport is covered by stock-firmware QEMU tests and a regression model of
+all 256 queue-counter starting positions. A complete physical 4 MiB NOR capture
+was checked against its manifest and all 2,048 saved-page hashes. Full physical
+NAND acquisition remains unverified. Existing capture folders can be resumed;
+previously saved pages are verified and reused.
 
 ## Collector behavior verified on Windows
 

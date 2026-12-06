@@ -16,6 +16,10 @@ def packet(kind, value):
     return struct.pack("<BBBH", 0x1d, 0x10, 0x81, len(body)) + body
 
 
+class ShortDebugReply(TimeoutError):
+    pass
+
+
 class DebugStreamError(ValueError):
     pass
 
@@ -100,7 +104,7 @@ class Shell:
             raise ValueError("Oversized debug-shell packet")
         await asyncio.wait_for(self.client.write_gatt_char(WRITE, data, response=True), self.timeout)
 
-    async def collect(self, expect=None):
+    async def collect(self, expect=None, terminal_ack=False):
         deadline = asyncio.get_running_loop().time() + self.timeout
         text = ""
         ack = False
@@ -133,7 +137,7 @@ class Shell:
                           "exceed storage capacity", "malloc fail", "command not found"):
                 if error in messages:
                     raise ValueError(f"Watch reported a debug-shell read failure ({error})")
-            if ack and expect is not None and expect(text):
+            if ack and (terminal_ack or expect is not None and expect(text)):
                 return text
 
     def drain(self):
@@ -154,22 +158,21 @@ class Shell:
             commands = [commands]
         if not 1 <= len(commands) <= 8:
             raise ValueError("Invalid debug-shell command count")
-        if self.profile.name == WP3_PROFILE and len(commands) != 1:
-            raise ValueError("WP3 storage requests require one command per transaction")
         for command in commands:
             if re.fullmatch(r"dbg mdw [0-9a-f]+ [0-9a-f]+", command):
                 _, _, address, count = command.split()
                 self.check_memory(int(address, 16), int(count, 16) * 4)
-                if self.profile.name == WP3_PROFILE and int(count, 16) > 16:
-                    raise ValueError("Use memory() for WP3 reads larger than 64 bytes")
             elif re.fullmatch(r"dbg fread spinand_flash 0x[0-9a-f]+", command):
                 offset = int(command.rsplit(" ", 1)[1], 16)
                 if not self.allow_log_control or offset % 2048 or not 0 <= offset < self.profile.nand_bytes:
                     raise ValueError("NAND adapter reads require log-writeback consent and valid bounds")
             elif command not in ("actlog rt_log enable", "actlog rt_log disable") or not self.allow_log_control:
                 raise ValueError("Command is outside the storage reader allowlist")
-        if self.profile.name == WP3_PROFILE:
+        if self.profile.name == WP3_PROFILE and not (
+                commands[-1].startswith("dbg mdw ") and int(commands[-1].split()[-1], 16) >= 32):
             commands = [*commands, "dbg mdw 10000000 20"]
+        if len(commands) > 8:
+            raise ValueError("Storage transaction exceeds eight commands including flush")
         body = b"".join(struct.pack("<BH", 1, len(command)) + command.encode("ascii") for command in commands)
         wire = struct.pack("<BBBH", 0x1d, 0x10, 0x81, len(body)) + body
         if len(wire) > 244:
@@ -177,7 +180,10 @@ class Shell:
         try:
             self.drain()
             await self.send(wire)
-            return await self.collect(expect)
+            text = await self.collect(expect, terminal_ack=self.profile.name == WP3_PROFILE)
+            if self.profile.name == WP3_PROFILE and not expect(text):
+                raise ShortDebugReply("Watch acknowledged an incomplete debug-shell reply")
+            return text
         except (TimeoutError, ValueError) as error:
             raise type(error)(str(error) + "; request: " + "; ".join(commands)) from None
 
@@ -192,9 +198,8 @@ class Shell:
 
     async def memory(self, address, size):
         self.check_memory(address, size)
-        if self.profile.name == WP3_PROFILE and size > 64:
-            return b"".join([await self.memory(address + offset, min(64, size - offset))
-                             for offset in range(0, size, 64)])
+        if self.profile.name == WP3_PROFILE:
+            return (await self.memories([(address, size)]))[0]
         def ready(text):
             values = memory_rows(text)
             return all(address + offset in values for offset in range(size))
@@ -203,11 +208,40 @@ class Shell:
                 text = await self.request(f"dbg mdw {address:x} {size // 4:x}", ready)
                 values = memory_rows(text)
                 return bytes(values[address + offset] for offset in range(size))
-            except TimeoutError:
+            except TimeoutError as error:
                 if attempt == 2 or self.frames.buffer:
                     raise
                 self.memory_retries += 1
-                message = f"Incomplete memory response at {address:#x}; repeating the full read ({attempt + 2}/3)"
+                reason = "Short firmware reply" if isinstance(error, ShortDebugReply) else "Incomplete memory response"
+                message = f"{reason} at {address:#x}; repeating the full read ({attempt + 2}/3)"
+                if self.progress:
+                    self.progress.warning(message)
+                else:
+                    print(message, file=sys.stderr)
+
+
+    async def memories(self, ranges, before=None, ready=None):
+        if not ranges:
+            raise ValueError("Memory batch must contain at least one range")
+        for address, size in ranges:
+            self.check_memory(address, size)
+        commands = ([before] if before is not None else []) + [
+            f"dbg mdw {address:x} {size // 4:x}" for address, size in ranges]
+        def complete(text):
+            values = memory_rows(text)
+            return (all(address + offset in values for address, size in ranges for offset in range(size))
+                    and (ready is None or ready(text)))
+        for attempt in range(3):
+            try:
+                text = await self.request(commands, complete)
+                values = memory_rows(text)
+                return [bytes(values[address + offset] for offset in range(size)) for address, size in ranges]
+            except TimeoutError as error:
+                if attempt == 2 or self.frames.buffer:
+                    raise
+                self.memory_retries += 1
+                reason = "Short firmware reply" if isinstance(error, ShortDebugReply) else "Incomplete memory response"
+                message = f"{reason} at {ranges[0][0]:#x}; repeating the full read ({attempt + 2}/3)"
                 if self.progress:
                     self.progress.warning(message)
                 else:
