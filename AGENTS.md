@@ -213,3 +213,9 @@ does not establish capture compatibility. Retain explicit log-writeback consent,
 watch-bound resume checks and runtime-log recovery before further capture.
 Progress belongs on stderr; JSON results belong on stdout. A sample capture
 must not be presented as a full dump or a complete Storage Explorer.
+
+### WP3 storage reference evidence
+
+A physical XTX WP3 1.0.1.77 capture contains 4 MiB NOR and 246 MiB logical NAND; all saved-page hashes and exported binaries were verified. The main-array 256 MiB figure follows the documented chip ID, not a raw physical capture. The stock OTA resource images match the captured SDFS regions. Both `udisk` and `res_f` are single-table FAT16 volumes; the SDK storage service currently reports `/NAND:` only. Do not combine capacities or infer app access to `res_f`.
+
+`tools/storage_explorer/data.wp3.json` is reviewed public metadata, not a personal dump preview. Rebuild both public models with `python tools/storage_explorer/build.py`; preserve WP2 links and reference data. Keep contributor credit to [ypx13](https://github.com/ypx13) for physical-device dumps and collection validation in the WP3 docs and reference downloads. Raw dumps, private filenames, capture databases and captured free-space values are excluded.

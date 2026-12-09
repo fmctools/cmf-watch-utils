@@ -62,3 +62,11 @@ results for this unit only.
 | `specs` | `0x8005` started a history push that ended with `0x0005` payload `02`; see [Data sync frames](/devices/cmf-watch-pro-3/data-sync/). | `0x907F` with an empty payload produced no `0xA07F` reply; static analysis shows the handler expects a single `00` byte. |
 | Watch-face install | `wf-flash` appended a 110,181-byte FMC catalog face (`old_wf_id = 0`). The watch returned finish `1` and displayed the face, including its always-on variant. | Checked by eye on one face; animation timing was not measured. |
 | `0xA055` dial list | Before the install: header `01 01 07 0e` and 7 ids. After: `01 07 08 0e` and 8 ids, with the appended id last. Byte 2 is the count and byte 3 reads 14. | Byte 3 is assumed to be capacity; the watch was not filled to confirm it. Byte 1 changed from 1 to 7, the appended dial's index, but its meaning is unconfirmed. Unlike Watch Pro 2, the appended dial is listed. |
+
+## Physical storage collection
+
+A complete XTX-device capture contributed by [ypx13](https://github.com/ypx13) contains 4 MiB NOR and 246 MiB logical NAND. All 2,048 NOR pages and 125,952 logical-NAND pages match their saved hashes and exported binaries; both exports match their manifests. The logging-restoration markers are clear. This verifies the supplied capture's consistency, not an atomic factory-state image or every device variant.
+
+Both `udisk` and `res_f` parse as single-table FAT16 volumes. The stock OTA SDFS resource images match their captured regions byte-for-byte and pass archive/file checksum checks. The public [Storage Explorer](/storage-explorer/watch-pro-3/) uses reviewed boundaries, filesystem geometry and stock inventories; personal files and captured free-space totals are excluded.
+
+The 256 MiB NAND main capacity follows the chip-ID lookup. Physical block management, OOB, endurance and feature ownership of every reserved region remain outside this validation. See [Storage and collection](/devices/cmf-watch-pro-3/storage/) for the full evidence and region functions.

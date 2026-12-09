@@ -1,17 +1,26 @@
 ---
 title: Storage and collection
-description: Stock firmware storage access, NAND identification and Watch 3 Pro collection, offline filesystem analysis and validation limits.
+description: Watch 3 Pro NAND and NOR partitions, stock resources, writable volumes, collection and verification limits.
 ---
 
-Watch 3 Pro stock firmware 1.0.1.77 exposes the same Bluetooth debug service
-used by the Watch Pro 2 collector. Its read paths have different code and RAM
-addresses, so the WP2 profile must not be reused.
+import InteractiveTools from '../../../../components/InteractiveTools.astro';
+
+<InteractiveTools tools={["storage-wp3"]} />
+
+The documented XTX Watch 3 Pro variant has a 256 MiB NAND main array and a
+separate 4 MiB NOR chip. Its stock 1.0.1.77 driver exposes 246 MiB of logical
+NAND. Firmware, resources, diagnostics and writable files occupy different
+regions; the combined 260 MiB is not an app-storage budget.
 
 The experimental profile is named **wp3-1.0.1.77**. It has been checked against
 the stock application and exercised in QEMU. Physical identification has reported an XTX NAND variant with 246 MiB of
 logical capacity. A complete 4 MiB NOR and 246 MiB logical-NAND capture from
 that variant has been verified against every saved page and both export hashes.
 This is a running-device capture, not a clean-stock image or an atomic snapshot.
+
+Physical-device dumps and collection validation were contributed by
+[ypx13](https://github.com/ypx13). The public reference contains reviewed
+structure and stock-package inventories, not the contributed raw dumps.
 
 ## What is verified
 
@@ -28,6 +37,243 @@ resource data from the stock OTA package exactly.
 Emulator tests do not establish physical capacity, wear, bad-block state or
 radio reliability. Live identification establishes the reported driver ID
 and logical sector count; it does not read every physical block.
+
+## Capacity layers
+
+| Layer | Capacity | Interpretation |
+| --- | ---: | --- |
+| NAND main array | 256 MiB | Documented XTX chip identity; not a raw physical capture |
+| Logical NAND | 246 MiB | Entire driver-exported space; all 125,952 saved 2 KiB pages verified |
+| Physical/logical difference | 10 MiB | Uncaptured flash-translation-layer capacity, not a file volume |
+| NOR | 4 MiB | Separate chip; all 2,048 saved 2 KiB pages verified |
+| Combined main capacity | 260 MiB | NAND main array plus NOR; logical NAND is not added again |
+
+The 26 partition reservations fill the checked logical NAND and NOR spaces.
+There is no unpartitioned logical tail in this XTX layout. The 10 MiB physical/logical
+difference must not be confused with the 10.5 MiB logical tail on the documented WP2.
+NAND spare/out-of-band (OOB) cells are outside these main-array totals. Their raw
+contents and the physical management-block allocation were not collected on WP3.
+
+A reservation is capacity assigned to a purpose. A stock image may occupy only
+part of it. A formatted volume has metadata and data clusters; its free clusters
+change with use. None of these quantities is interchangeable with available app space.
+
+## Partition map
+
+Offsets below are byte offsets within the named address space. End offsets are
+exclusive. Logical NAND offsets cannot be used as raw physical chip addresses.
+The CRC32-valid ACPT table supplies names, file IDs, starts and reservations.
+Names repeated at different offsets are separate entries.
+
+### Logical NAND partitions
+
+| Name | File ID | Start | End (exclusive) | Reservation | Role |
+| --- | ---: | --- | --- | ---: | --- |
+| `fw0_temp` | 254 | `0x00000000` | `0x00380000` | 3.5 MiB | OTA staging |
+| `sdfs_k` | 20 | `0x00380000` | `0x00480000` | 1 MiB | Boot and sound assets |
+| `dstorage` | 249 | `0x00480000` | `0x00680000` | 2 MiB | Device records |
+| `font` | 12 | `0x00680000` | `0x00D80000` | 7 MiB | Text and emoji fonts |
+| `res_d` | 13 | `0x00D80000` | `0x02080000` | 19 MiB | Built-in watch faces |
+| `res_a` | 10 | `0x02080000` | `0x03080000` | 16 MiB | UI resources |
+| `res_b` | 11 | `0x03080000` | `0x03180000` | 1 MiB | GNSS patch and UI font |
+| `res_e` | 14 | `0x03180000` | `0x05F80000` | 46 MiB | Exercise animations |
+| `res_f` | 15 | `0x05F80000` | `0x0CD00000` | 109.5 MiB | Additional FAT volume |
+| `res_g` | 16 | `0x0CD00000` | `0x0D300000` | 6 MiB | Additional resource reservation |
+| `runtimel` | 250 | `0x0D300000` | `0x0D500000` | 2 MiB | Runtime logs |
+| `big_data` | 248 | `0x0D500000` | `0x0D700000` | 2 MiB | Additional data reservation |
+| `udisk` | 40 | `0x0D700000` | `0x0F600000` | 31 MiB | App and writable files |
+
+### NOR partitions
+
+| Name | File ID | Start | End (exclusive) | Reservation | Role |
+| --- | ---: | --- | --- | ---: | --- |
+| `fw0_boot` | 1 | `0x00000000` | `0x00001000` | 4 KiB | Bootloader |
+| `fw0_para` | 2 | `0x00001000` | `0x00002000` | 4 KiB | Partition table |
+| `fw1_boot` | 1 | `0x00002000` | `0x00003000` | 4 KiB | Secondary boot reservation |
+| `fw1_para` | 2 | `0x00003000` | `0x00004000` | 4 KiB | Secondary parameter reservation |
+| `fw0_rec` | 3 | `0x00004000` | `0x00024000` | 128 KiB | Recovery image |
+| `fw0_sys` | 4 | `0x00024000` | `0x0036F000` | 3.29297 MiB | Application firmware |
+| `reserved` | 248 | `0x0036F000` | `0x003D3000` | 400 KiB | Reserved system region |
+| `fw0_sdfs` | 5 | `0x003D3000` | `0x003E3000` | 64 KiB | System configuration resources |
+| `nvram_fa` | 6 | `0x003E3000` | `0x003E4000` | 4 KiB | Factory settings reservation |
+| `nvram_fa` | 7 | `0x003E4000` | `0x003E6000` | 8 KiB | Factory settings reservation |
+| `nvram_us` | 8 | `0x003E6000` | `0x003E8000` | 8 KiB | User settings reservation |
+| `logbuf` | 251 | `0x003E8000` | `0x003EC000` | 16 KiB | NOR diagnostics |
+| `coredump` | 253 | `0x003EC000` | `0x00400000` | 80 KiB | Crash data |
+
+## Region functions and evidence
+
+### Boot, firmware and configuration
+
+Boot and recovery reservations are described separately from the application.
+A valid application dump does not establish that a physical boot or recovery
+path can recover from every failed update.
+
+#### `fw0_boot`
+
+Primary boot-code reservation. The normal OTA package does not provide this bootloader; its physical recovery behavior is not established by the logical dump.
+
+#### `fw1_boot`
+
+Second boot-code reservation in the partition table. Erased captured bytes do not establish that it is unnecessary or safe to reuse.
+
+#### `fw0_para`
+
+Primary parameter reservation containing the CRC32-protected Actions partition table (ACPT), including storage identifiers, offsets, sizes and file IDs.
+
+#### `fw1_para`
+
+Second parameter reservation. Its name and table entry establish a reserved role, not a verified alternate-boot recovery path.
+
+#### `fw0_rec`
+
+Recovery-code reservation. It is separate from the normal application and is not supplied by this stock OTA package. Recovery on physical hardware is not proven by dump validation.
+
+#### `fw0_sys`
+
+Executable stock application updated by TEMP.bin. Stored image bytes, reserved capacity and runtime RAM usage are different quantities.
+
+#### `fw0_sdfs`
+
+SDFS archive supplied as sdfs.bin: default, user and extended configuration assets plus microphone and Bluetooth configuration tables. These are stock package files, not current personal settings.
+
+#### `reserved`
+
+Named NOR reservation. No general file-storage interface or safe reuse has been established.
+
+#### `nvram_fa`
+
+Factory configuration reservation. Two entries share this label but have different offsets and file IDs. The complete record schema and redundancy rules are not established.
+
+#### `nvram_us`
+
+Persistent user-settings reservation. Individual records and secrets are excluded from this reference.
+
+### Resource archives
+
+The following SDFS images are supplied by the stock 1.0.1.77 OTA package.
+Each listed image matches the corresponding captured resource bytes, and its
+archive and file checksums pass. File names in the public Explorer come from
+that stock package. They are not a personal file inventory.
+
+| Partition | Stock image | Image bytes | Partition reservation | Content |
+| --- | --- | ---: | ---: | --- |
+| `sdfs_k` | `sdfs_k.bin` | 705,088 | 1 MiB | Boot and sound assets |
+| `font` | `fonts.bin` | 6,249,984 | 7 MiB | Text and emoji fonts |
+| `res_d` | `res_d.bin` | 2,478,272 | 19 MiB | Built-in watch faces |
+| `res_a` | `res.bin` | 16,080,192 | 16 MiB | UI resources |
+| `res_b` | `res_b.bin` | 782,080 | 1 MiB | GNSS patch and UI font |
+| `res_e` | `res_e.bin` | 46,982,016 | 46 MiB | Exercise animations |
+| `fw0_sdfs` | `sdfs.bin` | 24,960 | 64 KiB | System configuration resources |
+
+Tables and alignment padding inside an SDFS archive are not file data. Bytes
+between the end of an OTA image and the end of its reservation are labelled
+outside the supplied stock image, not free. Repacking, resizing or reclaiming
+those regions requires separate firmware and update-path validation.
+
+#### `sdfs_k`
+
+SDFS archive with startup and shutdown resources, ring1 through ring5, alarm and find sounds, and test assets. Asset presence does not establish that every selection is exposed in the stock UI.
+
+#### `font`
+
+SDFS archive containing sans36.font and emoji28.font. Additional UI fonts are stored in other resource partitions.
+
+#### `res_d`
+
+SDFS archive containing seven stock .wfc files. Downloaded faces are separate from these built-in resources.
+
+#### `res_a`
+
+SDFS archive supplied as res.bin: UI styles, graphics, language strings and many display fonts.
+
+#### `res_b`
+
+SDFS archive containing gnss.patch and font32m.font. This WP3 role differs from the incomplete WP2 res_b reference.
+
+#### `res_e`
+
+SDFS archive with 19 .ajs exercise clips. These are exercise guidance assets, not installed watch faces.
+
+#### `res_g`
+
+Named resource reservation. Captured bytes were erased, but the complete feature ownership, future update use and safe reuse are not established.
+
+### Writable volumes and device records
+
+#### `udisk`
+
+Single-table FAT16 filesystem with 2 KiB clusters. Live loader storage statistics cover /NAND:. App packages and loader files use this writable mount. Other FAT volumes must not be combined with its free-space figure.
+
+#### `res_f`
+
+Single-table FAT16 filesystem with 4 KiB clusters. Volume structure and allocation bounds are verified. Assignment of this volume to every stock feature or a supported app SDK mount is not established. Capacity is not automatically available to apps.
+
+#### `dstorage`
+
+Persistent device-data reservation used by stock data storage. The full record schema and ownership of every stored field remain unclassified; personal history is excluded.
+
+#### `big_data`
+
+Named data reservation. Captured bytes were erased; its record format and feature ownership remain unverified. It is not labelled free file storage.
+
+#### `runtimel`
+
+Persistent runtime diagnostic-log reservation. NAND reads can flush already-dirty log pages; the collector pauses and restores runtime logging with explicit consent.
+
+#### `logbuf`
+
+Diagnostic log-buffer reservation. Internal record values are excluded.
+
+#### `coredump`
+
+Reserved crash-dump storage. It may hold memory from a failed run and must be treated as potentially private.
+
+### Flash translation layer
+
+The stock NAND driver translates logical sectors into physical pages and
+handles chip-specific error correction and bad-block management. The captured
+logical space does not reveal a complete physical block map. The 10 MiB
+difference is a capacity distinction, not an identified contiguous block range.
+Its exact WP3 internal allocation remains unverified. Do not apply the WP2
+physical-management map to WP3 without an independent physical read.
+
+## Filesystem geometry
+
+| Field | `udisk` | `res_f` |
+| --- | ---: | ---: |
+| Partition capacity | 32,505,856 bytes | 114,819,072 bytes |
+| Data cluster capacity | 32,243,712 bytes | 114,556,928 bytes |
+| Metadata and volume remainder | 262,144 bytes | 262,144 bytes |
+| Cluster size | 2,048 bytes | 4,096 bytes |
+| FAT type | FAT16 | FAT16 |
+| Allocation tables | 1 | 1 |
+| Sector size | 512 bytes | 512 bytes |
+
+The filesystem parser checks the boot signature, sector and cluster geometry,
+table capacity, reserved entries, cluster links and directory chains. Two-table
+volumes require identical copies. A one-table volume has no duplicate allocation
+table; successful parsing must not be described as agreement between FAT copies.
+
+The public reference omits the contributor's used/free counts. To measure
+another watch, generate a private preview from its own completed capture or use
+a compatible loader's live storage service. A free cluster in `res_f` does not
+prove that an app can address it through `/NAND:`. Storage-inspection service v1 covers `/NAND:` only; WP3 availability depends
+on the loader implementation. Older WP3 loaders report the service as unsupported.
+Other-volume free space requires a
+separately verified mount and a suitable API.
+
+## Explorer and downloads
+
+[Open Storage Explorer](/storage-explorer/watch-pro-3/) for the full hierarchy,
+stock resource files, byte ranges and evidence for each region. The JSON,
+JSON Schema, Markdown and offline HTML downloads describe the same reference.
+SVG and PNG posters are generated by the viewer. All reference outputs exclude
+raw firmware bytes, personal records, installed apps and device identifiers.
+
+The size map arranges areas by capacity; rectangle positions do not describe
+physical adjacency. The layout covers the verified XTX variant, not every chip
+or firmware revision. Keep different hardware captures separate.
 
 ## Captured filesystems
 
@@ -97,6 +343,10 @@ management blocks and spare/OOB bytes are outside this collection path.
 Unpartitioned or erased ranges are not classified as free file storage.
 
 ## Read-path differences from WP2
+
+Collection uses the Bluetooth debug service already present in stock firmware.
+WP3 and WP2 have different code and RAM addresses; their collection profiles
+are not interchangeable.
 
 | Firmware detail | WP2 1.0.0.73 | WP3 1.0.1.77 |
 | --- | --- | --- |

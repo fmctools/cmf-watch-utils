@@ -22,7 +22,10 @@
       "const": "fmc-storage-reference"
     },
     "schemaVersion": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "model": {
       "type": "object",
@@ -40,7 +43,10 @@
       }
     },
     "analysisDate": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "date"
     },
     "units": {
@@ -107,17 +113,20 @@
           "type": "string"
         },
         "stockPackageSha256": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "pattern": "^[0-9a-f]{64}$"
         },
         "rawDumpsIncluded": {
           "const": false
         },
         "personalValuesIncluded": {
-          "const": false
+          "type": "boolean"
         },
         "installedAppsIncluded": {
-          "const": false
+          "type": "boolean"
         },
         "factoryFreeSpaceVerified": {
           "const": false
@@ -153,7 +162,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^wp2-[0-9a-f]{16}$"
+            "pattern": "^wp[23]-[0-9a-f]{16}$"
           },
           "parentId": {
             "type": [
@@ -254,6 +263,12 @@
           }
         }
       }
+    },
+    "capture": {
+      "type": "object"
+    },
+    "reference": {
+      "type": "object"
     }
   }
 }

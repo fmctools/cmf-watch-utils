@@ -58,7 +58,7 @@ def source(path, region, selected=None):
     return data, record
 
 
-def partition_node(part, blob, names):
+def partition_node(part, blob, names, model="wp2"):
     start, size = part["offset"], part["bytes"]
     data = blob[start:start + size]
     node = {"name": part["name"], "bytes": size, "offset": start,
@@ -68,6 +68,8 @@ def partition_node(part, blob, names):
             "verification": "CRC-valid partition boundary; captured contents",
             "source": "Captured ACPT table", "note": "Captured reservation; not a factory-state measurement.",
             "evidence": {"SHA-256": digest(data)}}
+    if model == "wp3":
+        node["role"] = {"font": "Text and emoji fonts", "res_d": "Built-in watch faces", "res_b": "GNSS patch and UI font", "res_f": "Additional FAT volume", "res_g": "Resource reservation", "big_data": "Data reservation"}.get(part["name"], node["role"])
     if data.startswith(b"sdfs.bin"):
         try:
             files, total, body_valid = sdfs_files(data, names)
@@ -161,7 +163,7 @@ def analyze(nor_path, nand_path, label=None, names=False, profile=None):
                 children.append({"name": f"Unpartitioned range {end:#x}", "bytes": part["offset"] - end,
                                  "offset": end, "storage": "NOR" if space == "nor" else "Logical NAND",
                                  "kind": "reserved", "note": "No ACPT partition; not verified free file space."})
-            children.append(partition_node(part, data, names))
+            children.append(partition_node(part, data, names, selected.model))
             end = part["offset"] + part["bytes"]
         if end < len(data):
             tail = data[end:]

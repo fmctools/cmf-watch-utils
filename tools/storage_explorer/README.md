@@ -1,6 +1,6 @@
 # Storage Explorer
 
-Editable sources for `/storage-explorer/watch-pro-2/` and its portable downloads.
+Editable sources for `/storage-explorer/watch-pro-2/`, `/storage-explorer/watch-pro-3/` and their portable downloads.
 The reviewed `data.json` contains reference metadata and aggregate evidence, not
 firmware bytes, raw dumps, installed apps or personal record values. Stock
 firmware version and package hash identify the resource inventory. Captured
@@ -61,7 +61,7 @@ uv run cmf-watch-utils storage preview --nor ../captures/nor.bin --nand ../captu
 
 Completed collector directories are also accepted. Inputs must match a supported
 storage profile: WP2 1.0.0.73 or experimental WP3 1.0.1.77, each currently using
-4 MiB NOR and 123 MiB logical NAND. The generator reads
+4 MiB NOR and a supported 123 or 246 MiB logical NAND geometry. The generator reads
 the supplied partition table, validates filesystem structures and records
 source hashes and address spaces. It does not assume factory contents or
 classify erased gaps as free file space. Unsupported hardware needs its own
@@ -84,3 +84,9 @@ NAND manufacturer/device tags come from capture metadata, retain the raw ID
 and lookup source, and remain unknown for raw files lacking identification.
 The WP3 geometry and chip identity used in QEMU are model values, not physical
 WP3 measurements. Never substitute them into the published WP2 reference.
+
+## Watch 3 Pro reference
+
+`data.wp3.json` records reviewed WP3 1.0.1.77 XTX partition boundaries and FAT16 geometry plus stock OTA resource inventories. It excludes personal filenames, installed apps, captured usage/free-space totals, device identifiers and raw dump hashes. Physical-device dumps and collection validation were contributed by [ypx13](https://github.com/ypx13). The same standard-library build generates both model routes and all portable reference downloads.
+
+Stock SDFS images were compared byte-for-byte with their captured resource regions before their stock filenames were included. Physical NAND management blocks and OOB were not acquired. The 10 MiB profile difference is not a contiguous free tail. Do not infer app access to the additional `res_f` volume from its capacity.
