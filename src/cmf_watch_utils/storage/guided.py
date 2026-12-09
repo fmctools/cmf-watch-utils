@@ -275,7 +275,7 @@ async def collect_job(args, reporter, watch, root, plan):
             selected = get_profile(watch.profile, evidence)
             reporter.message(f"Logical NAND: {selected.nand_bytes / 1048576:g} MiB")
             if selected.experimental:
-                reporter.message("WP3 collection is experimental: verified with stock firmware in QEMU, not on physical WP3 hardware.")
+                reporter.message("WP3 collection is experimental. A full XTX logical-NAND/NOR capture and QEMU recovery have been verified.")
             pending = root / "nand" / "capture.json"
             if plan and pending.is_file() and json.loads(pending.read_text(encoding="utf-8")).get("runtimeLogRestoreRequired"):
                 if not plan["allowLogWriteback"]:

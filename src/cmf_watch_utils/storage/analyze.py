@@ -87,14 +87,15 @@ def partition_node(part, blob, names):
                         note=f"SDFS image length {total} bytes. Body checksum {'valid' if body_valid else 'FAILED'}.")
         except (ValueError, IndexError) as error:
             node.update(note=str(error) + "; file inventory is not trusted.", verification="SDFS structure invalid")
-    elif part["name"] == "udisk":
+    elif part["name"] == "udisk" or (data[:1] in (b"\xeb", b"\xe9") and data[510:512] == b"\x55\xaa"):
         try:
             geometry = fat16(data)
             allocated = geometry["dataBytes"] - geometry["freeBytes"]
+            table_check = "Single captured FAT; no redundant copy" if geometry["fatCopies"] == 1 else "Matching captured FAT copies"
             children = []
             if geometry["freeBytes"]:
                 children.append({"name": "Free file-data clusters", "bytes": geometry["freeBytes"], "kind": "free",
-                                 "verification": "Matching captured FAT copies", "note": "Captured free clusters, not factory free space."})
+                                 "verification": table_check, "note": "Captured free clusters, not factory free space."})
             if allocated:
                 used = {"name": "Allocated file-data clusters", "bytes": allocated, "kind": "files"}
                 try:
@@ -114,9 +115,10 @@ def partition_node(part, blob, names):
             if overhead:
                 children.append({"name": "Filesystem metadata and volume remainder",
                                  "bytes": overhead, "kind": "metadata"})
-            node.update(kind="data", children=children, note="FAT16; both captured allocation tables agree.",
+            node.update(kind="data", children=children, note="FAT16. " + table_check + ".",
                         verification="Captured FAT16 geometry and free-cluster count",
                         evidence={**node["evidence"], "Cluster size": str(geometry["clusterBytes"]),
+                                  "FAT copies": str(geometry["fatCopies"]),
                                   "Bad cluster bytes": str(geometry["badBytes"])})
         except ValueError as error:
             node.update(note=str(error), verification="Filesystem contents unverified")
@@ -193,7 +195,7 @@ def analyze(nor_path, nand_path, label=None, names=False, profile=None):
             "Device lookup": identity["matchedDevice"] or "No documented match",
             "Identification": identity["verification"]}
     if selected.experimental:
-        tree["verification"] = "Experimental WP3 profile; stock firmware and emulator validation only"
+        tree["verification"] = "Experimental WP3 profile; capture-specific checks, not a factory-state reference"
         tree["children"][0]["note"] = "Profile main capacity from the chip-ID lookup; full physical capacity has not been measured."
     def count(node):
         return 1 + sum(count(child) for child in node.get("children", []))

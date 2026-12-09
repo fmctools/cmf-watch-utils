@@ -1,6 +1,6 @@
 ---
 title: Storage and collection
-description: Stock firmware storage access, NAND identification and experimental Watch 3 Pro collection in QEMU.
+description: Stock firmware storage access, NAND identification and Watch 3 Pro collection, offline filesystem analysis and validation limits.
 ---
 
 Watch 3 Pro stock firmware 1.0.1.77 exposes the same Bluetooth debug service
@@ -9,7 +9,9 @@ addresses, so the WP2 profile must not be reused.
 
 The experimental profile is named **wp3-1.0.1.77**. It has been checked against
 the stock application and exercised in QEMU. Physical identification has reported an XTX NAND variant with 246 MiB of
-logical capacity. A complete physical Watch 3 Pro dump has not yet been verified.
+logical capacity. A complete 4 MiB NOR and 246 MiB logical-NAND capture from
+that variant has been verified against every saved page and both export hashes.
+This is a running-device capture, not a clean-stock image or an atomic snapshot.
 
 ## What is verified
 
@@ -26,6 +28,19 @@ resource data from the stock OTA package exactly.
 Emulator tests do not establish physical capacity, wear, bad-block state or
 radio reliability. Live identification establishes the reported driver ID
 and logical sector count; it does not read every physical block.
+
+## Captured filesystems
+
+The verified XTX capture contains single-table FAT16 volumes in both `udisk`
+(31 MiB) and `res_f` (109.5 MiB). They use 2 KiB and 4 KiB clusters respectively.
+The offline reader accepts one or two FAT tables; when two exist, they must
+agree. A single table has no redundant copy to compare. Directory chains,
+cluster links and partition bounds are checked before displaying file allocation.
+
+Free space describes that captured filesystem, not factory availability or
+space safe to reclaim for apps. The partition name alone does not establish
+which features own its files. Filenames stay hidden unless `--file-names` is
+explicitly selected. Raw dumps and previews should remain private until reviewed.
 
 ## NAND identification
 
@@ -63,6 +78,12 @@ and full physical address range have not been inspected.
 A matching ID alone does not enable collection. Firmware code checks, the
 reported logical capacity, raw NOR mapping, partition-table checksum and all
 partition bounds must pass. Other chip/capacity combinations stop at identification.
+The logical reader uses the firmware driver rather than issuing chip-specific
+SPI commands. Another NAND brand may need different ECC, page geometry or
+bad-block handling inside that driver. An ID lookup is not sufficient to add a
+capture variant: its firmware read path, reported capacity and partition bounds
+must also be checked. Unknown combinations remain identification-only.
+
 There is no force option. The reported NOR capacity remains subject to its
 mapping checks; it is not inferred from the NAND ID.
 

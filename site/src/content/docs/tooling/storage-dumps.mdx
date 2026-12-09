@@ -8,9 +8,10 @@ debug service. They do not install firmware, reset the watch or
 write application files. NAND reads have a separate log-writeback requirement.
 
 The collector follows the read paths used for the saved hardware captures.
-The packaged collector has automated transport, cache and resume tests; it has
-not yet completed a fresh full-device acquisition. Offline analysis and preview
-generation have been checked against saved complete NAND and NOR dumps.
+The packaged collector has automated transport, cache and resume tests. A full
+Watch 3 Pro XTX capture has been checked against its manifests, page databases
+and exported NOR and logical-NAND binaries. Offline analysis and preview
+generation have also been checked against complete WP2 dumps.
 Bounded physical interruption/resume results are described below.
 
 ## Supported storage
@@ -18,12 +19,12 @@ Bounded physical interruption/resume results are described below.
 | Input | Size | Meaning |
 | --- | ---: | --- |
 | NOR | 4 MiB | Raw-mapped system flash, including its partition table |
-| Logical NAND | 123 MiB | The NAND driver's translated address space |
-| NAND main capacity | 128 MiB | Profile main capacity; WP3 is an emulator value, not a physical measurement |
+| Logical NAND | 123 or 246 MiB | The NAND driver's translated address space |
+| NAND main capacity | 128 or 256 MiB | Selected profile capacity; logical collection does not measure the full physical array |
 
 The default **wp2-1.0.0.73** profile has bounded physical validation with
 NAND ID 0xcd7171cd. The experimental **wp3-1.0.1.77** profile has stock-firmware
-and QEMU validation; physical Watch 3 Pro collection is unverified. See
+and QEMU validation plus a verified complete physical XTX logical-NAND/NOR capture. See
 [WP3 storage and collection](/devices/cmf-watch-pro-3/storage/) for its scope.
 
 Each profile checks selected firmware code regions, logical geometry, raw NOR
@@ -257,7 +258,8 @@ uv run cmf-watch-utils storage analyze --nor ../captures/wp2-nor --nand ../captu
   read again in full. Quick tests and direct `storage dump` commands stop for
   manual resume. A changed boundary, corrupt saved page or reported flash read
   failure still stops collection. Automatic recovery is covered by simulated
-  transport tests; a full physical WP3 collection remains unverified.
+  transport tests and stock QEMU. A complete physical XTX logical-NAND/NOR
+  capture has been verified.
   If collection still stops, resume the same folder and report the full
   error and last progress line, not the dump. The error includes framing and
   request context without captured contents. Guided collection disconnects
@@ -310,8 +312,8 @@ and Bluetooth logging mode.
 
 The transport is covered by stock-firmware QEMU tests and a regression model of
 all 256 queue-counter starting positions. A complete physical 4 MiB NOR capture
-was checked against its manifest and all 2,048 saved-page hashes. Full physical
-NAND acquisition remains unverified. Existing capture folders can be resumed;
+was checked against its manifest and all 2,048 saved-page hashes. A complete physical XTX logical-NAND capture has since been verified. Raw
+physical NAND management blocks and OOB remain outside this read path. Existing capture folders can be resumed;
 previously saved pages are verified and reused.
 
 ## Collector behavior verified on Windows
@@ -351,7 +353,8 @@ Stock WP3 firmware in QEMU was tested with deliberately lost replies, partial
 frames and a lost logging-enable acknowledgement. These tests covered fresh
 connection recovery, saved-page resume and a bounded capture that stops after
 recovering logging. They reproduce transport failures, not the physical cause
-of missing Bluetooth data. Full physical NAND acquisition remains unverified.
+of missing Bluetooth data. A complete physical XTX logical-NAND capture has been verified; the physical
+cause of intermittent missing Bluetooth replies remains unresolved.
 
 ## Validation scope
 
@@ -364,7 +367,9 @@ from the initial failed response sequences.
 The sampled boundaries include both storage spaces' final pages, the NOR
 application start and the NAND udisk boot sector. This checks address bounds
 and repeated reads at those locations, not every byte in either chip. A new
-full NAND/NOR acquisition has not been completed with this collector.
+full WP2 NAND/NOR acquisition has not been completed with this collector. The
+complete XTX WP3 logical-NAND/NOR capture is documented in the
+[WP3 storage reference](/devices/cmf-watch-pro-3/storage/).
 
 Explorer generation and all six download formats were checked using the
 previously saved complete dumps. Incomplete new captures remain incomplete:

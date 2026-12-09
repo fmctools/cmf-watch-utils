@@ -84,12 +84,12 @@ def bluetooth(parser):
     parser.add_argument("--address", required=True, help="Explicit watch Bluetooth address or OS device identifier")
     parser.add_argument("--timeout", type=positive, default=12)
     progress_option(parser)
-    parser.add_argument("--profile", choices=list(PROFILES), default=PROFILE, help="WP3 is experimental: stock firmware and QEMU verified; physical WP3 unverified")
+    parser.add_argument("--profile", choices=list(PROFILES), default=PROFILE, help="WP3 is experimental; full XTX logical-NAND/NOR capture and QEMU recovery tested")
 
 
 def inputs(parser):
     parser.add_argument("--nor", type=path, required=True, help="4 MiB NOR dump or completed NOR capture directory")
-    parser.add_argument("--nand", type=path, required=True, help="123 MiB logical NAND dump or completed NAND capture directory")
+    parser.add_argument("--nand", type=path, required=True, help="123 or 246 MiB logical NAND dump or completed NAND capture directory")
     parser.add_argument("--output", type=path, required=True)
     parser.add_argument("--profile", choices=list(PROFILES), help="Storage profile; auto-detected from verified NOR code when omitted")
     parser.add_argument("--label", default=None, help="Label this capture without changing the stock research")

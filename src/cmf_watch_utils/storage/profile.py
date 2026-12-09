@@ -186,4 +186,4 @@ async def check_firmware(shell, profile=PROFILE, require_supported_chip=True):
             "norBytes": selected.nor_bytes, "logicalNandBytes": selected.nand_bytes,
             "physicalNandMainBytes": selected.physical_nand_bytes, "partitions": entries,
             "nandIdentity": nand_identity(chip), "captureSupported": supported_chip,
-            "profileValidation": "Stock firmware and QEMU; physical WP3 unverified" if selected.experimental else "Bounded physical WP2 reads"}
+            "profileValidation": "Stock firmware and QEMU; full physical XTX logical-NAND/NOR capture verified" if selected.experimental else "Bounded physical WP2 reads"}
