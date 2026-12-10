@@ -1,0 +1,2193 @@
+{
+  "tree": {
+    "name": "Watch 3 Pro",
+    "bytes": 272629760,
+    "kind": "data",
+    "note": "WP3 1.0.1.77 storage reference. Partition boundaries and filesystem geometry come from a verified XTX device capture; resource inventories come from the stock OTA. Personal files and free-space totals are excluded.",
+    "verification": "Stock package and physical logical-NAND/NOR capture evidence",
+    "evidence": {
+      "Contributor": "ypx13 \u2014 https://github.com/ypx13; physical-device dumps and collection validation"
+    },
+    "children": [
+      {
+        "name": "NAND",
+        "bytes": 268435456,
+        "kind": "data",
+        "verification": "Main capacity from documented chip identity; not a raw physical dump",
+        "note": "XTX XT26G02D ID lookup. Spare/OOB bytes are outside this main-area total.",
+        "children": [
+          {
+            "name": "Logical NAND",
+            "bytes": 257949696,
+            "kind": "data",
+            "verification": "Complete driver-exported capture verified",
+            "children": [
+              {
+                "name": "fw0_temp",
+                "bytes": 3670016,
+                "offset": 0,
+                "storage": "Logical NAND",
+                "fileId": 254,
+                "role": "OTA staging",
+                "note": "Temporary update staging on NAND. Staged bytes are not an installed-app budget; the staging contents can change independently of the active application.",
+                "kind": "metadata",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT"
+              },
+              {
+                "name": "sdfs_k",
+                "bytes": 1048576,
+                "offset": 3670016,
+                "storage": "Logical NAND",
+                "fileId": 20,
+                "role": "Boot and sound assets",
+                "note": "SDFS archive with startup and shutdown resources, ring1 through ring5, alarm and find sounds, and test assets. Asset presence does not establish that every selection is exposed in the stock UI.",
+                "kind": "resources",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+                "children": [
+                  {
+                    "name": "sdfs_k.bin",
+                    "bytes": 705088,
+                    "kind": "resources",
+                    "offset": 3670016,
+                    "storage": "Logical NAND",
+                    "children": [
+                      {
+                        "name": "welcome.act",
+                        "bytes": 3200,
+                        "kind": "resources",
+                        "offset": 3670656,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "tst.bin",
+                        "bytes": 4196,
+                        "kind": "resources",
+                        "offset": 3673856,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "sdfs.txt",
+                        "bytes": 10,
+                        "kind": "resources",
+                        "offset": 3678080,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "ring5.act",
+                        "bytes": 1162,
+                        "kind": "resources",
+                        "offset": 3678144,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "ring4.act",
+                        "bytes": 3520,
+                        "kind": "resources",
+                        "offset": 3679360,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "ring3.act",
+                        "bytes": 5694,
+                        "kind": "resources",
+                        "offset": 3682880,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "ring2.act",
+                        "bytes": 5164,
+                        "kind": "resources",
+                        "offset": 3688576,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "ring1.act",
+                        "bytes": 15556,
+                        "kind": "resources",
+                        "offset": 3693760,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "poweroff.act",
+                        "bytes": 3212,
+                        "kind": "resources",
+                        "offset": 3709376,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "logo.sty",
+                        "bytes": 204,
+                        "kind": "resources",
+                        "offset": 3712640,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "logo.res",
+                        "bytes": 15124,
+                        "kind": "resources",
+                        "offset": 3712896,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "find.act",
+                        "bytes": 6532,
+                        "kind": "resources",
+                        "offset": 3728064,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "fcc.bin",
+                        "bytes": 37776,
+                        "kind": "resources",
+                        "offset": 3734656,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "di.act",
+                        "bytes": 654,
+                        "kind": "resources",
+                        "offset": 3772480,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "alarm.act",
+                        "bytes": 22084,
+                        "kind": "resources",
+                        "offset": 3773184,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "aging.act",
+                        "bytes": 7470,
+                        "kind": "resources",
+                        "offset": 3795328,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "aeopus.dsp",
+                        "bytes": 181476,
+                        "kind": "resources",
+                        "offset": 3802816,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "admusic.dsp",
+                        "bytes": 390748,
+                        "kind": "resources",
+                        "offset": 3984320,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "Stock archive tables and padding",
+                        "bytes": 1306,
+                        "kind": "metadata",
+                        "note": "Archive structure, not writable file space."
+                      }
+                    ],
+                    "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+                    "evidence": {
+                      "Stock image SHA-256": "e186cba95a25eceaea449ef16570a2d6a4074d08b397d1da8813d5e963119950"
+                    }
+                  },
+                  {
+                    "name": "Outside supplied stock image",
+                    "bytes": 343488,
+                    "kind": "reserved",
+                    "note": "Partition headroom with unverified stock-state contents; not filesystem free space."
+                  }
+                ]
+              },
+              {
+                "name": "dstorage",
+                "bytes": 2097152,
+                "offset": 4718592,
+                "storage": "Logical NAND",
+                "fileId": 249,
+                "role": "Health and device record store",
+                "note": "Binary object store, not a FAT filesystem. Stock code configures 15 areas for configuration, health history, GPS, schedules and tracking. Slots describe the format, not live usage. Complete binary field schemas remain unclassified; personal records are excluded.",
+                "kind": "metadata",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+                "evidence": {
+                  "Area table": "0x1021f4ec: 15 entries of 36 bytes",
+                  "Initialization": "0x100b6044; file ID 249",
+                  "Configured bytes": "1966080 (1.875 MiB)",
+                  "Outside configured areas": "131072 bytes; reuse unverified"
+                },
+                "children": [
+                  {
+                    "name": "Configuration group 0",
+                    "bytes": 32768,
+                    "offset": 4718592,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f4ec",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "0",
+                      "Relative offset": "0x0",
+                      "Configured slots": "2",
+                      "Slot stride bytes": "16384",
+                      "Object bytes": "15920",
+                      "Role evidence": "Default-backed object in data_storage_user_init at 0x100bb23c"
+                    }
+                  },
+                  {
+                    "name": "Configuration group 1",
+                    "bytes": 24576,
+                    "offset": 4751360,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f510",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "1",
+                      "Relative offset": "0x8000",
+                      "Configured slots": "2",
+                      "Slot stride bytes": "12288",
+                      "Object bytes": "9264",
+                      "Role evidence": "Default-backed object in data_storage_user_init at 0x100bb23c"
+                    }
+                  },
+                  {
+                    "name": "Configuration group 2",
+                    "bytes": 8192,
+                    "offset": 4775936,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f534",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "2",
+                      "Relative offset": "0xe000",
+                      "Configured slots": "2",
+                      "Slot stride bytes": "4096",
+                      "Object bytes": "2544",
+                      "Role evidence": "Default-backed object in data_storage_user_init at 0x100bb23c"
+                    }
+                  },
+                  {
+                    "name": "Heart-rate records",
+                    "bytes": 143360,
+                    "offset": 4784128,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f558",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "3",
+                      "Relative offset": "0x10000",
+                      "Configured slots": "35",
+                      "Slot stride bytes": "4096",
+                      "Object bytes": "2328",
+                      "Role evidence": "0x100bad6c / 0x100badb6"
+                    }
+                  },
+                  {
+                    "name": "Blood-oxygen records",
+                    "bytes": 16384,
+                    "offset": 4927488,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f57c",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "4",
+                      "Relative offset": "0x33000",
+                      "Configured slots": "8",
+                      "Slot stride bytes": "2048",
+                      "Object bytes": "408",
+                      "Role evidence": "0x100bae00 / 0x100bae4a"
+                    }
+                  },
+                  {
+                    "name": "Step records",
+                    "bytes": 16384,
+                    "offset": 4943872,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f5a0",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "5",
+                      "Relative offset": "0x37000",
+                      "Configured slots": "8",
+                      "Slot stride bytes": "2048",
+                      "Object bytes": "792",
+                      "Role evidence": "0x100baf28 / 0x100baf82"
+                    }
+                  },
+                  {
+                    "name": "Sleep records",
+                    "bytes": 28672,
+                    "offset": 4960256,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f5c4",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "6",
+                      "Relative offset": "0x3b000",
+                      "Configured slots": "14",
+                      "Slot stride bytes": "2048",
+                      "Object bytes": "848",
+                      "Role evidence": "Sleep-header writer 0x100b9818; type 6 buffer 0x380139d8"
+                    }
+                  },
+                  {
+                    "name": "Motion records",
+                    "bytes": 65536,
+                    "offset": 4988928,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f5e8",
+                    "note": "Stock motion_write record area. Complete field schema and whether individual values represent samples or summaries remain unclassified. Reserved slots, not measured used/free bytes.",
+                    "evidence": {
+                      "Type ID": "7",
+                      "Relative offset": "0x42000",
+                      "Configured slots": "16",
+                      "Slot stride bytes": "4096",
+                      "Object bytes": "232",
+                      "Role evidence": "motion_write at 0x100bb528; type 7 store at 0x100bb5f4, buffer 0x380134c0"
+                    }
+                  },
+                  {
+                    "name": "Exercise heart-rate records",
+                    "bytes": 249856,
+                    "offset": 5054464,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f60c",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "8",
+                      "Relative offset": "0x52000",
+                      "Configured slots": "122",
+                      "Slot stride bytes": "2048",
+                      "Object bytes": "2024",
+                      "Role evidence": "0x100b96e8 / 0x100b973a"
+                    }
+                  },
+                  {
+                    "name": "GPS records",
+                    "bytes": 372736,
+                    "offset": 5304320,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f630",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "9",
+                      "Relative offset": "0x8f000",
+                      "Configured slots": "182",
+                      "Slot stride bytes": "2048",
+                      "Object bytes": "2024",
+                      "Role evidence": "0x100b8900 / 0x100b895a"
+                    }
+                  },
+                  {
+                    "name": "Stress records",
+                    "bytes": 16384,
+                    "offset": 5677056,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f654",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "10",
+                      "Relative offset": "0xea000",
+                      "Configured slots": "8",
+                      "Slot stride bytes": "2048",
+                      "Object bytes": "408",
+                      "Role evidence": "0x100bae94 / 0x100baede"
+                    }
+                  },
+                  {
+                    "name": "Step-delta records",
+                    "bytes": 16384,
+                    "offset": 5693440,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f678",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "11",
+                      "Relative offset": "0xee000",
+                      "Configured slots": "8",
+                      "Slot stride bytes": "2048",
+                      "Object bytes": "792",
+                      "Role evidence": "0x100bafd4 / 0x100bb02e"
+                    }
+                  },
+                  {
+                    "name": "Schedule records",
+                    "bytes": 860160,
+                    "offset": 5709824,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f69c",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "12",
+                      "Relative offset": "0xf2000",
+                      "Configured slots": "420",
+                      "Slot stride bytes": "2048",
+                      "Object bytes": "1072",
+                      "Role evidence": "0x100b93f0 / 0x100b9466"
+                    }
+                  },
+                  {
+                    "name": "Tracking records",
+                    "bytes": 65536,
+                    "offset": 6569984,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f6c0",
+                    "note": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+                    "evidence": {
+                      "Type ID": "13",
+                      "Relative offset": "0x1c4000",
+                      "Configured slots": "16",
+                      "Slot stride bytes": "4096",
+                      "Object bytes": "2424",
+                      "Role evidence": "0x100b8858 / 0x100b88bc"
+                    }
+                  },
+                  {
+                    "name": "AI coach course records",
+                    "bytes": 49152,
+                    "offset": 6635520,
+                    "storage": "Logical NAND",
+                    "kind": "metadata",
+                    "role": "Configured binary record area",
+                    "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+                    "source": "Stock app.bin table at 0x1021f6e4",
+                    "note": "Stock AI-coach course object area. This is separate from the useropus ai_rec.opus voice file on /NAND2:. Full fields and phone-side behavior are not established; slots are reservations, not live usage.",
+                    "evidence": {
+                      "Type ID": "14",
+                      "Relative offset": "0x1d4000",
+                      "Configured slots": "96",
+                      "Slot stride bytes": "512",
+                      "Object bytes": "224",
+                      "Role evidence": "ai_coach_course_write at 0x100b9358; type 14 store at 0x100b93ac, buffer 0x38011650"
+                    }
+                  },
+                  {
+                    "name": "Outside configured record areas",
+                    "bytes": 131072,
+                    "offset": 6684672,
+                    "storage": "Logical NAND",
+                    "kind": "reserved",
+                    "note": "Outside the 15-entry table. Not verified free or safe to reuse."
+                  }
+                ]
+              },
+              {
+                "name": "font",
+                "bytes": 7340032,
+                "offset": 6815744,
+                "storage": "Logical NAND",
+                "fileId": 12,
+                "role": "Text and emoji fonts",
+                "note": "SDFS archive containing sans36.font and emoji28.font. Additional UI fonts are stored in other resource partitions.",
+                "kind": "resources",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+                "children": [
+                  {
+                    "name": "fonts.bin",
+                    "bytes": 6249984,
+                    "kind": "resources",
+                    "offset": 6815744,
+                    "storage": "Logical NAND",
+                    "children": [
+                      {
+                        "name": "sans36.font",
+                        "bytes": 6105804,
+                        "kind": "fonts",
+                        "offset": 6815872,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "emoji28.font",
+                        "bytes": 143964,
+                        "kind": "fonts",
+                        "offset": 12921728,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "Stock archive tables and padding",
+                        "bytes": 216,
+                        "kind": "metadata",
+                        "note": "Archive structure, not writable file space."
+                      }
+                    ],
+                    "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+                    "evidence": {
+                      "Stock image SHA-256": "ce534d86ef3328b169289490f142c96bd56c5a799e5ebdd0ea085305f657159b"
+                    }
+                  },
+                  {
+                    "name": "Outside supplied stock image",
+                    "bytes": 1090048,
+                    "kind": "reserved",
+                    "note": "Partition headroom with unverified stock-state contents; not filesystem free space."
+                  }
+                ]
+              },
+              {
+                "name": "res_d",
+                "bytes": 19922944,
+                "offset": 14155776,
+                "storage": "Logical NAND",
+                "fileId": 13,
+                "role": "Built-in watch faces",
+                "note": "SDFS archive containing seven stock .wfc files. Downloaded faces are separate from these built-in resources.",
+                "kind": "resources",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+                "children": [
+                  {
+                    "name": "res_d.bin",
+                    "bytes": 2478272,
+                    "kind": "resources",
+                    "offset": 14155776,
+                    "storage": "Logical NAND",
+                    "children": [
+                      {
+                        "name": "local824.wfc",
+                        "bytes": 139793,
+                        "kind": "faces",
+                        "offset": 14156032,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "local823.wfc",
+                        "bytes": 158626,
+                        "kind": "faces",
+                        "offset": 14295872,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "local822.wfc",
+                        "bytes": 1590607,
+                        "kind": "faces",
+                        "offset": 14454528,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "local821.wfc",
+                        "bytes": 87905,
+                        "kind": "faces",
+                        "offset": 16045184,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "local276.wfc",
+                        "bytes": 143067,
+                        "kind": "faces",
+                        "offset": 16133120,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "local275.wfc",
+                        "bytes": 119721,
+                        "kind": "faces",
+                        "offset": 16276224,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "local274.wfc",
+                        "bytes": 238051,
+                        "kind": "faces",
+                        "offset": 16395968,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "Stock archive tables and padding",
+                        "bytes": 502,
+                        "kind": "metadata",
+                        "note": "Archive structure, not writable file space."
+                      }
+                    ],
+                    "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+                    "evidence": {
+                      "Stock image SHA-256": "bdba35946bed3dfed5de77a87b83931b0f7b604c0e23343cba7824389e234766"
+                    }
+                  },
+                  {
+                    "name": "Outside supplied stock image",
+                    "bytes": 17444672,
+                    "kind": "reserved",
+                    "note": "Partition headroom with unverified stock-state contents; not filesystem free space."
+                  }
+                ]
+              },
+              {
+                "name": "res_a",
+                "bytes": 16777216,
+                "offset": 34078720,
+                "storage": "Logical NAND",
+                "fileId": 10,
+                "role": "UI resources",
+                "note": "SDFS archive supplied as res.bin: UI styles, graphics, language strings and many display fonts.",
+                "kind": "resources",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+                "children": [
+                  {
+                    "name": "res.bin",
+                    "bytes": 16080192,
+                    "kind": "resources",
+                    "offset": 34078720,
+                    "storage": "Logical NAND",
+                    "children": [
+                      {
+                        "name": "num88e.font",
+                        "bytes": 15504,
+                        "kind": "fonts",
+                        "offset": 34081920,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num80m.font",
+                        "bytes": 14964,
+                        "kind": "fonts",
+                        "offset": 34097472,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num74m.font",
+                        "bytes": 12812,
+                        "kind": "fonts",
+                        "offset": 34112448,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num74b.font",
+                        "bytes": 8484,
+                        "kind": "fonts",
+                        "offset": 34125312,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num72el.font",
+                        "bytes": 10636,
+                        "kind": "fonts",
+                        "offset": 34133824,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num72e.font",
+                        "bytes": 10636,
+                        "kind": "fonts",
+                        "offset": 34144512,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num70m.font",
+                        "bytes": 11672,
+                        "kind": "fonts",
+                        "offset": 34155200,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num64el.font",
+                        "bytes": 8416,
+                        "kind": "fonts",
+                        "offset": 34166912,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num58m.font",
+                        "bytes": 8012,
+                        "kind": "fonts",
+                        "offset": 34175360,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num56m.font",
+                        "bytes": 7628,
+                        "kind": "fonts",
+                        "offset": 34183424,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num56el.font",
+                        "bytes": 6612,
+                        "kind": "fonts",
+                        "offset": 34191104,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num56e.font",
+                        "bytes": 6612,
+                        "kind": "fonts",
+                        "offset": 34197760,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num48m.font",
+                        "bytes": 5688,
+                        "kind": "fonts",
+                        "offset": 34204416,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num46m.font",
+                        "bytes": 5184,
+                        "kind": "fonts",
+                        "offset": 34210112,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num44m.font",
+                        "bytes": 4676,
+                        "kind": "fonts",
+                        "offset": 34215296,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num42m.font",
+                        "bytes": 4240,
+                        "kind": "fonts",
+                        "offset": 34220032,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num40m.font",
+                        "bytes": 3904,
+                        "kind": "fonts",
+                        "offset": 34224320,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num38m.font",
+                        "bytes": 3564,
+                        "kind": "fonts",
+                        "offset": 34228224,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num36r.font",
+                        "bytes": 3244,
+                        "kind": "fonts",
+                        "offset": 34231808,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num36m.font",
+                        "bytes": 4084,
+                        "kind": "fonts",
+                        "offset": 34235072,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num36l.font",
+                        "bytes": 2984,
+                        "kind": "fonts",
+                        "offset": 34239168,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num34m.font",
+                        "bytes": 3316,
+                        "kind": "fonts",
+                        "offset": 34242176,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num32m.font",
+                        "bytes": 3456,
+                        "kind": "fonts",
+                        "offset": 34245504,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num28m.font",
+                        "bytes": 2660,
+                        "kind": "fonts",
+                        "offset": 34248960,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num26m.font",
+                        "bytes": 2020,
+                        "kind": "fonts",
+                        "offset": 34251648,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num24r.font",
+                        "bytes": 1608,
+                        "kind": "fonts",
+                        "offset": 34253696,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num24m.font",
+                        "bytes": 1656,
+                        "kind": "fonts",
+                        "offset": 34255360,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num20m.font",
+                        "bytes": 1148,
+                        "kind": "fonts",
+                        "offset": 34257024,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "num18m.font",
+                        "bytes": 996,
+                        "kind": "fonts",
+                        "offset": 34258176,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm88n57.font",
+                        "bytes": 24996,
+                        "kind": "fonts",
+                        "offset": 34259200,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm72n57.font",
+                        "bytes": 16800,
+                        "kind": "fonts",
+                        "offset": 34284224,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm72n.font",
+                        "bytes": 16936,
+                        "kind": "fonts",
+                        "offset": 34301056,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm56n57.font",
+                        "bytes": 10400,
+                        "kind": "fonts",
+                        "offset": 34318016,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm48n57.font",
+                        "bytes": 7816,
+                        "kind": "fonts",
+                        "offset": 34328448,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm48n.font",
+                        "bytes": 7792,
+                        "kind": "fonts",
+                        "offset": 34336320,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm40n57.font",
+                        "bytes": 5244,
+                        "kind": "fonts",
+                        "offset": 34344128,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm36n.font",
+                        "bytes": 3760,
+                        "kind": "fonts",
+                        "offset": 34349376,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm32n57.font",
+                        "bytes": 3656,
+                        "kind": "fonts",
+                        "offset": 34353152,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm120nb.font",
+                        "bytes": 34468,
+                        "kind": "fonts",
+                        "offset": 34356864,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "nm104n.font",
+                        "bytes": 34340,
+                        "kind": "fonts",
+                        "offset": 34391360,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "n44n573.font",
+                        "bytes": 6636,
+                        "kind": "fonts",
+                        "offset": 34425728,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "mark2.bin",
+                        "bytes": 3391,
+                        "kind": "resources",
+                        "offset": 34432384,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "lock.bin",
+                        "bytes": 5296,
+                        "kind": "resources",
+                        "offset": 34435776,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font934.font",
+                        "bytes": 47424,
+                        "kind": "fonts",
+                        "offset": 34441088,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font64r.font",
+                        "bytes": 26356,
+                        "kind": "fonts",
+                        "offset": 34488512,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font48r.font",
+                        "bytes": 18056,
+                        "kind": "fonts",
+                        "offset": 34514880,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font48n.font",
+                        "bytes": 18996,
+                        "kind": "fonts",
+                        "offset": 34532992,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font48m.font",
+                        "bytes": 48896,
+                        "kind": "fonts",
+                        "offset": 34552000,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font44m.font",
+                        "bytes": 27100,
+                        "kind": "fonts",
+                        "offset": 34600896,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font44l.font",
+                        "bytes": 15544,
+                        "kind": "fonts",
+                        "offset": 34628032,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font40r.font",
+                        "bytes": 13844,
+                        "kind": "fonts",
+                        "offset": 34643584,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font40m.font",
+                        "bytes": 21944,
+                        "kind": "fonts",
+                        "offset": 34657472,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font38r.font",
+                        "bytes": 13120,
+                        "kind": "fonts",
+                        "offset": 34679424,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font38m.font",
+                        "bytes": 13232,
+                        "kind": "fonts",
+                        "offset": 34692544,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font36r.font",
+                        "bytes": 381160,
+                        "kind": "fonts",
+                        "offset": 34705792,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font36n.font",
+                        "bytes": 13284,
+                        "kind": "fonts",
+                        "offset": 35086976,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font36m.font",
+                        "bytes": 665924,
+                        "kind": "fonts",
+                        "offset": 35100288,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font36l.font",
+                        "bytes": 11284,
+                        "kind": "fonts",
+                        "offset": 35766272,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font34r.font",
+                        "bytes": 11440,
+                        "kind": "fonts",
+                        "offset": 35777600,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font34m.font",
+                        "bytes": 11596,
+                        "kind": "fonts",
+                        "offset": 35789056,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font32r.font",
+                        "bytes": 60924,
+                        "kind": "fonts",
+                        "offset": 35800704,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font32l.font",
+                        "bytes": 9640,
+                        "kind": "fonts",
+                        "offset": 35861632,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font30r.font",
+                        "bytes": 9492,
+                        "kind": "fonts",
+                        "offset": 35871296,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font28r.font",
+                        "bytes": 20552,
+                        "kind": "fonts",
+                        "offset": 35880832,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font28m.font",
+                        "bytes": 126236,
+                        "kind": "fonts",
+                        "offset": 35901440,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font26r.font",
+                        "bytes": 7824,
+                        "kind": "fonts",
+                        "offset": 36027712,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font24r.font",
+                        "bytes": 11168,
+                        "kind": "fonts",
+                        "offset": 36035584,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font24m.font",
+                        "bytes": 28192,
+                        "kind": "fonts",
+                        "offset": 36046784,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font24l.font",
+                        "bytes": 6152,
+                        "kind": "fonts",
+                        "offset": 36075008,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font20r.font",
+                        "bytes": 5036,
+                        "kind": "fonts",
+                        "offset": 36081216,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font18m.font",
+                        "bytes": 6924,
+                        "kind": "fonts",
+                        "offset": 36086272,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "fnt56el.font",
+                        "bytes": 20184,
+                        "kind": "fonts",
+                        "offset": 36093248,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.zht",
+                        "bytes": 38283,
+                        "kind": "resources",
+                        "offset": 36113472,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.zhc",
+                        "bytes": 38965,
+                        "kind": "resources",
+                        "offset": 36151808,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.vi",
+                        "bytes": 50832,
+                        "kind": "resources",
+                        "offset": 36190784,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.tr",
+                        "bytes": 44795,
+                        "kind": "resources",
+                        "offset": 36241664,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.th",
+                        "bytes": 83778,
+                        "kind": "resources",
+                        "offset": 36286464,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.sty",
+                        "bytes": 256900,
+                        "kind": "resources",
+                        "offset": 36370304,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.sk",
+                        "bytes": 45423,
+                        "kind": "resources",
+                        "offset": 36627264,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.ru",
+                        "bytes": 67268,
+                        "kind": "resources",
+                        "offset": 36672704,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.ro",
+                        "bytes": 47306,
+                        "kind": "resources",
+                        "offset": 36740032,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.res",
+                        "bytes": 12548880,
+                        "kind": "resources",
+                        "offset": 36787392,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.pt",
+                        "bytes": 46203,
+                        "kind": "resources",
+                        "offset": 49336320,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.pl",
+                        "bytes": 46025,
+                        "kind": "resources",
+                        "offset": 49382528,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.ko",
+                        "bytes": 45287,
+                        "kind": "resources",
+                        "offset": 49428608,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.ja",
+                        "bytes": 50955,
+                        "kind": "resources",
+                        "offset": 49473920,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.it",
+                        "bytes": 46776,
+                        "kind": "resources",
+                        "offset": 49524928,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.in",
+                        "bytes": 76800,
+                        "kind": "resources",
+                        "offset": 49571712,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.id",
+                        "bytes": 44255,
+                        "kind": "resources",
+                        "offset": 49648512,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.he",
+                        "bytes": 52286,
+                        "kind": "resources",
+                        "offset": 49692800,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.fr",
+                        "bytes": 48634,
+                        "kind": "resources",
+                        "offset": 49745088,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.fil",
+                        "bytes": 46652,
+                        "kind": "resources",
+                        "offset": 49793728,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.es",
+                        "bytes": 47037,
+                        "kind": "resources",
+                        "offset": 49840384,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.eng",
+                        "bytes": 41292,
+                        "kind": "resources",
+                        "offset": 49887424,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.de",
+                        "bytes": 46607,
+                        "kind": "resources",
+                        "offset": 49928768,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.cz",
+                        "bytes": 45099,
+                        "kind": "resources",
+                        "offset": 49975424,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.bg",
+                        "bytes": 64800,
+                        "kind": "resources",
+                        "offset": 50020544,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "bt_watch.ar",
+                        "bytes": 73500,
+                        "kind": "resources",
+                        "offset": 50085376,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "Stock archive tables and padding",
+                        "bytes": 6083,
+                        "kind": "metadata",
+                        "note": "Archive structure, not writable file space."
+                      }
+                    ],
+                    "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+                    "evidence": {
+                      "Stock image SHA-256": "c2e29406e424fe8df29f89d2ca34d37f3cd46aa7e6e9f1d5d8b158625e8e9336"
+                    }
+                  },
+                  {
+                    "name": "Outside supplied stock image",
+                    "bytes": 697024,
+                    "kind": "reserved",
+                    "note": "Partition headroom with unverified stock-state contents; not filesystem free space."
+                  }
+                ]
+              },
+              {
+                "name": "res_b",
+                "bytes": 1048576,
+                "offset": 50855936,
+                "storage": "Logical NAND",
+                "fileId": 11,
+                "role": "GNSS patch and UI font",
+                "note": "SDFS archive containing gnss.patch and font32m.font. This WP3 role differs from the incomplete WP2 res_b reference.",
+                "kind": "resources",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+                "children": [
+                  {
+                    "name": "res_b.bin",
+                    "bytes": 782080,
+                    "kind": "resources",
+                    "offset": 50855936,
+                    "storage": "Logical NAND",
+                    "children": [
+                      {
+                        "name": "gnss.patch",
+                        "bytes": 329050,
+                        "kind": "resources",
+                        "offset": 50856064,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "font32m.font",
+                        "bytes": 452856,
+                        "kind": "fonts",
+                        "offset": 51185152,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "Stock archive tables and padding",
+                        "bytes": 174,
+                        "kind": "metadata",
+                        "note": "Archive structure, not writable file space."
+                      }
+                    ],
+                    "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+                    "evidence": {
+                      "Stock image SHA-256": "4d7bb0063d99369c9167c6d81b3f60abfeb2188f27c455cd4e24681246dbab0d"
+                    }
+                  },
+                  {
+                    "name": "Outside supplied stock image",
+                    "bytes": 266496,
+                    "kind": "reserved",
+                    "note": "Partition headroom with unverified stock-state contents; not filesystem free space."
+                  }
+                ]
+              },
+              {
+                "name": "res_e",
+                "bytes": 48234496,
+                "offset": 51904512,
+                "storage": "Logical NAND",
+                "fileId": 14,
+                "role": "Exercise animations",
+                "note": "SDFS archive with 19 .ajs exercise clips. These are exercise guidance assets, not installed watch faces.",
+                "kind": "resources",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+                "children": [
+                  {
+                    "name": "res_e.bin",
+                    "bytes": 46982016,
+                    "kind": "resources",
+                    "offset": 51904512,
+                    "storage": "Logical NAND",
+                    "children": [
+                      {
+                        "name": "9.ajs",
+                        "bytes": 3783521,
+                        "kind": "animations",
+                        "offset": 51905152,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "8.ajs",
+                        "bytes": 1515594,
+                        "kind": "animations",
+                        "offset": 55688704,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "7.ajs",
+                        "bytes": 1518372,
+                        "kind": "animations",
+                        "offset": 57204352,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "6.ajs",
+                        "bytes": 2519928,
+                        "kind": "animations",
+                        "offset": 58722752,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "5.ajs",
+                        "bytes": 2247974,
+                        "kind": "animations",
+                        "offset": 61242688,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "4.ajs",
+                        "bytes": 2260747,
+                        "kind": "animations",
+                        "offset": 63490688,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "3.ajs",
+                        "bytes": 2144002,
+                        "kind": "animations",
+                        "offset": 65751488,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "2.ajs",
+                        "bytes": 1610324,
+                        "kind": "animations",
+                        "offset": 67895552,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "19.ajs",
+                        "bytes": 2357535,
+                        "kind": "animations",
+                        "offset": 69505920,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "18.ajs",
+                        "bytes": 3342272,
+                        "kind": "animations",
+                        "offset": 71863488,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "17.ajs",
+                        "bytes": 3272455,
+                        "kind": "animations",
+                        "offset": 75205760,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "16.ajs",
+                        "bytes": 4782183,
+                        "kind": "animations",
+                        "offset": 78478272,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "15.ajs",
+                        "bytes": 2750275,
+                        "kind": "animations",
+                        "offset": 83260480,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "14.ajs",
+                        "bytes": 2668896,
+                        "kind": "animations",
+                        "offset": 86010816,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "13.ajs",
+                        "bytes": 2363605,
+                        "kind": "animations",
+                        "offset": 88679744,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "12.ajs",
+                        "bytes": 2508998,
+                        "kind": "animations",
+                        "offset": 91043392,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "11.ajs",
+                        "bytes": 1483276,
+                        "kind": "animations",
+                        "offset": 93552448,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "10.ajs",
+                        "bytes": 2259683,
+                        "kind": "animations",
+                        "offset": 95035776,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "1.ajs",
+                        "bytes": 1590997,
+                        "kind": "animations",
+                        "offset": 97295488,
+                        "storage": "Logical NAND",
+                        "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                      },
+                      {
+                        "name": "Stock archive tables and padding",
+                        "bytes": 1379,
+                        "kind": "metadata",
+                        "note": "Archive structure, not writable file space."
+                      }
+                    ],
+                    "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+                    "evidence": {
+                      "Stock image SHA-256": "dcdd075fce97e4b7f6817a678fbd7e973096b1889b968cbda4c93438f752d974"
+                    }
+                  },
+                  {
+                    "name": "Outside supplied stock image",
+                    "bytes": 1252480,
+                    "kind": "reserved",
+                    "note": "Partition headroom with unverified stock-state contents; not filesystem free space."
+                  }
+                ]
+              },
+              {
+                "name": "res_f",
+                "bytes": 114819072,
+                "offset": 100139008,
+                "storage": "Logical NAND",
+                "fileId": 15,
+                "role": "Voice recording storage",
+                "note": "Stock voice-recording volume: single-table FAT16 with 4 KiB clusters, mounted at /NAND2:. The recorder creates files under /NAND2:/recording and reads/writes its manage.info index. The useropus service also uses /NAND2:/ai_rec.opus. This is separate from the app/loader /NAND: volume. The map shows formatted capacity, not an empty volume or measured free space; personal recordings and captured usage totals are excluded. These verified uses do not establish exclusive ownership or safe reuse by apps.",
+                "kind": "filesystem",
+                "verification": "Physical-device FAT16 geometry and recording-directory structure; stock 1.0.1.77 disk, mount and recorder code traced",
+                "source": "Stock 1.0.1.77 app.bin and verified physical-device ACPT/FAT16 capture",
+                "children": [
+                  {
+                    "name": "File-data capacity",
+                    "bytes": 114556928,
+                    "kind": "filesystem",
+                    "note": "Formatted recording-volume cluster capacity. Used/free allocation and personal recording filenames are not displayed."
+                  },
+                  {
+                    "name": "Filesystem metadata and volume remainder",
+                    "bytes": 262144,
+                    "kind": "metadata"
+                  }
+                ],
+                "evidence": {
+                  "Filesystem": "FAT16",
+                  "FAT copies": "1 (no redundant table)",
+                  "Sector bytes": "512",
+                  "Cluster bytes": "4096",
+                  "Clusters": "27968",
+                  "Stock mount": "/NAND2:",
+                  "Disk binding": "0x100f5910 selects storage 2, file ID 15, and registers NAND2 via structure 0x38001f2c",
+                  "Mount registration": "0x1015810c; disk/mount tables at 0x102307c4 and 0x102307e0",
+                  "Recording capture": "0x100ec8e4 creates the recording directory if needed and a timestamped output stream",
+                  "Recording index": "0x100ed368 reads manage.info; 0x100ed40c rewrites it",
+                  "Recording free-space check": "0x100e15d4 queries /NAND2: through 0x10158214",
+                  "useropus path": "0x100ec794 uses /NAND2:/ai_rec.opus",
+                  "Capture corroboration": "The FAT16 directory structure contains recording and manage.info; personal filenames and contents excluded",
+                  "Stock application SHA-256": "815a21fc80aa39411d9911a65a6ee09be45498c5482712bf306bc7af908a9a3f"
+                }
+              },
+              {
+                "name": "res_g",
+                "bytes": 6291456,
+                "offset": 214958080,
+                "storage": "Logical NAND",
+                "fileId": 16,
+                "role": "Additional resource reservation",
+                "note": "Named resource reservation. Captured bytes were erased, but the complete feature ownership, future update use and safe reuse are not established. This capture is entirely FF here. No assignment was identified in the checked FAT-disk setup, object-area table or log setup. This does not exclude indirect, optional, bootloader or OTA-driven use.",
+                "kind": "metadata",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT"
+              },
+              {
+                "name": "runtimel",
+                "bytes": 2097152,
+                "offset": 221249536,
+                "storage": "Logical NAND",
+                "fileId": 250,
+                "role": "Runtime logs",
+                "note": "NAND runtime-log store, file ID 250. Stock setup opens it separately from NOR logbuf and a RAM channel. NAND reads can flush dirty log pages; the collector pauses/restores logging with explicit consent. Private logs are excluded.",
+                "kind": "metadata",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+                "evidence": {
+                  "Log setup": "0x10159768; ID 250 at 0x101597b0",
+                  "Backend setup": "0x10159984"
+                }
+              },
+              {
+                "name": "big_data",
+                "bytes": 2097152,
+                "offset": 223346688,
+                "storage": "Logical NAND",
+                "fileId": 248,
+                "role": "Additional data reservation",
+                "note": "Named data reservation. Captured bytes were erased; its record format and feature ownership remain unverified. It is not labelled free file storage. This capture is entirely FF here. No assignment was identified in the checked FAT-disk setup, object-area table or log setup. This does not exclude indirect, optional, bootloader or OTA-driven use.",
+                "kind": "metadata",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT"
+              },
+              {
+                "name": "udisk",
+                "bytes": 32505856,
+                "offset": 225443840,
+                "storage": "Logical NAND",
+                "fileId": 40,
+                "role": "App and writable files",
+                "note": "Single-table FAT16 filesystem with 2 KiB clusters. Live loader storage statistics cover /NAND:. App packages and loader files use this writable mount. Other FAT volumes must not be combined with its free-space figure.",
+                "kind": "filesystem",
+                "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+                "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+                "children": [
+                  {
+                    "name": "File-data capacity",
+                    "bytes": 32243712,
+                    "kind": "filesystem",
+                    "note": "Formatted cluster capacity. No personal file inventory or clean-stock free-space measurement is included."
+                  },
+                  {
+                    "name": "Filesystem metadata and volume remainder",
+                    "bytes": 262144,
+                    "kind": "metadata"
+                  }
+                ],
+                "evidence": {
+                  "Filesystem": "FAT16",
+                  "FAT copies": "1 (no redundant table)",
+                  "Sector bytes": "512",
+                  "Cluster bytes": "2048",
+                  "Clusters": "15744"
+                }
+              }
+            ]
+          },
+          {
+            "name": "FTL-managed capacity (not captured)",
+            "bytes": 10485760,
+            "kind": "reserved",
+            "note": "Difference between chip main capacity and logical capacity. Physical locations, mapping records, bad blocks and pool allocation were not collected on WP3. It is not a contiguous usable tail."
+          }
+        ],
+        "evidence": {
+          "Manufacturer": "XTX",
+          "Cached driver ID": "0x3200320b",
+          "Documented device lookup": "XT26G02D",
+          "Capacity basis": "Documented chip identity; physical main array not directly acquired"
+        }
+      },
+      {
+        "name": "NOR",
+        "bytes": 4194304,
+        "kind": "firmware",
+        "note": "Separate system flash. Complete raw-mapped export verified.",
+        "children": [
+          {
+            "name": "fw0_boot",
+            "bytes": 4096,
+            "offset": 0,
+            "storage": "NOR",
+            "fileId": 1,
+            "role": "Bootloader",
+            "note": "Primary boot reservation with an ACTHHTCA header. The normal OTA does not provide it. Its compact format must not be checked with application-only image rules; complete boot-header validation and fallback behavior remain unverified.",
+            "kind": "firmware",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT"
+          },
+          {
+            "name": "fw0_para",
+            "bytes": 4096,
+            "offset": 4096,
+            "storage": "NOR",
+            "fileId": 2,
+            "role": "Partition table",
+            "note": "Primary parameter reservation containing the CRC32-protected Actions partition table (ACPT), including storage identifiers, offsets, sizes and file IDs.",
+            "kind": "firmware",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT"
+          },
+          {
+            "name": "fw1_boot",
+            "bytes": 4096,
+            "offset": 8192,
+            "storage": "NOR",
+            "fileId": 1,
+            "role": "Secondary boot reservation",
+            "note": "Second boot-code reservation in the partition table. Erased captured bytes do not establish that it is unnecessary or safe to reuse. This capture is entirely FF here; boot selection and fallback semantics remain unverified.",
+            "kind": "firmware",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT"
+          },
+          {
+            "name": "fw1_para",
+            "bytes": 4096,
+            "offset": 12288,
+            "storage": "NOR",
+            "fileId": 2,
+            "role": "Secondary parameter reservation",
+            "note": "Second parameter reservation. Its name and table entry establish a reserved role, not a verified alternate-boot recovery path. This capture is entirely FF here; boot selection and fallback semantics remain unverified.",
+            "kind": "firmware",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT"
+          },
+          {
+            "name": "fw0_rec",
+            "bytes": 131072,
+            "offset": 16384,
+            "storage": "NOR",
+            "fileId": 3,
+            "role": "Recovery image",
+            "note": "Separate recovery reservation, absent from the normal stock OTA. The captured ACTH image has a 512-byte header and 96472-byte payload; both additive checksums pass. This validates captured bytes, not physical recovery.",
+            "kind": "firmware",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+            "evidence": {
+              "Captured image": "512-byte header plus 96472-byte payload",
+              "Validation": "Both sum32 checksums passed; no physical recovery test"
+            }
+          },
+          {
+            "name": "fw0_sys",
+            "bytes": 3452928,
+            "offset": 147456,
+            "storage": "NOR",
+            "fileId": 4,
+            "role": "Application firmware",
+            "note": "Executable stock application updated by TEMP.bin. Stored image bytes, reserved capacity and runtime RAM usage are different quantities.",
+            "kind": "firmware",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT"
+          },
+          {
+            "name": "reserved",
+            "bytes": 409600,
+            "offset": 3600384,
+            "storage": "NOR",
+            "fileId": 248,
+            "role": "Reserved system region",
+            "note": "Named NOR reservation. No general file-storage interface or safe reuse has been established. This capture is entirely FF here. No assignment was identified in the checked FAT-disk setup, object-area table or log setup. This does not exclude indirect, optional, bootloader or OTA-driven use.",
+            "kind": "metadata",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT"
+          },
+          {
+            "name": "fw0_sdfs",
+            "bytes": 65536,
+            "offset": 4009984,
+            "storage": "NOR",
+            "fileId": 5,
+            "role": "System configuration resources",
+            "note": "SDFS archive supplied as sdfs.bin: default, user and extended configuration assets plus microphone and Bluetooth configuration tables. These are stock package files, not current personal settings.",
+            "kind": "resources",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+            "children": [
+              {
+                "name": "sdfs.bin",
+                "bytes": 24960,
+                "kind": "resources",
+                "offset": 4009984,
+                "storage": "NOR",
+                "children": [
+                  {
+                    "name": "usrcfg.bin",
+                    "bytes": 16,
+                    "kind": "resources",
+                    "offset": 4010304,
+                    "storage": "NOR",
+                    "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                  },
+                  {
+                    "name": "sdfs.txt",
+                    "bytes": 10,
+                    "kind": "resources",
+                    "offset": 4010368,
+                    "storage": "NOR",
+                    "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                  },
+                  {
+                    "name": "extcfg.bin",
+                    "bytes": 16,
+                    "kind": "resources",
+                    "offset": 4010432,
+                    "storage": "NOR",
+                    "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                  },
+                  {
+                    "name": "defcfg.bin",
+                    "bytes": 205,
+                    "kind": "resources",
+                    "offset": 4010496,
+                    "storage": "NOR",
+                    "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                  },
+                  {
+                    "name": "cfg_mic.bin",
+                    "bytes": 528,
+                    "kind": "resources",
+                    "offset": 4010752,
+                    "storage": "NOR",
+                    "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                  },
+                  {
+                    "name": "bt_rf.bin",
+                    "bytes": 2896,
+                    "kind": "resources",
+                    "offset": 4011328,
+                    "storage": "NOR",
+                    "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                  },
+                  {
+                    "name": "bt_pth.bin",
+                    "bytes": 15384,
+                    "kind": "resources",
+                    "offset": 4014272,
+                    "storage": "NOR",
+                    "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                  },
+                  {
+                    "name": "bttbl.bin",
+                    "bytes": 3306,
+                    "kind": "resources",
+                    "offset": 4029696,
+                    "storage": "NOR",
+                    "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                  },
+                  {
+                    "name": "alcfg.bin",
+                    "bytes": 1860,
+                    "kind": "resources",
+                    "offset": 4033024,
+                    "storage": "NOR",
+                    "verification": "Stock SDFS file checksum valid; matches captured resource image"
+                  },
+                  {
+                    "name": "Stock archive tables and padding",
+                    "bytes": 739,
+                    "kind": "metadata",
+                    "note": "Archive structure, not writable file space."
+                  }
+                ],
+                "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+                "evidence": {
+                  "Stock image SHA-256": "e34426d2573a57825b8e7fd56fad5044a4b856b64c66c4977e06f8a0a599ef77"
+                }
+              },
+              {
+                "name": "Outside supplied stock image",
+                "bytes": 40576,
+                "kind": "reserved",
+                "note": "Partition headroom with unverified stock-state contents; not filesystem free space."
+              }
+            ]
+          },
+          {
+            "name": "nvram_fa",
+            "bytes": 4096,
+            "offset": 4075520,
+            "storage": "NOR",
+            "fileId": 6,
+            "role": "Factory configuration",
+            "note": "Distinct NVRAM store, not a proven redundant copy. Stock setup selects file ID 6 separately from the other factory region and user region. Complete keys, reset rules and override precedence remain unclassified; personal values are excluded.",
+            "kind": "metadata",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+            "evidence": {
+              "Stock setup": "0x1011edb8 selects IDs 6, 8 and 7 into separate contexts",
+              "Context": "0x38002378"
+            }
+          },
+          {
+            "name": "nvram_fa",
+            "bytes": 8192,
+            "offset": 4079616,
+            "storage": "NOR",
+            "fileId": 7,
+            "role": "Factory writable configuration",
+            "note": "Distinct NVRAM store, not a proven redundant copy. Stock setup selects file ID 7 separately from the other factory region and user region. Complete keys, reset rules and override precedence remain unclassified; personal values are excluded.",
+            "kind": "metadata",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+            "evidence": {
+              "Stock setup": "0x1011edb8 selects IDs 6, 8 and 7 into separate contexts",
+              "Context": "0x380023b0"
+            }
+          },
+          {
+            "name": "nvram_us",
+            "bytes": 8192,
+            "offset": 4087808,
+            "storage": "NOR",
+            "fileId": 8,
+            "role": "User settings reservation",
+            "note": "User NVRAM store, selected by file ID 8 separately from the factory and factory-writable stores. This key/value layer is separate from FAT files and dstorage records. Personal values are excluded; complete key schemas and reset rules remain unclassified.",
+            "kind": "metadata",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+            "evidence": {
+              "Stock setup": "0x1011edb8; ID 8 at 0x1011edcc",
+              "Context": "0x380023e8"
+            }
+          },
+          {
+            "name": "logbuf",
+            "bytes": 16384,
+            "offset": 4096000,
+            "storage": "NOR",
+            "fileId": 251,
+            "role": "NOR diagnostic snapshot",
+            "note": "NOR store, file ID 251. A gated startup path copies 16 KiB from SRAM into it as a panic-log snapshot. The log subsystem also opens it as a backend. It is separate from NAND runtimel and the crash store; private log contents are excluded.",
+            "kind": "metadata",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+            "evidence": {
+              "Snapshot setup": "0x101598d8; ID 251 lookup at 0x101598f8",
+              "RAM copy": "0x10159920-0x10159956; 16384 bytes from 0x30011900",
+              "Log setup": "0x10159768 opens IDs 251 and 250 separately"
+            }
+          },
+          {
+            "name": "coredump",
+            "bytes": 81920,
+            "offset": 4112384,
+            "storage": "NOR",
+            "fileId": 253,
+            "role": "Crash data",
+            "note": "Crash store, file ID 253, separate from runtime logs. It may contain process memory and personal information. Complete dump-field decoding and physical recovery behavior are not established.",
+            "kind": "metadata",
+            "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+            "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+            "evidence": {
+              "Stock setup": "0x10115ba0; ID 253 at 0x10115bbe"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "captured": "Physical capture completed December 2026",
+  "view": "Stock resources and verified partition reference; personal usage excluded",
+  "loaderContext": "Storage layout reference",
+  "stockPackage": {
+    "file": "JX402_w3pro_V1.0.1.77.bin",
+    "sha256": "cf381188eb5fe26a14047a03697e68b58785bdcd01c4baf8703d4624650c6352"
+  },
+  "verifiedImages": [],
+  "regionAudit": [],
+  "reference": {
+    "model": "wp3",
+    "firmware": "1.0.1.77",
+    "analysisDate": "2026-12-10",
+    "contributors": [
+      {
+        "name": "ypx13",
+        "url": "https://github.com/ypx13",
+        "contribution": "Physical-device NOR and logical-NAND dumps and collection validation"
+      }
+    ],
+    "scope": "Partition boundaries, filesystem geometry and stock resource inventory; no personal files or captured free-space totals"
+  },
+  "nodes": 211
+}

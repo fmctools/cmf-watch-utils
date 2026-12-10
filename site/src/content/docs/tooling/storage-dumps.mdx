@@ -8,9 +8,10 @@ debug service. They do not install firmware, reset the watch or
 write application files. NAND reads have a separate log-writeback requirement.
 
 The collector follows the read paths used for the saved hardware captures.
-The packaged collector has automated transport, cache and resume tests; it has
-not yet completed a fresh full-device acquisition. Offline analysis and preview
-generation have been checked against saved complete NAND and NOR dumps.
+The packaged collector has automated transport, cache and resume tests. A full
+Watch 3 Pro XTX capture has been checked against its manifests, page databases
+and exported NOR and logical-NAND binaries. Offline analysis and preview
+generation have also been checked against complete WP2 dumps.
 Bounded physical interruption/resume results are described below.
 
 ## Supported storage
@@ -18,12 +19,12 @@ Bounded physical interruption/resume results are described below.
 | Input | Size | Meaning |
 | --- | ---: | --- |
 | NOR | 4 MiB | Raw-mapped system flash, including its partition table |
-| Logical NAND | 123 MiB | The NAND driver's translated address space |
-| NAND main capacity | 128 MiB | Profile main capacity; WP3 is an emulator value, not a physical measurement |
+| Logical NAND | 123 or 246 MiB | The NAND driver's translated address space |
+| NAND main capacity | 128 or 256 MiB | Selected profile capacity; logical collection does not measure the full physical array |
 
 The default **wp2-1.0.0.73** profile has bounded physical validation with
 NAND ID 0xcd7171cd. The experimental **wp3-1.0.1.77** profile has stock-firmware
-and QEMU validation; physical Watch 3 Pro collection is unverified. See
+and QEMU validation plus a verified complete physical XTX logical-NAND/NOR capture. See
 [WP3 storage and collection](/devices/cmf-watch-pro-3/storage/) for its scope.
 
 Each profile checks selected firmware code regions, logical geometry, raw NOR
@@ -68,8 +69,9 @@ uv run cmf-watch-utils storage collect --output ../captures/my-watch
 Keep the normal watch face showing and avoid changing files during capture.
 Disconnect other Bluetooth clients if they hold the watch connection. NOR and
 NAND are read in sequence while the watch runs; this is not an atomic snapshot.
-A full collection may take hours. Allow about 400 MiB of free space for a new
-full collection, including page databases and exported binaries.
+A full collection may take hours. Allow about 400 MiB for a 123 MiB logical-NAND device, or 800 MiB for a
+246 MiB device, including page databases and exported binaries. The collector
+checks space using the detected supported capacity.
 
 ### Progress and interruption
 
@@ -107,6 +109,11 @@ standard output. Progress and prompts use standard error. `--progress plain`
 uses periodic text without live redraws; `--progress off` hides progress while
 retaining warnings and completion messages. Redirected output defaults to plain
 progress automatically.
+
+The supported WP3 XTX variant reports **246 MiB** of logical NAND. The same
+guided command selects that capacity automatically after compatibility checks;
+no model-specific command or force option is required. See
+[WP3 storage variants](/devices/cmf-watch-pro-3/storage/#storage-variants-and-limits).
 
 ## Advanced commands
 
@@ -242,12 +249,72 @@ uv run cmf-watch-utils storage analyze --nor ../captures/wp2-nor --nand ../captu
   remain in the database; the incomplete page is not committed. A timeout
   identifies the read command without printing captured contents. Repeated
   failures need read-path investigation.
+- **Invalid debug-shell frame:** the receive stream is incomplete or does not
+  match the expected framing. Stop and resume the same collection; the collector
+  does not guess where the next frame starts. During a guided Full collection,
+  the collector allows up to three reconnect attempts per region. Each uses a
+  fresh connection and rechecks firmware, storage layout, saved-page hashes and
+  live resume boundaries before collecting more pages. An interrupted page is
+  read again in full. Quick tests and direct `storage dump` commands stop for
+  manual resume. A changed boundary, corrupt saved page or reported flash read
+  failure still stops collection. Automatic recovery is covered by simulated
+  transport tests and stock QEMU. A complete physical XTX logical-NAND/NOR
+  capture has been verified.
+  If collection still stops, resume the same folder and report the full
+  error and last progress line, not the dump. The error includes framing and
+  request context without captured contents. Guided collection disconnects
+  before asking for confirmation, then reconnects and rechecks compatibility.
+- **Short firmware reply:** the WP3 firmware acknowledged a response with missing
+  requested bytes. The collector repeats the complete transaction immediately.
+  An occasional message can occur at the stock queue-counter rollover and does
+  not mean a corrupt page was saved. Repeated failures still stop collection.
+- **Watch reported a debug-shell read failure:** the error includes a fixed
+  category such as `flash read fail` or `malloc fail`. Keep the last progress
+  line and the request address when reporting it. Error phrases in the printable
+  column of a memory-dump row are firmware data and are not treated as failures.
+  A real reported failure stops collection without committing the current page.
 - **Runtime-log restoration required:** run storage restore-log with the
   original watch and capture directory before continuing.
 - **Resume boundary differs:** start a new directory. Do not combine pages
   from different firmware states.
 - **FAT copies differ or checksum fails:** inspect the warning. The preview
   preserves partition bounds without inventing trusted file contents or free space.
+
+## Watch 3 Pro shell replies
+
+The `wp3-1.0.1.77` profile disables live Bluetooth log forwarding during
+collection. This does not disable the watch's stored runtime logs; NAND logging
+is managed and restored separately. Small commands include an extra read-only
+application-header read to flush the shell's buffered output. Larger memory
+reads do not need that extra data.
+
+Stock `1.0.1.77` has an 8-bit counter rollover problem in its Bluetooth log queue.
+When the write counter wraps before the read counter, the queue can report full
+and omit part of a shell reply. The firmware still sends a final acknowledgement.
+The collector uses that acknowledgement to detect a short reply immediately and
+repeat the complete transaction, rather than waiting for a response timeout.
+Every requested byte and the acknowledgement are required; malformed frames and
+conflicting memory values are still rejected.
+
+Memory reads normally use up to 512 bytes per command. After checking the
+firmware code, the WP3 collector reads the debug queue position and tracks its
+output buffers. Near a counter wrap it switches NAND data reads to 224-byte
+chunks, whose text occupies two buffers, so the counter can wrap between replies.
+A read-only padding request aligns an odd queue position when needed. The
+collector does not write the queue counters or modify firmware. If a valid queue
+snapshot is unavailable, the existing checked read path remains available.
+
+NAND reads group the page load and cache headers, then read the page and its
+final cache header in bounded command groups. The cache must identify the same
+clean page before and after the data is read. Page hashes, firmware checks and
+the resume format are unchanged. Watch Pro 2 retains its existing read sizes
+and Bluetooth logging mode.
+
+The transport is covered by stock-firmware QEMU tests and a regression model of
+all 256 queue-counter starting positions. A complete physical 4 MiB NOR capture
+was checked against its manifest and all 2,048 saved-page hashes. A complete physical XTX logical-NAND capture has since been verified. Raw
+physical NAND management blocks and OOB remain outside this read path. Existing capture folders can be resumed;
+previously saved pages are verified and reused.
 
 ## Collector behavior verified on Windows
 
@@ -262,12 +329,32 @@ expected pages and the exported binary have been verified. A successful
 partial resume does not establish that a full acquisition will finish without
 Bluetooth interruptions.
 
-A debug-shell timeout was observed during hardware testing. The collector
-refused the incomplete response and retained earlier committed pages. This
-is a collection failure, not proof of a damaged flash page. Some responses
-omitted memory rows while unrelated logs continued. Bounded whole-read
-retries recovered the observed failures in the final tests; the underlying
-transport loss has not been fully isolated.
+A short reply with a final acknowledgement can be retried on the same
+connection because the firmware has finished that request. A timeout, lost
+connection or malformed frame ends the debug session. The collector ignores
+late replies and sends no further commands on that session, including logging
+commands.
+
+Guided collection reconnects up to three times after these transport failures.
+Each connection rechecks the firmware and storage identity, restores any pending
+runtime logging, and verifies saved pages and live resume boundaries before
+collecting more data. Integrity failures stop collection rather than being
+retried as connection failures.
+
+If collection cannot continue, the collector attempts runtime-log recovery on a
+fresh connection, with up to two further connection retries. It checks the
+logging flag first: if an earlier enable command succeeded but its reply was
+lost, the verified flag is enough to complete recovery. The persistent recovery
+marker is cleared only after logging is verified. If recovery still fails, both
+the capture error and restoration error are reported, and the marker remains
+for the next guided resume or `storage restore-log` run. Saved pages are retained.
+
+Stock WP3 firmware in QEMU was tested with deliberately lost replies, partial
+frames and a lost logging-enable acknowledgement. These tests covered fresh
+connection recovery, saved-page resume and a bounded capture that stops after
+recovering logging. They reproduce transport failures, not the physical cause
+of missing Bluetooth data. A complete physical XTX logical-NAND capture has been verified; the physical
+cause of intermittent missing Bluetooth replies remains unresolved.
 
 ## Validation scope
 
@@ -280,7 +367,9 @@ from the initial failed response sequences.
 The sampled boundaries include both storage spaces' final pages, the NOR
 application start and the NAND udisk boot sector. This checks address bounds
 and repeated reads at those locations, not every byte in either chip. A new
-full NAND/NOR acquisition has not been completed with this collector.
+full WP2 NAND/NOR acquisition has not been completed with this collector. The
+complete XTX WP3 logical-NAND/NOR capture is documented in the
+[WP3 storage reference](/devices/cmf-watch-pro-3/storage/).
 
 Explorer generation and all six download formats were checked using the
 previously saved complete dumps. Incomplete new captures remain incomplete:

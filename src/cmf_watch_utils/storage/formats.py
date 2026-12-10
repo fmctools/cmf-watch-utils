@@ -45,8 +45,8 @@ def fat16(blob):
     root_entries = struct.unpack_from("<H", blob, 17)[0]
     total = struct.unpack_from("<H", blob, 19)[0] or struct.unpack_from("<I", blob, 32)[0]
     fat_sectors = struct.unpack_from("<H", blob, 22)[0]
-    if (sector != 512 or not spc or spc & (spc - 1) or not reserved or
-            copies != 2 or not root_entries or not fat_sectors or total * sector > len(blob)):
+    if (sector != 512 or not spc or spc > 128 or spc & (spc - 1) or not reserved or
+            copies not in (1, 2) or not root_entries or not fat_sectors or total * sector > len(blob)):
         raise ValueError("Invalid FAT16 geometry")
     root_start = reserved + copies * fat_sectors
     data_start = root_start + (root_entries * 32 + sector - 1) // sector
@@ -55,7 +55,7 @@ def fat16(blob):
         raise ValueError("Invalid FAT16 cluster count")
     first = blob[reserved * sector:(reserved + fat_sectors) * sector]
     second = blob[(reserved + fat_sectors) * sector:(reserved + 2 * fat_sectors) * sector]
-    if first != second:
+    if copies == 2 and first != second:
         raise ValueError("FAT copies differ; no reliable free-space figure")
     entries = struct.unpack_from(f"<{clusters + 2}H", first)
     if entries[0] < 0xfff0 or entries[1] < 0xfff8:
@@ -65,6 +65,7 @@ def fat16(blob):
         raise ValueError("Invalid FAT16 cluster link")
     cluster_bytes = sector * spc
     return {"sectorBytes": sector, "clusterBytes": cluster_bytes, "clusters": clusters,
+            "fatCopies": copies,
             "dataStart": data_start * sector, "rootStart": root_start * sector,
             "rootBytes": root_entries * 32, "entries": entries,
             "freeBytes": usable.count(0) * cluster_bytes,

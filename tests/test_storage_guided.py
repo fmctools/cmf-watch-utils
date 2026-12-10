@@ -136,23 +136,35 @@ class GuidedTests(unittest.IsolatedAsyncioTestCase):
             (root / "identification.json").write_text("{}")
             self.assertEqual(guided.unused(root, "identification.json").name, "identification-2.json")
 
-    async def run_job(self, root, reporter, *, supported=True, full=False, saved=None, failing=False):
+    async def run_job(self, root, reporter, *, supported=True, full=False, saved=None, failing=False, changed=False):
         events = []
         shell = SimpleNamespace(profile=get_profile(PROFILE))
 
         @asynccontextmanager
         async def connect(options, reporter=None):
             events.append("connect")
-            yield shell
-            events.append("disconnect")
+            try:
+                yield shell
+            finally:
+                events.append("disconnect")
 
-        async def dump(options, **kwargs):
-            self.assertIs(kwargs["existing"], shell)
+        prompt = reporter.prompt
+        def disconnected_prompt(text, read=None):
+            self.assertEqual(events[-1], "disconnect")
+            return prompt(text, read)
+        reporter.prompt = disconnected_prompt
+
+        async def dump(options, reporter, expected_evidence):
+            self.assertEqual(expected_evidence, evidence)
+            events.append("connect")
+            if changed:
+                raise ValueError("Device identity or storage layout changed after confirmation")
             self.assertEqual(options.allow_log_writeback, options.region == "nand")
             self.assertEqual(options.max_pages, None if full else 8)
             events.append(options.region)
             if failing:
                 raise RuntimeError("lost connection")
+            events.append("disconnect")
             return {"status": "verified"} if full else {"status": "incomplete"}
 
         def render(payload, output):
@@ -161,17 +173,20 @@ class GuidedTests(unittest.IsolatedAsyncioTestCase):
             return {"index": str(output / "index.html")}
 
         async def restore(*unused, **kwargs):
-            events.append("restore")
+            events.extend(["connect", "restore", "disconnect"])
             return {}
 
         watch = guided.Watch("TEST", "CMF Watch Pro 2", PROFILE)
         options = args(root, sample=not full, full=full)
         evidence = dict(captureSupported=supported, nandChipId="0xcd7171cd",
                         nandIdentity={"manufacturer": "FORESEE"})
+        checks = AsyncMock(return_value=evidence)
+        if changed:
+            checks.side_effect = [evidence, dict(evidence, nandChipId="different")]
         with patch.object(guided.capture, "connect", connect), \
-             patch.object(guided, "check_firmware", AsyncMock(return_value=evidence)), \
-             patch.object(guided.capture, "dump", side_effect=dump), \
-             patch.object(guided.capture, "restore", side_effect=restore), \
+             patch.object(guided, "check_firmware", checks), \
+             patch.object(guided.capture, "recover_dump", side_effect=dump), \
+             patch.object(guided.capture, "recover_restore", side_effect=restore), \
              patch.object(guided, "inspect_capture", return_value={"complete": False, "savedPages": 8}), \
              patch.object(guided, "analyze", return_value={}), \
              patch.object(guided, "render", side_effect=render):
@@ -198,7 +213,14 @@ class GuidedTests(unittest.IsolatedAsyncioTestCase):
             result, events = await self.run_job(Path(temporary), Reporter(["y"]))
             self.assertEqual(result["status"], "sample-complete")
             self.assertIsNone(result["explorer"])
-            self.assertEqual(events, ["connect", "nor", "nand", "disconnect"])
+            self.assertEqual(events, ["connect", "disconnect", "connect", "nor", "disconnect", "connect", "nand", "disconnect"])
+
+    async def test_changed_identity_after_confirmation_stops_before_capture(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(ValueError, "changed after confirmation"):
+                await self.run_job(Path(temporary), Reporter(["y"]), changed=True)
+            self.assertFalse((Path(temporary) / "nor").exists())
+            self.assertFalse((Path(temporary) / "nand").exists())
 
     async def test_full_capture_builds_preview_after_disconnect(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -213,7 +235,7 @@ class GuidedTests(unittest.IsolatedAsyncioTestCase):
             (root / "nand").mkdir()
             atomic_json(root / "nand" / "capture.json", {"runtimeLogRestoreRequired": True})
             _, events = await self.run_job(root, Reporter(), saved=saved)
-            self.assertEqual(events[:3], ["connect", "restore", "nor"])
+            self.assertEqual(events[:5], ["connect", "disconnect", "connect", "restore", "disconnect"])
 
     async def test_failure_retains_plan_and_provides_resume_hint(self):
         with tempfile.TemporaryDirectory() as temporary:

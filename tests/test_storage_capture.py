@@ -13,7 +13,7 @@ from cmf_watch_utils.cli import parser
 from cmf_watch_utils.storage import capture, profile
 from cmf_watch_utils.storage.formats import fat16, fat_files, sdfs_files
 from cmf_watch_utils.storage.reader import NandReader, quiet_log
-from cmf_watch_utils.storage.shell import ACK, LogFrames, Shell, memory_rows, packet
+from cmf_watch_utils.storage.shell import ACK, LogFrames, Shell, ShortDebugReply, memory_rows, packet
 from cmf_watch_utils.storage.store import Capture, capture_lock
 from fwkit import sdfs
 
@@ -57,6 +57,32 @@ class ShellTests(unittest.IsolatedAsyncioTestCase):
         frames.notify(None, b"\0\0\0\0\0")
         self.assertIsInstance(frames.queue.get_nowait(), ValueError)
 
+    async def test_framing_failure_poisoned_until_reconnect_and_has_safe_context(self):
+        client = SimpleNamespace(write_gatt_char=AsyncMock())
+        shell = Shell(client)
+        shell.frames.notify(None, frame(0x10, ACK))
+        shell.frames.notify(None, b"\0\0\0\0\0PRIVATE")
+        with self.assertRaisesRegex(ValueError, "stream offset") as raised:
+            await shell.memory(0x12000000, 4)
+        self.assertIn("Reconnect and resume", str(raised.exception))
+        self.assertNotIn("PRIVATE", str(raised.exception))
+        client.write_gatt_char.assert_not_awaited()
+        shell.frames.notify(None, frame(0x10, ACK))
+        with self.assertRaises(ValueError):
+            shell.drain()
+        self.assertIsNone(Shell(client).frames.error)
+
+    async def test_framing_failure_during_request_is_not_retried(self):
+        client = SimpleNamespace()
+        shell = Shell(client)
+        async def write(*args, **kwargs):
+            shell.frames.notify(None, b"\0" * 5)
+        client.write_gatt_char = AsyncMock(side_effect=write)
+        with self.assertRaisesRegex(ValueError, "request: dbg mdw"):
+            await shell.memory(0x12000000, 4)
+        self.assertEqual(client.write_gatt_char.await_count, 1)
+        self.assertEqual(shell.memory_retries, 0)
+
     async def test_allowlist_and_consent_before_send(self):
         client = SimpleNamespace(mtu_size=247, write_gatt_char=AsyncMock())
         shell = Shell(client)
@@ -76,6 +102,37 @@ class ShellTests(unittest.IsolatedAsyncioTestCase):
         client.write_gatt_char = write
         with self.assertRaises(TimeoutError):
             await shell.memory(0x10000000, 8)
+
+    async def test_error_strings_in_memory_ascii_are_data(self):
+        phrases = ("nand read error", "nand write error", "flash read fail",
+                   "exceed storage capacity", "malloc fail", "command not found")
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                client = SimpleNamespace()
+                shell = Shell(client, timeout=.05)
+                text = ("12019000: 04030201 08070605    " + phrase + "\n").encode()
+                async def write(*args, **kwargs):
+                    shell.frames.notify(None, frame(0x10, ACK))
+                    for fragment in (text[:18], text[18:]):
+                        shell.frames.notify(None, frame(0xf0, struct.pack("<BH", 0, len(fragment)) + fragment))
+                client.write_gatt_char = AsyncMock(side_effect=write)
+                self.assertEqual(await shell.memory(0x12019000, 8), bytes(range(1, 9)))
+
+    async def test_real_read_failures_still_stop_with_safe_category(self):
+        for phrase in ("nand read error", "nand write error", "flash read fail",
+                       "exceed storage capacity", "malloc fail", "command not found"):
+            with self.subTest(phrase=phrase):
+                client = SimpleNamespace()
+                shell = Shell(client, timeout=.05)
+                text = ("[driver] " + phrase + " PRIVATE\n").encode()
+                async def write(*args, **kwargs):
+                    shell.frames.notify(None, frame(0x10, ACK))
+                    shell.frames.notify(None, frame(0xf0, struct.pack("<BH", 0, len(text)) + text))
+                client.write_gatt_char = AsyncMock(side_effect=write)
+                with self.assertRaisesRegex(ValueError, phrase) as raised:
+                    await shell.memory(0x12019000, 8)
+                self.assertNotIn("PRIVATE", str(raised.exception))
+                self.assertEqual(client.write_gatt_char.await_count, 1)
 
     async def test_memory_decoding_and_conflicting_rows(self):
         self.assertEqual(bytes(memory_rows("10000000: 04030201 08070605\n").values()), bytes(range(1, 9)))
@@ -382,14 +439,14 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
 class MemoryDeliveryTests(unittest.IsolatedAsyncioTestCase):
     async def test_retry_requires_one_whole_response(self):
         shell = Shell(SimpleNamespace(), timeout=.01)
-        shell.request = AsyncMock(side_effect=[TimeoutError("partial"), memory_text(0x12004000,bytes(512))])
+        shell.request = AsyncMock(side_effect=[ShortDebugReply("partial"), memory_text(0x12004000,bytes(512))])
         self.assertEqual(await shell.memory(0x12004000,512),bytes(512))
         self.assertEqual(shell.request.await_count,2)
         self.assertEqual(shell.memory_retries,1)
         self.assertEqual(shell.request.call_args_list[0].args[0], shell.request.call_args_list[1].args[0])
 
     async def test_retry_is_bounded_and_does_not_retry_broken_frame(self):
-        for buffered,expected in ((b"",3),(b"partial",1)):
+        for buffered,expected in ((b"",1),(b"partial",1)):
             shell=Shell(SimpleNamespace(),timeout=.01)
             shell.frames.buffer.extend(buffered)
             shell.request=AsyncMock(side_effect=TimeoutError("partial"))

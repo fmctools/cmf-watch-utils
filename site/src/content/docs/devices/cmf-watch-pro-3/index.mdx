@@ -5,7 +5,7 @@ description: Firmware identity, supported workflows and research for the CMF Wat
 
 import InteractiveTools from '../../../../components/InteractiveTools.astro';
 
-<InteractiveTools tools={["wp3"]} />
+<InteractiveTools tools={["wp3", "storage-wp3"]} />
 
 | Field | Reference build |
 |---|---|
@@ -22,6 +22,7 @@ import InteractiveTools from '../../../../components/InteractiveTools.astro';
 | Test a build or a watch face | [Emulator inputs and file types](/emulator/) |
 | Prepare and run desktop QEMU | [First boot](/emulator/first-boot/#watch-3-pro-storage) |
 | Inspect the stock update | [Firmware format](/devices/cmf-watch-pro-3/formats/) and the [reference image](/dumps/#jx402_w3pro_v10177bin-stock-firmware) |
+| Explore NAND/NOR partitions and resources | [Storage reference](/devices/cmf-watch-pro-3/storage/) and [Storage Explorer](/storage-explorer/watch-pro-3/) |
 | Add a device model or parser | [Device documentation and contribution map](/about/roadmap/) |
 
 ## Documentation map
@@ -29,6 +30,7 @@ import InteractiveTools from '../../../../components/InteractiveTools.astro';
 - [Support and verification](/devices/cmf-watch-pro-3/status/) separates offline, desktop, browser and physical results.
 - [Firmware format](/devices/cmf-watch-pro-3/formats/) describes the update container and application layout.
 - [Watch faces](/devices/cmf-watch-pro-3/watch-faces/) covers textures and custom previews.
+- [Storage and collection](/devices/cmf-watch-pro-3/storage/) covers the verified XTX layout, resource archives, writable volumes and capture tools.
 - [Hardware and emulation](/devices/cmf-watch-pro-3/hardware/) describes the modeled device interfaces.
 - [Data sync frames](/devices/cmf-watch-pro-3/data-sync/) describes the history push and watch-initiated BLE frames.
 - [Testing stock firmware](/devices/cmf-watch-pro-3/testing/) provides input, sensor and passcode checks.

@@ -1,14 +1,16 @@
 import asyncio
+import json
 from contextlib import asynccontextmanager
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 
 from bleak import BleakClient, BleakScanner
 from bleak.exc import BleakError
 
 from .profile import PROFILE, PAGE, check_firmware, get_profile
-from .reader import NandReader, nor_page, quiet_log, restore_log
-from .shell import Shell, SERVICE
+from .reader import LogRestoreError, NandReader, nor_page, quiet_log, restore_log
+from .shell import Shell, SERVICE, is_transport_error
 from .store import Capture, capture_lock, now
 from .progress import Progress
 
@@ -27,13 +29,21 @@ async def connect(args, reporter=None):
     options = {"winrt": {"use_cached_services": False}} if sys.platform == "win32" else {}
     if reporter:
         reporter.phase("Connecting to the watch")
-    async with BleakClient(device, timeout=args.timeout, services=[SERVICE], **options) as client:
+    active_shell = None
+    def disconnected(client):
+        if active_shell is not None:
+            active_shell.connection_lost()
+    async with BleakClient(device, timeout=args.timeout, services=[SERVICE], disconnected_callback=disconnected, **options) as client:
         shell = Shell(client, args.timeout, args.allow_log_writeback, profile.name)
+        active_shell = shell
         shell.progress = reporter
         if reporter:
             reporter.phase("Opening the debug service")
-        await shell.open()
-        yield shell
+        try:
+            await shell.open()
+            yield shell
+        finally:
+            active_shell = None
 
 
 @asynccontextmanager
@@ -132,6 +142,77 @@ async def dump(args, reporter=None, existing=None):
                 capture.close()
 
 
+def capture_failure(error):
+    if isinstance(error, LogRestoreError):
+        return error.capture_error if error.capture_error is not None else error.restore_error
+    return error
+
+
+def log_recovery_pending(args):
+    if args.region != "nand":
+        return False
+    path = Path(args.output) / "capture.json"
+    return path.is_file() and json.loads(path.read_text(encoding="utf-8")).get("runtimeLogRestoreRequired", False)
+
+
+async def recover_restore(args, reporter=None, expected_evidence=None):
+    if not args.allow_log_writeback:
+        raise ValueError("Runtime-log recovery requires the original log-writeback consent")
+    for attempt in range(3):
+        try:
+            async with connect(args, reporter=reporter) as shell:
+                if expected_evidence is not None:
+                    current = await check_firmware(shell, args.profile)
+                    if current != expected_evidence:
+                        raise ValueError("Device identity or storage layout changed before runtime-log recovery")
+                return await restore(args, reporter=reporter, existing=shell)
+        except Exception as error:
+            if not is_transport_error(error) or attempt == 2:
+                raise
+            if reporter:
+                reporter.warning(f"Runtime-log recovery connection failed; reconnecting ({attempt + 1}/2). {error}")
+            await asyncio.sleep(2)
+
+
+async def finish_failure(error, args, reporter=None, expected_evidence=None):
+    original = capture_failure(error)
+    if log_recovery_pending(args):
+        recovery = SimpleNamespace(**vars(args), capture=Path(args.output))
+        try:
+            await recover_restore(recovery, reporter, expected_evidence)
+        except BaseException as cleanup_error:
+            raise LogRestoreError(original, cleanup_error) from cleanup_error
+        if reporter:
+            reporter.message("Runtime logging restored and verified on a fresh connection.")
+    raise original
+
+
+async def recover_dump(args, reporter, expected_evidence):
+    options = SimpleNamespace(**vars(args))
+    for attempt in range(4):
+        try:
+            async with connect(options, reporter=reporter) as shell:
+                current = await check_firmware(shell, options.profile, require_supported_chip=False)
+                if current != expected_evidence:
+                    raise ValueError("Device identity or storage layout changed after confirmation; reconnect and retry")
+                return await dump(options, reporter=reporter, existing=shell)
+        except BaseException as error:
+            original = capture_failure(error)
+            if not is_transport_error(original) or attempt == 3 or options.max_pages is not None:
+                await finish_failure(error, options, reporter, expected_evidence)
+            options.resume = (Path(options.output) / "capture.json").is_file()
+            reporter.warning(f"Debug connection interrupted. Reconnecting, recovering runtime logging and rechecking saved pages "
+                             f"({attempt + 1}/3). {original}")
+            await asyncio.sleep(2)
+
+
+async def managed_dump(args, reporter=None):
+    try:
+        return await dump(args, reporter)
+    except BaseException as error:
+        await finish_failure(error, args, reporter)
+
+
 async def restore(args, reporter=None, existing=None):
     with capture_lock(args.capture):
         async with connection(args, existing, reporter) as shell:
@@ -158,7 +239,7 @@ def verify(directory):
 def run(args):
     try:
         with Progress(getattr(args, "progress", "auto")) as reporter:
-            result = asyncio.run(restore(args, reporter) if args.storage_command == "restore-log" else dump(args, reporter))
+            result = asyncio.run(recover_restore(args, reporter) if args.storage_command == "restore-log" else managed_dump(args, reporter))
             if args.storage_command == "restore-log":
                 reporter.finish("Runtime-log recovery check complete.")
             elif result.get("status") == "incomplete":

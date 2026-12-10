@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import struct
 import zlib
@@ -33,6 +33,9 @@ WP3_CODE = (
     (0x101ee704, 14, "d82fe830b4cfea8018316c153a12bf285fd0ce473b07e9619916ae5fefe99da4"),
     (0x10201668, 24, "3f32033598f3a917ff02fb0a8026409ef376101d5372c49f4daa5f4dc4f8e617"),
     (0x1022f66c, 16, "593d9a4caf296473892a9b07645df77c75e8a2aaeaa3352d41c1fd2dede9de0b"),
+    (0x1004439e, 12, "f0cc00fa4f8795fd200a554f8f66864201d4c777a4a4283854f3301b08f9e737"),
+    (0x101c6eac, 20, "664a9974a8984b52e32b9565a5f42e964b385897164cee5594fb22226d97ba44"),
+    (0x100444a4, 20, "d476478a5c3057d95ab5ba3755dbe16d1de11ce309feb198b37f9f42c50d78b7"),
 )
 
 
@@ -66,11 +69,26 @@ PROFILES = {
 }
 
 
-def get_profile(name=PROFILE):
+def get_profile(name=PROFILE, evidence=None):
     try:
-        return PROFILES[name]
+        selected = PROFILES[name]
     except KeyError:
         raise ValueError("Unsupported storage profile") from None
+    if evidence is None:
+        return selected
+    if not isinstance(evidence, dict):
+        raise ValueError("Invalid storage evidence")
+    logical = evidence.get("logicalNandBytes", selected.nand_bytes)
+    if type(logical) is not int or logical <= 0:
+        raise ValueError("Invalid NAND logical geometry")
+    chip = evidence.get("nandChipId")
+    if (name == WP3_PROFILE and logical == 246 * 1048576 and
+            chip in (None, "0x3200320b")):
+        return replace(selected, nand_bytes=246 * 1048576,
+                       physical_nand_bytes=256 * 1048576, chip_ids=(0x3200320b,))
+    if logical != selected.nand_bytes:
+        raise ValueError("Unsupported NAND logical geometry or chip/geometry combination")
+    return selected
 
 
 def code_checks(name=PROFILE):
@@ -82,8 +100,8 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def partitions(data, profile=PROFILE):
-    selected = get_profile(profile)
+def partitions(data, profile=PROFILE, evidence=None):
+    selected = get_profile(profile, evidence)
     if len(data) < 16 or data[:4] != b"ACPT":
         raise ValueError("Missing ACPT partition table")
     major, minor, size, count, entry_size = struct.unpack_from("<BBHHH", data, 4)
@@ -132,8 +150,14 @@ async def check_firmware(shell, profile=PROFILE, require_supported_chip=True):
     sectors = struct.unpack("<I", await shell.memory(selected.sector_address, 4))[0]
     chip = struct.unpack("<I", await shell.memory(selected.chip_address, 4))[0]
     identity = nand_identity(chip)
+    geometry = {"nandChipId": f"0x{chip:08x}", "logicalNandBytes": sectors * 512}
+    try:
+        selected = get_profile(profile, geometry)
+        geometry_supported = True
+    except ValueError:
+        geometry_supported = False
     supported_chip = chip in selected.chip_ids
-    if sectors * 512 != selected.nand_bytes:
+    if not geometry_supported:
         if require_supported_chip:
             raise ValueError("Unsupported NAND logical geometry")
         return {"profile": selected.name, "firmwareCheck": "verified code regions, not a whole-application hash",
@@ -149,14 +173,17 @@ async def check_firmware(shell, profile=PROFILE, require_supported_chip=True):
     if (selected.raw_nor | 0x1f, 0) not in struct.iter_unpack("<II", mapping):
         raise ValueError("Verified raw NOR mapping is not present")
     table = await read_range(shell, 0x11800000, 744)
-    entries = partitions(table, profile)
+    entries = partitions(table, profile, geometry)
     if (await shell.memory(selected.raw_nor + 0x1000, 64) != table[:64] or
             await shell.memory(selected.raw_nor + 0x24000, 64) != await shell.memory(0x10000000, 64)):
         raise ValueError("NOR mapping identity check failed")
+    shell.profile = selected
+    if selected.name == WP3_PROFILE and hasattr(shell, "sync_log_queue"):
+        await shell.sync_log_queue()
     return {"profile": selected.name, "firmwareCheck": "verified code regions, not a whole-application hash",
             "partitionTableSha256": digest(table), "mappingSha256": digest(mapping),
             "nandChipId": f"0x{chip:08x}", "norChipId": None,
             "norBytes": selected.nor_bytes, "logicalNandBytes": selected.nand_bytes,
             "physicalNandMainBytes": selected.physical_nand_bytes, "partitions": entries,
             "nandIdentity": nand_identity(chip), "captureSupported": supported_chip,
-            "profileValidation": "Stock firmware and QEMU; physical WP3 unverified" if selected.experimental else "Bounded physical WP2 reads"}
+            "profileValidation": "Stock firmware and QEMU; full physical XTX logical-NAND/NOR capture verified" if selected.experimental else "Bounded physical WP2 reads"}

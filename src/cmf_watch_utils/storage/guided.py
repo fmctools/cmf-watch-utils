@@ -261,6 +261,7 @@ async def collect_job(args, reporter, watch, root, plan):
                     "salt": salt, "deviceBinding": Capture.binding(watch.address, salt),
                     "allowLogWriteback": False, "started": now()}
             atomic_json(root / "collection.json", plan)
+        recovery = None
         async with capture.connect(connection_args, reporter=reporter) as shell:
             reporter.phase("Identifying the chip and checking compatibility")
             evidence = await check_firmware(shell, watch.profile, require_supported_chip=False)
@@ -271,41 +272,45 @@ async def collect_job(args, reporter, watch, root, plan):
             if not evidence.get("captureSupported", False):
                 reporter.finish(f"Identification saved to {report_path}. This hardware is not supported for collection.")
                 return {"status": "unsupported", "identification": str(report_path), "directory": str(root)}
+            selected = get_profile(watch.profile, evidence)
+            reporter.message(f"Logical NAND: {selected.nand_bytes / 1048576:g} MiB")
             if selected.experimental:
-                reporter.message("WP3 collection is experimental: verified with stock firmware in QEMU, not on physical WP3 hardware.")
+                reporter.message("WP3 collection is experimental. A full XTX logical-NAND/NOR capture and QEMU recovery have been verified.")
             pending = root / "nand" / "capture.json"
             if plan and pending.is_file() and json.loads(pending.read_text(encoding="utf-8")).get("runtimeLogRestoreRequired"):
                 if not plan["allowLogWriteback"]:
                     raise ValueError("Pending runtime-log recovery needs the original writeback consent.")
                 recovery = SimpleNamespace(**vars(connection_args), capture=root / "nand")
                 recovery.allow_log_writeback = True
-                await capture.restore(recovery, reporter=reporter, existing=shell)
-                reporter.message("Recovered runtime logging from the interrupted collection.")
-            mode = choose_mode(args, reporter)
-            check_space(root, selected, mode, resuming)
-            permission = args.allow_log_writeback or bool(plan and plan["allowLogWriteback"])
-            if not permission:
-                reporter.message("NAND reads can flush existing dirty log pages. Logging is paused temporarily and restored afterward.")
-                permission = yes(reporter, "Allow this log writeback and start collection?")
-            if not permission:
-                reporter.finish(f"No storage read started. Identification report: {report_path}")
-                return {"status": "cancelled", "identification": str(report_path)}
-            plan["allowLogWriteback"] = True
-            atomic_json(root / "collection.json", plan)
-            captures = {}
-            for index, region in enumerate(("nor", "nand"), 1):
-                reporter.context = f"{index}/3"
-                region_args = SimpleNamespace(**vars(connection_args), region=region, output=root / region,
-                                             resume=(root / region / "capture.json").exists(),
-                                             max_pages=SAMPLE_PAGES if mode == "sample" else None)
-                region_args.allow_log_writeback = region == "nand"
-                result = await capture.dump(region_args, reporter=reporter, existing=shell)
-                if result.get("status") == "verified":
-                    captures[region] = {**result, "complete": True}
-                else:
-                    captures[region] = inspect_capture(root / region, reporter)
-                reporter.finish(f"{region.upper()}: " + ("complete and verified." if captures[region]["complete"] else
-                                                         f"{captures[region]['savedPages']} pages saved and checked; capture is partial."))
+        if recovery is not None:
+            await capture.recover_restore(recovery, reporter, evidence)
+            reporter.message("Recovered runtime logging from the interrupted collection.")
+        mode = choose_mode(args, reporter)
+        check_space(root, selected, mode, resuming)
+        permission = args.allow_log_writeback or bool(plan and plan["allowLogWriteback"])
+        if not permission:
+            reporter.message("NAND reads can flush existing dirty log pages. Logging is paused temporarily and restored afterward.")
+            permission = yes(reporter, "Allow this log writeback and start collection?")
+        if not permission:
+            reporter.finish(f"No storage read started. Identification report: {report_path}")
+            return {"status": "cancelled", "identification": str(report_path)}
+        plan["allowLogWriteback"] = True
+        atomic_json(root / "collection.json", plan)
+        connection_args.allow_log_writeback = True
+        captures = {}
+        for index, region in enumerate(("nor", "nand"), 1):
+            reporter.context = f"{index}/3"
+            region_args = SimpleNamespace(**vars(connection_args), region=region, output=root / region,
+                                         resume=(root / region / "capture.json").exists(),
+                                         max_pages=SAMPLE_PAGES if mode == "sample" else None)
+            region_args.allow_log_writeback = region == "nand"
+            result = await capture.recover_dump(region_args, reporter, evidence)
+            if result.get("status") == "verified":
+                captures[region] = {**result, "complete": True}
+            else:
+                captures[region] = inspect_capture(root / region, reporter)
+            reporter.finish(f"{region.upper()}: " + ("complete and verified." if captures[region]["complete"] else
+                                                     f"{captures[region]['savedPages']} pages saved and checked; capture is partial."))
         reporter.context = "3/3"
         if all(item["complete"] for item in captures.values()):
             reporter.phase("Building the offline Storage Explorer")

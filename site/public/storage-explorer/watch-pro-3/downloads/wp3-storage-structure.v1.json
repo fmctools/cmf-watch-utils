@@ -1,0 +1,6027 @@
+{
+  "format": "fmc-storage-reference",
+  "schemaVersion": "1.1.0",
+  "model": {
+    "id": "cmf-watch-pro-3",
+    "name": "CMF Watch 3 Pro"
+  },
+  "analysisDate": "2026-12-10",
+  "units": {
+    "sizes": "bytes",
+    "offsets": "bytes",
+    "MiB": 1048576
+  },
+  "physicalMainCapacityBytes": 272629760,
+  "addressSpaces": [
+    {
+      "id": "nand-physical",
+      "sizeBytes": 268435456,
+      "note": "Physical main area; raw FTL content not acquired."
+    },
+    {
+      "id": "nand-logical",
+      "sizeBytes": 257949696,
+      "note": "Translated view of NAND; not additional physical capacity."
+    },
+    {
+      "id": "nor-physical",
+      "sizeBytes": 4194304,
+      "note": "Separate NOR chip."
+    }
+  ],
+  "interpretation": [
+    "Stock OTA resources and verified physical-device partition boundaries; not a factory-state dump.",
+    "Filesystem nodes show formatted capacity, not personal file allocations or factory free space.",
+    "The main NAND capacity follows the documented chip identity; physical management blocks and OOB were not collected.",
+    "Logical NAND offsets are not physical NAND addresses. Areas represent byte sizes, not physical adjacency.",
+    "A partition name or erased region does not establish safe reuse or SDK access."
+  ],
+  "scope": {
+    "stockFirmware": "1.0.1.77",
+    "stockPackageSha256": "cf381188eb5fe26a14047a03697e68b58785bdcd01c4baf8703d4624650c6352",
+    "rawDumpsIncluded": false,
+    "personalValuesIncluded": false,
+    "installedAppsIncluded": false,
+    "factoryFreeSpaceVerified": false,
+    "captureIsAtomic": false
+  },
+  "rootId": "wp3-757b998c9b98b011",
+  "nodes": [
+    {
+      "id": "wp3-757b998c9b98b011",
+      "parentId": null,
+      "name": "Watch 3 Pro",
+      "path": [
+        "Watch 3 Pro"
+      ],
+      "sizeBytes": 272629760,
+      "category": "data",
+      "description": "WP3 1.0.1.77 storage reference. Partition boundaries and filesystem geometry come from a verified XTX device capture; resource inventories come from the stock OTA. Personal files and free-space totals are excluded.",
+      "verification": "Stock package and physical logical-NAND/NOR capture evidence",
+      "addressSpace": null,
+      "range": null,
+      "source": null,
+      "evidence": {
+        "Contributor": "ypx13 \u2014 https://github.com/ypx13; physical-device dumps and collection validation"
+      },
+      "children": [
+        "wp3-0c3905da5e882844",
+        "wp3-4118f1634837bc62"
+      ]
+    },
+    {
+      "id": "wp3-0c3905da5e882844",
+      "parentId": "wp3-757b998c9b98b011",
+      "name": "NAND",
+      "path": [
+        "Watch 3 Pro",
+        "NAND"
+      ],
+      "sizeBytes": 268435456,
+      "category": "data",
+      "description": "XTX XT26G02D ID lookup. Spare/OOB bytes are outside this main-area total.",
+      "verification": "Main capacity from documented chip identity; not a raw physical dump",
+      "addressSpace": "nand-physical",
+      "range": null,
+      "source": null,
+      "evidence": {
+        "Manufacturer": "XTX",
+        "Cached driver ID": "0x3200320b",
+        "Documented device lookup": "XT26G02D",
+        "Capacity basis": "Documented chip identity; physical main array not directly acquired"
+      },
+      "children": [
+        "wp3-c8bcbf6dfd8ef56d",
+        "wp3-20bb142179b906e8"
+      ]
+    },
+    {
+      "id": "wp3-c8bcbf6dfd8ef56d",
+      "parentId": "wp3-0c3905da5e882844",
+      "name": "Logical NAND",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND"
+      ],
+      "sizeBytes": 257949696,
+      "category": "data",
+      "description": "",
+      "verification": "Complete driver-exported capture verified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": [
+        "wp3-9b18a4bb389fc00b",
+        "wp3-681c2562f56a75d6",
+        "wp3-5e02f12a1e312228",
+        "wp3-583ab94605acd23d",
+        "wp3-8081389455b94809",
+        "wp3-6dcee144840788e0",
+        "wp3-359fcc1cd7222b8c",
+        "wp3-217d109d2eb2c067",
+        "wp3-6c5094d55b387262",
+        "wp3-2ba2da8f80a91fdd",
+        "wp3-915d575dcc5979e4",
+        "wp3-2e985bb66b5512d9",
+        "wp3-20db3c19e138d670"
+      ]
+    },
+    {
+      "id": "wp3-9b18a4bb389fc00b",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "fw0_temp",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "fw0_temp"
+      ],
+      "sizeBytes": 3670016,
+      "category": "metadata",
+      "description": "Temporary update staging on NAND. Staged bytes are not an installed-app budget; the staging contents can change independently of the active application.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 0,
+        "endByteExclusive": 3670016
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [],
+      "role": "OTA staging",
+      "partitionFileId": 254
+    },
+    {
+      "id": "wp3-681c2562f56a75d6",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "sdfs_k",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k"
+      ],
+      "sizeBytes": 1048576,
+      "category": "resources",
+      "description": "SDFS archive with startup and shutdown resources, ring1 through ring5, alarm and find sounds, and test assets. Asset presence does not establish that every selection is exposed in the stock UI.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3670016,
+        "endByteExclusive": 4718592
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [
+        "wp3-ce0e3f9714db473b",
+        "wp3-d689c4c300d6c716"
+      ],
+      "role": "Boot and sound assets",
+      "partitionFileId": 20
+    },
+    {
+      "id": "wp3-ce0e3f9714db473b",
+      "parentId": "wp3-681c2562f56a75d6",
+      "name": "sdfs_k.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin"
+      ],
+      "sizeBytes": 705088,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3670016,
+        "endByteExclusive": 4375104
+      },
+      "source": null,
+      "evidence": {
+        "Stock image SHA-256": "e186cba95a25eceaea449ef16570a2d6a4074d08b397d1da8813d5e963119950"
+      },
+      "children": [
+        "wp3-96d051edef618791",
+        "wp3-205c4521a21d75c9",
+        "wp3-1077bc868e41275d",
+        "wp3-f264302735fb5597",
+        "wp3-9291b0d08acf3a0c",
+        "wp3-1ddd8bdb763be6b6",
+        "wp3-4ebe9ab7d9d5b9e6",
+        "wp3-62db8c9686897ee0",
+        "wp3-e7f3721a45366f93",
+        "wp3-cf6387478fb0022c",
+        "wp3-d4e70ac896d6eb79",
+        "wp3-4d1b711078e16fb8",
+        "wp3-50de347680e33f04",
+        "wp3-57d89ee71caf9edf",
+        "wp3-7ad9cbba88d6be4b",
+        "wp3-6f294e7027ff6172",
+        "wp3-8390d69cf88af4ea",
+        "wp3-893077641373e3c5",
+        "wp3-d4051d76c0ccd39f"
+      ]
+    },
+    {
+      "id": "wp3-96d051edef618791",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "welcome.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "welcome.act"
+      ],
+      "sizeBytes": 3200,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3670656,
+        "endByteExclusive": 3673856
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-205c4521a21d75c9",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "tst.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "tst.bin"
+      ],
+      "sizeBytes": 4196,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3673856,
+        "endByteExclusive": 3678052
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-1077bc868e41275d",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "sdfs.txt",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "sdfs.txt"
+      ],
+      "sizeBytes": 10,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3678080,
+        "endByteExclusive": 3678090
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-f264302735fb5597",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "ring5.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "ring5.act"
+      ],
+      "sizeBytes": 1162,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3678144,
+        "endByteExclusive": 3679306
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-9291b0d08acf3a0c",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "ring4.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "ring4.act"
+      ],
+      "sizeBytes": 3520,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3679360,
+        "endByteExclusive": 3682880
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-1ddd8bdb763be6b6",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "ring3.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "ring3.act"
+      ],
+      "sizeBytes": 5694,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3682880,
+        "endByteExclusive": 3688574
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-4ebe9ab7d9d5b9e6",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "ring2.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "ring2.act"
+      ],
+      "sizeBytes": 5164,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3688576,
+        "endByteExclusive": 3693740
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-62db8c9686897ee0",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "ring1.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "ring1.act"
+      ],
+      "sizeBytes": 15556,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3693760,
+        "endByteExclusive": 3709316
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-e7f3721a45366f93",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "poweroff.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "poweroff.act"
+      ],
+      "sizeBytes": 3212,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3709376,
+        "endByteExclusive": 3712588
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-cf6387478fb0022c",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "logo.sty",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "logo.sty"
+      ],
+      "sizeBytes": 204,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3712640,
+        "endByteExclusive": 3712844
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-d4e70ac896d6eb79",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "logo.res",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "logo.res"
+      ],
+      "sizeBytes": 15124,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3712896,
+        "endByteExclusive": 3728020
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-4d1b711078e16fb8",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "find.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "find.act"
+      ],
+      "sizeBytes": 6532,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3728064,
+        "endByteExclusive": 3734596
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-50de347680e33f04",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "fcc.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "fcc.bin"
+      ],
+      "sizeBytes": 37776,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3734656,
+        "endByteExclusive": 3772432
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-57d89ee71caf9edf",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "di.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "di.act"
+      ],
+      "sizeBytes": 654,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3772480,
+        "endByteExclusive": 3773134
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-7ad9cbba88d6be4b",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "alarm.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "alarm.act"
+      ],
+      "sizeBytes": 22084,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3773184,
+        "endByteExclusive": 3795268
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-6f294e7027ff6172",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "aging.act",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "aging.act"
+      ],
+      "sizeBytes": 7470,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3795328,
+        "endByteExclusive": 3802798
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-8390d69cf88af4ea",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "aeopus.dsp",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "aeopus.dsp"
+      ],
+      "sizeBytes": 181476,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3802816,
+        "endByteExclusive": 3984292
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-893077641373e3c5",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "admusic.dsp",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "admusic.dsp"
+      ],
+      "sizeBytes": 390748,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 3984320,
+        "endByteExclusive": 4375068
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-d4051d76c0ccd39f",
+      "parentId": "wp3-ce0e3f9714db473b",
+      "name": "Stock archive tables and padding",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "sdfs_k.bin",
+        "Stock archive tables and padding"
+      ],
+      "sizeBytes": 1306,
+      "category": "metadata",
+      "description": "Archive structure, not writable file space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-d689c4c300d6c716",
+      "parentId": "wp3-681c2562f56a75d6",
+      "name": "Outside supplied stock image",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "sdfs_k",
+        "Outside supplied stock image"
+      ],
+      "sizeBytes": 343488,
+      "category": "reserved",
+      "description": "Partition headroom with unverified stock-state contents; not filesystem free space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-5e02f12a1e312228",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "dstorage",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage"
+      ],
+      "sizeBytes": 2097152,
+      "category": "metadata",
+      "description": "Binary object store, not a FAT filesystem. Stock code configures 15 areas for configuration, health history, GPS, schedules and tracking. Slots describe the format, not live usage. Complete binary field schemas remain unclassified; personal records are excluded.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 4718592,
+        "endByteExclusive": 6815744
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {
+        "Area table": "0x1021f4ec: 15 entries of 36 bytes",
+        "Initialization": "0x100b6044; file ID 249",
+        "Configured bytes": "1966080 (1.875 MiB)",
+        "Outside configured areas": "131072 bytes; reuse unverified"
+      },
+      "children": [
+        "wp3-83df84bacb2a8c91",
+        "wp3-69b7e8db3d0910a7",
+        "wp3-272ddc01123ec9d7",
+        "wp3-06b9d2c7cad76197",
+        "wp3-f0532a6ea5164094",
+        "wp3-c1070b9da348a12c",
+        "wp3-0027fb48c0a04eaa",
+        "wp3-30475f5bbd0a1a80",
+        "wp3-f9d77f1c31df786c",
+        "wp3-652ac038e74cc0b4",
+        "wp3-75e7abf42a78dc74",
+        "wp3-d4ee90808c84098e",
+        "wp3-432902ee72c04250",
+        "wp3-d9d9bdc1451c5f9e",
+        "wp3-a08d24913622eaa6",
+        "wp3-abd3d2c43c9d76bc"
+      ],
+      "role": "Health and device record store",
+      "partitionFileId": 249
+    },
+    {
+      "id": "wp3-83df84bacb2a8c91",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Configuration group 0",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Configuration group 0"
+      ],
+      "sizeBytes": 32768,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 4718592,
+        "endByteExclusive": 4751360
+      },
+      "source": "Stock app.bin table at 0x1021f4ec",
+      "evidence": {
+        "Type ID": "0",
+        "Relative offset": "0x0",
+        "Configured slots": "2",
+        "Slot stride bytes": "16384",
+        "Object bytes": "15920",
+        "Role evidence": "Default-backed object in data_storage_user_init at 0x100bb23c"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-69b7e8db3d0910a7",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Configuration group 1",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Configuration group 1"
+      ],
+      "sizeBytes": 24576,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 4751360,
+        "endByteExclusive": 4775936
+      },
+      "source": "Stock app.bin table at 0x1021f510",
+      "evidence": {
+        "Type ID": "1",
+        "Relative offset": "0x8000",
+        "Configured slots": "2",
+        "Slot stride bytes": "12288",
+        "Object bytes": "9264",
+        "Role evidence": "Default-backed object in data_storage_user_init at 0x100bb23c"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-272ddc01123ec9d7",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Configuration group 2",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Configuration group 2"
+      ],
+      "sizeBytes": 8192,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 4775936,
+        "endByteExclusive": 4784128
+      },
+      "source": "Stock app.bin table at 0x1021f534",
+      "evidence": {
+        "Type ID": "2",
+        "Relative offset": "0xe000",
+        "Configured slots": "2",
+        "Slot stride bytes": "4096",
+        "Object bytes": "2544",
+        "Role evidence": "Default-backed object in data_storage_user_init at 0x100bb23c"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-06b9d2c7cad76197",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Heart-rate records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Heart-rate records"
+      ],
+      "sizeBytes": 143360,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 4784128,
+        "endByteExclusive": 4927488
+      },
+      "source": "Stock app.bin table at 0x1021f558",
+      "evidence": {
+        "Type ID": "3",
+        "Relative offset": "0x10000",
+        "Configured slots": "35",
+        "Slot stride bytes": "4096",
+        "Object bytes": "2328",
+        "Role evidence": "0x100bad6c / 0x100badb6"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-f0532a6ea5164094",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Blood-oxygen records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Blood-oxygen records"
+      ],
+      "sizeBytes": 16384,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 4927488,
+        "endByteExclusive": 4943872
+      },
+      "source": "Stock app.bin table at 0x1021f57c",
+      "evidence": {
+        "Type ID": "4",
+        "Relative offset": "0x33000",
+        "Configured slots": "8",
+        "Slot stride bytes": "2048",
+        "Object bytes": "408",
+        "Role evidence": "0x100bae00 / 0x100bae4a"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-c1070b9da348a12c",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Step records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Step records"
+      ],
+      "sizeBytes": 16384,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 4943872,
+        "endByteExclusive": 4960256
+      },
+      "source": "Stock app.bin table at 0x1021f5a0",
+      "evidence": {
+        "Type ID": "5",
+        "Relative offset": "0x37000",
+        "Configured slots": "8",
+        "Slot stride bytes": "2048",
+        "Object bytes": "792",
+        "Role evidence": "0x100baf28 / 0x100baf82"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-0027fb48c0a04eaa",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Sleep records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Sleep records"
+      ],
+      "sizeBytes": 28672,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 4960256,
+        "endByteExclusive": 4988928
+      },
+      "source": "Stock app.bin table at 0x1021f5c4",
+      "evidence": {
+        "Type ID": "6",
+        "Relative offset": "0x3b000",
+        "Configured slots": "14",
+        "Slot stride bytes": "2048",
+        "Object bytes": "848",
+        "Role evidence": "Sleep-header writer 0x100b9818; type 6 buffer 0x380139d8"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-30475f5bbd0a1a80",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Motion records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Motion records"
+      ],
+      "sizeBytes": 65536,
+      "category": "metadata",
+      "description": "Stock motion_write record area. Complete field schema and whether individual values represent samples or summaries remain unclassified. Reserved slots, not measured used/free bytes.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 4988928,
+        "endByteExclusive": 5054464
+      },
+      "source": "Stock app.bin table at 0x1021f5e8",
+      "evidence": {
+        "Type ID": "7",
+        "Relative offset": "0x42000",
+        "Configured slots": "16",
+        "Slot stride bytes": "4096",
+        "Object bytes": "232",
+        "Role evidence": "motion_write at 0x100bb528; type 7 store at 0x100bb5f4, buffer 0x380134c0"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-f9d77f1c31df786c",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Exercise heart-rate records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Exercise heart-rate records"
+      ],
+      "sizeBytes": 249856,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 5054464,
+        "endByteExclusive": 5304320
+      },
+      "source": "Stock app.bin table at 0x1021f60c",
+      "evidence": {
+        "Type ID": "8",
+        "Relative offset": "0x52000",
+        "Configured slots": "122",
+        "Slot stride bytes": "2048",
+        "Object bytes": "2024",
+        "Role evidence": "0x100b96e8 / 0x100b973a"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-652ac038e74cc0b4",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "GPS records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "GPS records"
+      ],
+      "sizeBytes": 372736,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 5304320,
+        "endByteExclusive": 5677056
+      },
+      "source": "Stock app.bin table at 0x1021f630",
+      "evidence": {
+        "Type ID": "9",
+        "Relative offset": "0x8f000",
+        "Configured slots": "182",
+        "Slot stride bytes": "2048",
+        "Object bytes": "2024",
+        "Role evidence": "0x100b8900 / 0x100b895a"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-75e7abf42a78dc74",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Stress records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Stress records"
+      ],
+      "sizeBytes": 16384,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 5677056,
+        "endByteExclusive": 5693440
+      },
+      "source": "Stock app.bin table at 0x1021f654",
+      "evidence": {
+        "Type ID": "10",
+        "Relative offset": "0xea000",
+        "Configured slots": "8",
+        "Slot stride bytes": "2048",
+        "Object bytes": "408",
+        "Role evidence": "0x100bae94 / 0x100baede"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-d4ee90808c84098e",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Step-delta records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Step-delta records"
+      ],
+      "sizeBytes": 16384,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 5693440,
+        "endByteExclusive": 5709824
+      },
+      "source": "Stock app.bin table at 0x1021f678",
+      "evidence": {
+        "Type ID": "11",
+        "Relative offset": "0xee000",
+        "Configured slots": "8",
+        "Slot stride bytes": "2048",
+        "Object bytes": "792",
+        "Role evidence": "0x100bafd4 / 0x100bb02e"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-432902ee72c04250",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Schedule records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Schedule records"
+      ],
+      "sizeBytes": 860160,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 5709824,
+        "endByteExclusive": 6569984
+      },
+      "source": "Stock app.bin table at 0x1021f69c",
+      "evidence": {
+        "Type ID": "12",
+        "Relative offset": "0xf2000",
+        "Configured slots": "420",
+        "Slot stride bytes": "2048",
+        "Object bytes": "1072",
+        "Role evidence": "0x100b93f0 / 0x100b9466"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-d9d9bdc1451c5f9e",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Tracking records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Tracking records"
+      ],
+      "sizeBytes": 65536,
+      "category": "metadata",
+      "description": "Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 6569984,
+        "endByteExclusive": 6635520
+      },
+      "source": "Stock app.bin table at 0x1021f6c0",
+      "evidence": {
+        "Type ID": "13",
+        "Relative offset": "0x1c4000",
+        "Configured slots": "16",
+        "Slot stride bytes": "4096",
+        "Object bytes": "2424",
+        "Role evidence": "0x100b8858 / 0x100b88bc"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-a08d24913622eaa6",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "AI coach course records",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "AI coach course records"
+      ],
+      "sizeBytes": 49152,
+      "category": "metadata",
+      "description": "Stock AI-coach course object area. This is separate from the useropus ai_rec.opus voice file on /NAND2:. Full fields and phone-side behavior are not established; slots are reservations, not live usage.",
+      "verification": "Stock 1.0.1.77 descriptor and partition bounds checked",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 6635520,
+        "endByteExclusive": 6684672
+      },
+      "source": "Stock app.bin table at 0x1021f6e4",
+      "evidence": {
+        "Type ID": "14",
+        "Relative offset": "0x1d4000",
+        "Configured slots": "96",
+        "Slot stride bytes": "512",
+        "Object bytes": "224",
+        "Role evidence": "ai_coach_course_write at 0x100b9358; type 14 store at 0x100b93ac, buffer 0x38011650"
+      },
+      "children": [],
+      "role": "Configured binary record area"
+    },
+    {
+      "id": "wp3-abd3d2c43c9d76bc",
+      "parentId": "wp3-5e02f12a1e312228",
+      "name": "Outside configured record areas",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "dstorage",
+        "Outside configured record areas"
+      ],
+      "sizeBytes": 131072,
+      "category": "reserved",
+      "description": "Outside the 15-entry table. Not verified free or safe to reuse.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 6684672,
+        "endByteExclusive": 6815744
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-583ab94605acd23d",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "font"
+      ],
+      "sizeBytes": 7340032,
+      "category": "resources",
+      "description": "SDFS archive containing sans36.font and emoji28.font. Additional UI fonts are stored in other resource partitions.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 6815744,
+        "endByteExclusive": 14155776
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [
+        "wp3-8d82faf4cd5e679b",
+        "wp3-a93ed1a873c8a9f4"
+      ],
+      "role": "Text and emoji fonts",
+      "partitionFileId": 12
+    },
+    {
+      "id": "wp3-8d82faf4cd5e679b",
+      "parentId": "wp3-583ab94605acd23d",
+      "name": "fonts.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "font",
+        "fonts.bin"
+      ],
+      "sizeBytes": 6249984,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 6815744,
+        "endByteExclusive": 13065728
+      },
+      "source": null,
+      "evidence": {
+        "Stock image SHA-256": "ce534d86ef3328b169289490f142c96bd56c5a799e5ebdd0ea085305f657159b"
+      },
+      "children": [
+        "wp3-5bdc3b05e10d182f",
+        "wp3-e18610bbe06b3276",
+        "wp3-e45de01ffd049095"
+      ]
+    },
+    {
+      "id": "wp3-5bdc3b05e10d182f",
+      "parentId": "wp3-8d82faf4cd5e679b",
+      "name": "sans36.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "font",
+        "fonts.bin",
+        "sans36.font"
+      ],
+      "sizeBytes": 6105804,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 6815872,
+        "endByteExclusive": 12921676
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-e18610bbe06b3276",
+      "parentId": "wp3-8d82faf4cd5e679b",
+      "name": "emoji28.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "font",
+        "fonts.bin",
+        "emoji28.font"
+      ],
+      "sizeBytes": 143964,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 12921728,
+        "endByteExclusive": 13065692
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-e45de01ffd049095",
+      "parentId": "wp3-8d82faf4cd5e679b",
+      "name": "Stock archive tables and padding",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "font",
+        "fonts.bin",
+        "Stock archive tables and padding"
+      ],
+      "sizeBytes": 216,
+      "category": "metadata",
+      "description": "Archive structure, not writable file space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-a93ed1a873c8a9f4",
+      "parentId": "wp3-583ab94605acd23d",
+      "name": "Outside supplied stock image",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "font",
+        "Outside supplied stock image"
+      ],
+      "sizeBytes": 1090048,
+      "category": "reserved",
+      "description": "Partition headroom with unverified stock-state contents; not filesystem free space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-8081389455b94809",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "res_d",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d"
+      ],
+      "sizeBytes": 19922944,
+      "category": "resources",
+      "description": "SDFS archive containing seven stock .wfc files. Downloaded faces are separate from these built-in resources.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 14155776,
+        "endByteExclusive": 34078720
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [
+        "wp3-b70da57536312aaf",
+        "wp3-54339c645906d840"
+      ],
+      "role": "Built-in watch faces",
+      "partitionFileId": 13
+    },
+    {
+      "id": "wp3-b70da57536312aaf",
+      "parentId": "wp3-8081389455b94809",
+      "name": "res_d.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d",
+        "res_d.bin"
+      ],
+      "sizeBytes": 2478272,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 14155776,
+        "endByteExclusive": 16634048
+      },
+      "source": null,
+      "evidence": {
+        "Stock image SHA-256": "bdba35946bed3dfed5de77a87b83931b0f7b604c0e23343cba7824389e234766"
+      },
+      "children": [
+        "wp3-c8c5a8a45ed1672d",
+        "wp3-98726bc7ae0a884e",
+        "wp3-3997a80e3644790a",
+        "wp3-659417aa3869a9bd",
+        "wp3-3b79d1f21d9bc0d5",
+        "wp3-b67bca4fe88e69e2",
+        "wp3-4d98cf77c0ac9c15",
+        "wp3-7b45e93ee8883c14"
+      ]
+    },
+    {
+      "id": "wp3-c8c5a8a45ed1672d",
+      "parentId": "wp3-b70da57536312aaf",
+      "name": "local824.wfc",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d",
+        "res_d.bin",
+        "local824.wfc"
+      ],
+      "sizeBytes": 139793,
+      "category": "faces",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 14156032,
+        "endByteExclusive": 14295825
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-98726bc7ae0a884e",
+      "parentId": "wp3-b70da57536312aaf",
+      "name": "local823.wfc",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d",
+        "res_d.bin",
+        "local823.wfc"
+      ],
+      "sizeBytes": 158626,
+      "category": "faces",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 14295872,
+        "endByteExclusive": 14454498
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-3997a80e3644790a",
+      "parentId": "wp3-b70da57536312aaf",
+      "name": "local822.wfc",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d",
+        "res_d.bin",
+        "local822.wfc"
+      ],
+      "sizeBytes": 1590607,
+      "category": "faces",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 14454528,
+        "endByteExclusive": 16045135
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-659417aa3869a9bd",
+      "parentId": "wp3-b70da57536312aaf",
+      "name": "local821.wfc",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d",
+        "res_d.bin",
+        "local821.wfc"
+      ],
+      "sizeBytes": 87905,
+      "category": "faces",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 16045184,
+        "endByteExclusive": 16133089
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-3b79d1f21d9bc0d5",
+      "parentId": "wp3-b70da57536312aaf",
+      "name": "local276.wfc",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d",
+        "res_d.bin",
+        "local276.wfc"
+      ],
+      "sizeBytes": 143067,
+      "category": "faces",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 16133120,
+        "endByteExclusive": 16276187
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-b67bca4fe88e69e2",
+      "parentId": "wp3-b70da57536312aaf",
+      "name": "local275.wfc",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d",
+        "res_d.bin",
+        "local275.wfc"
+      ],
+      "sizeBytes": 119721,
+      "category": "faces",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 16276224,
+        "endByteExclusive": 16395945
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-4d98cf77c0ac9c15",
+      "parentId": "wp3-b70da57536312aaf",
+      "name": "local274.wfc",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d",
+        "res_d.bin",
+        "local274.wfc"
+      ],
+      "sizeBytes": 238051,
+      "category": "faces",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 16395968,
+        "endByteExclusive": 16634019
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-7b45e93ee8883c14",
+      "parentId": "wp3-b70da57536312aaf",
+      "name": "Stock archive tables and padding",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d",
+        "res_d.bin",
+        "Stock archive tables and padding"
+      ],
+      "sizeBytes": 502,
+      "category": "metadata",
+      "description": "Archive structure, not writable file space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-54339c645906d840",
+      "parentId": "wp3-8081389455b94809",
+      "name": "Outside supplied stock image",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_d",
+        "Outside supplied stock image"
+      ],
+      "sizeBytes": 17444672,
+      "category": "reserved",
+      "description": "Partition headroom with unverified stock-state contents; not filesystem free space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-6dcee144840788e0",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "res_a",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a"
+      ],
+      "sizeBytes": 16777216,
+      "category": "resources",
+      "description": "SDFS archive supplied as res.bin: UI styles, graphics, language strings and many display fonts.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34078720,
+        "endByteExclusive": 50855936
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [
+        "wp3-f65ae6c0e71a68ba",
+        "wp3-67d91e8b1124521f"
+      ],
+      "role": "UI resources",
+      "partitionFileId": 10
+    },
+    {
+      "id": "wp3-f65ae6c0e71a68ba",
+      "parentId": "wp3-6dcee144840788e0",
+      "name": "res.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin"
+      ],
+      "sizeBytes": 16080192,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34078720,
+        "endByteExclusive": 50158912
+      },
+      "source": null,
+      "evidence": {
+        "Stock image SHA-256": "c2e29406e424fe8df29f89d2ca34d37f3cd46aa7e6e9f1d5d8b158625e8e9336"
+      },
+      "children": [
+        "wp3-82db962e82b24286",
+        "wp3-c54296e5b413dc9a",
+        "wp3-d6b803131cfabe2e",
+        "wp3-877e84b9d168baa2",
+        "wp3-f355f4160fdca7a8",
+        "wp3-f7b3118891f52067",
+        "wp3-cb6986a16c3e01b3",
+        "wp3-30e7598c89b75bd5",
+        "wp3-64605b9bd6b8297d",
+        "wp3-e4c66bfcaa4d3c54",
+        "wp3-6372503abdcc67ee",
+        "wp3-b62e48edc2db66ba",
+        "wp3-1a83693984bb0ddb",
+        "wp3-6f3fe928609ca62d",
+        "wp3-a5b3566dddbc3236",
+        "wp3-53fcc3dabc3477e9",
+        "wp3-57ef1fe844dda48c",
+        "wp3-8fc6c69613ddc37a",
+        "wp3-4122ae89c10ec77b",
+        "wp3-a5bce9a1e2cc2920",
+        "wp3-0bb56d03de6b36e1",
+        "wp3-9b0b29e54a782979",
+        "wp3-3d92b48ebae0e93c",
+        "wp3-448195909e523cee",
+        "wp3-870d584996d038cb",
+        "wp3-919689b064fe5397",
+        "wp3-932933439d025418",
+        "wp3-11102145876ade26",
+        "wp3-863923c3c750c510",
+        "wp3-8c244c73148edd47",
+        "wp3-f78cad77ffe3bcce",
+        "wp3-8186df932323661d",
+        "wp3-08b3ba47ddfca343",
+        "wp3-e0697b6f69ed6cb7",
+        "wp3-f0e8ac68d39964c4",
+        "wp3-4231a0973c7f7066",
+        "wp3-7e1f4dfb5269b8b7",
+        "wp3-4fa30825d3cb4fdd",
+        "wp3-7832a24ae75059eb",
+        "wp3-ad4663e5d2899db3",
+        "wp3-ceaf4cc1a49b1802",
+        "wp3-3ab4703c7edcc168",
+        "wp3-77fe55d7cddc882f",
+        "wp3-25a21c031e740db7",
+        "wp3-ad7be0040c0c87d9",
+        "wp3-a60231d7de9383d2",
+        "wp3-f8f6aad643224241",
+        "wp3-2aa9da09bf61672c",
+        "wp3-1f10a3415650678f",
+        "wp3-976c4ad8bbf9a341",
+        "wp3-503f3e552ab64474",
+        "wp3-6aa93e311b5b8c61",
+        "wp3-2a3f480e07ed0407",
+        "wp3-8886b85d0844908e",
+        "wp3-7c63785988ee5d22",
+        "wp3-edae265da53c9eaa",
+        "wp3-b9ed3fc1daa29ecb",
+        "wp3-a82da0ffc090750b",
+        "wp3-4c90962ff85e9fc5",
+        "wp3-c8df6958b1fb500a",
+        "wp3-9a15342c66a5cbe8",
+        "wp3-d13dd4d0e7f54e32",
+        "wp3-9957b0d11d5a36cd",
+        "wp3-cee47a3cf5129ba7",
+        "wp3-96232e4a043706fd",
+        "wp3-082996cb6d929645",
+        "wp3-86557a8a15cdd1c6",
+        "wp3-d7ee350748c0ef29",
+        "wp3-5fdb1fd7edb50d3c",
+        "wp3-7eee0237f72d9038",
+        "wp3-8dcd838a92d5b78c",
+        "wp3-1a33a10dc08f1917",
+        "wp3-78e5a4a7bb4476b7",
+        "wp3-8dc144f2269484ce",
+        "wp3-264cf290238c9f71",
+        "wp3-4b8f4509e0cedbba",
+        "wp3-f9c1ec5c7f6581b1",
+        "wp3-d36381576f619428",
+        "wp3-e8d0fcf464972e29",
+        "wp3-2361feba5420d54a",
+        "wp3-6051c56a02d7cf95",
+        "wp3-871a8285a0b51173",
+        "wp3-21ac7986e5213a37",
+        "wp3-1dc84aafd8451fdd",
+        "wp3-f4e9929ba940ca7d",
+        "wp3-9d47a8513af36a2b",
+        "wp3-ab0b327bc86febb6",
+        "wp3-783e25402d201bb5",
+        "wp3-23cc621202d1e12b",
+        "wp3-58ffb13448d0c6da",
+        "wp3-7116caf0437b8686",
+        "wp3-3a753a32bce0e999",
+        "wp3-b705658c18e0f926",
+        "wp3-9f1574b1b86fbc0f",
+        "wp3-944c222bdeedc22d",
+        "wp3-e2002883388eba57",
+        "wp3-3a0c450cd29cc68a",
+        "wp3-0cc1f31fc34f6f45",
+        "wp3-cf5e4127245ddf82"
+      ]
+    },
+    {
+      "id": "wp3-82db962e82b24286",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num88e.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num88e.font"
+      ],
+      "sizeBytes": 15504,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34081920,
+        "endByteExclusive": 34097424
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-c54296e5b413dc9a",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num80m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num80m.font"
+      ],
+      "sizeBytes": 14964,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34097472,
+        "endByteExclusive": 34112436
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-d6b803131cfabe2e",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num74m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num74m.font"
+      ],
+      "sizeBytes": 12812,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34112448,
+        "endByteExclusive": 34125260
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-877e84b9d168baa2",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num74b.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num74b.font"
+      ],
+      "sizeBytes": 8484,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34125312,
+        "endByteExclusive": 34133796
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-f355f4160fdca7a8",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num72el.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num72el.font"
+      ],
+      "sizeBytes": 10636,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34133824,
+        "endByteExclusive": 34144460
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-f7b3118891f52067",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num72e.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num72e.font"
+      ],
+      "sizeBytes": 10636,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34144512,
+        "endByteExclusive": 34155148
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-cb6986a16c3e01b3",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num70m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num70m.font"
+      ],
+      "sizeBytes": 11672,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34155200,
+        "endByteExclusive": 34166872
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-30e7598c89b75bd5",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num64el.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num64el.font"
+      ],
+      "sizeBytes": 8416,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34166912,
+        "endByteExclusive": 34175328
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-64605b9bd6b8297d",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num58m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num58m.font"
+      ],
+      "sizeBytes": 8012,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34175360,
+        "endByteExclusive": 34183372
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-e4c66bfcaa4d3c54",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num56m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num56m.font"
+      ],
+      "sizeBytes": 7628,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34183424,
+        "endByteExclusive": 34191052
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-6372503abdcc67ee",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num56el.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num56el.font"
+      ],
+      "sizeBytes": 6612,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34191104,
+        "endByteExclusive": 34197716
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-b62e48edc2db66ba",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num56e.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num56e.font"
+      ],
+      "sizeBytes": 6612,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34197760,
+        "endByteExclusive": 34204372
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-1a83693984bb0ddb",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num48m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num48m.font"
+      ],
+      "sizeBytes": 5688,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34204416,
+        "endByteExclusive": 34210104
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-6f3fe928609ca62d",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num46m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num46m.font"
+      ],
+      "sizeBytes": 5184,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34210112,
+        "endByteExclusive": 34215296
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-a5b3566dddbc3236",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num44m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num44m.font"
+      ],
+      "sizeBytes": 4676,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34215296,
+        "endByteExclusive": 34219972
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-53fcc3dabc3477e9",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num42m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num42m.font"
+      ],
+      "sizeBytes": 4240,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34220032,
+        "endByteExclusive": 34224272
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-57ef1fe844dda48c",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num40m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num40m.font"
+      ],
+      "sizeBytes": 3904,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34224320,
+        "endByteExclusive": 34228224
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-8fc6c69613ddc37a",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num38m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num38m.font"
+      ],
+      "sizeBytes": 3564,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34228224,
+        "endByteExclusive": 34231788
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-4122ae89c10ec77b",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num36r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num36r.font"
+      ],
+      "sizeBytes": 3244,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34231808,
+        "endByteExclusive": 34235052
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-a5bce9a1e2cc2920",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num36m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num36m.font"
+      ],
+      "sizeBytes": 4084,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34235072,
+        "endByteExclusive": 34239156
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-0bb56d03de6b36e1",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num36l.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num36l.font"
+      ],
+      "sizeBytes": 2984,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34239168,
+        "endByteExclusive": 34242152
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-9b0b29e54a782979",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num34m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num34m.font"
+      ],
+      "sizeBytes": 3316,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34242176,
+        "endByteExclusive": 34245492
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-3d92b48ebae0e93c",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num32m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num32m.font"
+      ],
+      "sizeBytes": 3456,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34245504,
+        "endByteExclusive": 34248960
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-448195909e523cee",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num28m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num28m.font"
+      ],
+      "sizeBytes": 2660,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34248960,
+        "endByteExclusive": 34251620
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-870d584996d038cb",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num26m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num26m.font"
+      ],
+      "sizeBytes": 2020,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34251648,
+        "endByteExclusive": 34253668
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-919689b064fe5397",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num24r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num24r.font"
+      ],
+      "sizeBytes": 1608,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34253696,
+        "endByteExclusive": 34255304
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-932933439d025418",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num24m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num24m.font"
+      ],
+      "sizeBytes": 1656,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34255360,
+        "endByteExclusive": 34257016
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-11102145876ade26",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num20m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num20m.font"
+      ],
+      "sizeBytes": 1148,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34257024,
+        "endByteExclusive": 34258172
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-863923c3c750c510",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "num18m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "num18m.font"
+      ],
+      "sizeBytes": 996,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34258176,
+        "endByteExclusive": 34259172
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-8c244c73148edd47",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm88n57.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm88n57.font"
+      ],
+      "sizeBytes": 24996,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34259200,
+        "endByteExclusive": 34284196
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-f78cad77ffe3bcce",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm72n57.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm72n57.font"
+      ],
+      "sizeBytes": 16800,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34284224,
+        "endByteExclusive": 34301024
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-8186df932323661d",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm72n.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm72n.font"
+      ],
+      "sizeBytes": 16936,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34301056,
+        "endByteExclusive": 34317992
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-08b3ba47ddfca343",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm56n57.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm56n57.font"
+      ],
+      "sizeBytes": 10400,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34318016,
+        "endByteExclusive": 34328416
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-e0697b6f69ed6cb7",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm48n57.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm48n57.font"
+      ],
+      "sizeBytes": 7816,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34328448,
+        "endByteExclusive": 34336264
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-f0e8ac68d39964c4",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm48n.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm48n.font"
+      ],
+      "sizeBytes": 7792,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34336320,
+        "endByteExclusive": 34344112
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-4231a0973c7f7066",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm40n57.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm40n57.font"
+      ],
+      "sizeBytes": 5244,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34344128,
+        "endByteExclusive": 34349372
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-7e1f4dfb5269b8b7",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm36n.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm36n.font"
+      ],
+      "sizeBytes": 3760,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34349376,
+        "endByteExclusive": 34353136
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-4fa30825d3cb4fdd",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm32n57.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm32n57.font"
+      ],
+      "sizeBytes": 3656,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34353152,
+        "endByteExclusive": 34356808
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-7832a24ae75059eb",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm120nb.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm120nb.font"
+      ],
+      "sizeBytes": 34468,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34356864,
+        "endByteExclusive": 34391332
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-ad4663e5d2899db3",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "nm104n.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "nm104n.font"
+      ],
+      "sizeBytes": 34340,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34391360,
+        "endByteExclusive": 34425700
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-ceaf4cc1a49b1802",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "n44n573.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "n44n573.font"
+      ],
+      "sizeBytes": 6636,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34425728,
+        "endByteExclusive": 34432364
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-3ab4703c7edcc168",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "mark2.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "mark2.bin"
+      ],
+      "sizeBytes": 3391,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34432384,
+        "endByteExclusive": 34435775
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-77fe55d7cddc882f",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "lock.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "lock.bin"
+      ],
+      "sizeBytes": 5296,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34435776,
+        "endByteExclusive": 34441072
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-25a21c031e740db7",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font934.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font934.font"
+      ],
+      "sizeBytes": 47424,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34441088,
+        "endByteExclusive": 34488512
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-ad7be0040c0c87d9",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font64r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font64r.font"
+      ],
+      "sizeBytes": 26356,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34488512,
+        "endByteExclusive": 34514868
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-a60231d7de9383d2",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font48r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font48r.font"
+      ],
+      "sizeBytes": 18056,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34514880,
+        "endByteExclusive": 34532936
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-f8f6aad643224241",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font48n.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font48n.font"
+      ],
+      "sizeBytes": 18996,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34532992,
+        "endByteExclusive": 34551988
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-2aa9da09bf61672c",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font48m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font48m.font"
+      ],
+      "sizeBytes": 48896,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34552000,
+        "endByteExclusive": 34600896
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-1f10a3415650678f",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font44m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font44m.font"
+      ],
+      "sizeBytes": 27100,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34600896,
+        "endByteExclusive": 34627996
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-976c4ad8bbf9a341",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font44l.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font44l.font"
+      ],
+      "sizeBytes": 15544,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34628032,
+        "endByteExclusive": 34643576
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-503f3e552ab64474",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font40r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font40r.font"
+      ],
+      "sizeBytes": 13844,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34643584,
+        "endByteExclusive": 34657428
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-6aa93e311b5b8c61",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font40m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font40m.font"
+      ],
+      "sizeBytes": 21944,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34657472,
+        "endByteExclusive": 34679416
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-2a3f480e07ed0407",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font38r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font38r.font"
+      ],
+      "sizeBytes": 13120,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34679424,
+        "endByteExclusive": 34692544
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-8886b85d0844908e",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font38m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font38m.font"
+      ],
+      "sizeBytes": 13232,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34692544,
+        "endByteExclusive": 34705776
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-7c63785988ee5d22",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font36r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font36r.font"
+      ],
+      "sizeBytes": 381160,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 34705792,
+        "endByteExclusive": 35086952
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-edae265da53c9eaa",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font36n.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font36n.font"
+      ],
+      "sizeBytes": 13284,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 35086976,
+        "endByteExclusive": 35100260
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-b9ed3fc1daa29ecb",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font36m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font36m.font"
+      ],
+      "sizeBytes": 665924,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 35100288,
+        "endByteExclusive": 35766212
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-a82da0ffc090750b",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font36l.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font36l.font"
+      ],
+      "sizeBytes": 11284,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 35766272,
+        "endByteExclusive": 35777556
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-4c90962ff85e9fc5",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font34r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font34r.font"
+      ],
+      "sizeBytes": 11440,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 35777600,
+        "endByteExclusive": 35789040
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-c8df6958b1fb500a",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font34m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font34m.font"
+      ],
+      "sizeBytes": 11596,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 35789056,
+        "endByteExclusive": 35800652
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-9a15342c66a5cbe8",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font32r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font32r.font"
+      ],
+      "sizeBytes": 60924,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 35800704,
+        "endByteExclusive": 35861628
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-d13dd4d0e7f54e32",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font32l.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font32l.font"
+      ],
+      "sizeBytes": 9640,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 35861632,
+        "endByteExclusive": 35871272
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-9957b0d11d5a36cd",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font30r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font30r.font"
+      ],
+      "sizeBytes": 9492,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 35871296,
+        "endByteExclusive": 35880788
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-cee47a3cf5129ba7",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font28r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font28r.font"
+      ],
+      "sizeBytes": 20552,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 35880832,
+        "endByteExclusive": 35901384
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-96232e4a043706fd",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font28m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font28m.font"
+      ],
+      "sizeBytes": 126236,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 35901440,
+        "endByteExclusive": 36027676
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-082996cb6d929645",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font26r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font26r.font"
+      ],
+      "sizeBytes": 7824,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36027712,
+        "endByteExclusive": 36035536
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-86557a8a15cdd1c6",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font24r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font24r.font"
+      ],
+      "sizeBytes": 11168,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36035584,
+        "endByteExclusive": 36046752
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-d7ee350748c0ef29",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font24m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font24m.font"
+      ],
+      "sizeBytes": 28192,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36046784,
+        "endByteExclusive": 36074976
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-5fdb1fd7edb50d3c",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font24l.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font24l.font"
+      ],
+      "sizeBytes": 6152,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36075008,
+        "endByteExclusive": 36081160
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-7eee0237f72d9038",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font20r.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font20r.font"
+      ],
+      "sizeBytes": 5036,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36081216,
+        "endByteExclusive": 36086252
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-8dcd838a92d5b78c",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "font18m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "font18m.font"
+      ],
+      "sizeBytes": 6924,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36086272,
+        "endByteExclusive": 36093196
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-1a33a10dc08f1917",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "fnt56el.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "fnt56el.font"
+      ],
+      "sizeBytes": 20184,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36093248,
+        "endByteExclusive": 36113432
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-78e5a4a7bb4476b7",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.zht",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.zht"
+      ],
+      "sizeBytes": 38283,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36113472,
+        "endByteExclusive": 36151755
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-8dc144f2269484ce",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.zhc",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.zhc"
+      ],
+      "sizeBytes": 38965,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36151808,
+        "endByteExclusive": 36190773
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-264cf290238c9f71",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.vi",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.vi"
+      ],
+      "sizeBytes": 50832,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36190784,
+        "endByteExclusive": 36241616
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-4b8f4509e0cedbba",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.tr",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.tr"
+      ],
+      "sizeBytes": 44795,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36241664,
+        "endByteExclusive": 36286459
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-f9c1ec5c7f6581b1",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.th",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.th"
+      ],
+      "sizeBytes": 83778,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36286464,
+        "endByteExclusive": 36370242
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-d36381576f619428",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.sty",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.sty"
+      ],
+      "sizeBytes": 256900,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36370304,
+        "endByteExclusive": 36627204
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-e8d0fcf464972e29",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.sk",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.sk"
+      ],
+      "sizeBytes": 45423,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36627264,
+        "endByteExclusive": 36672687
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-2361feba5420d54a",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.ru",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.ru"
+      ],
+      "sizeBytes": 67268,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36672704,
+        "endByteExclusive": 36739972
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-6051c56a02d7cf95",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.ro",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.ro"
+      ],
+      "sizeBytes": 47306,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36740032,
+        "endByteExclusive": 36787338
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-871a8285a0b51173",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.res",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.res"
+      ],
+      "sizeBytes": 12548880,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 36787392,
+        "endByteExclusive": 49336272
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-21ac7986e5213a37",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.pt",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.pt"
+      ],
+      "sizeBytes": 46203,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49336320,
+        "endByteExclusive": 49382523
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-1dc84aafd8451fdd",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.pl",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.pl"
+      ],
+      "sizeBytes": 46025,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49382528,
+        "endByteExclusive": 49428553
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-f4e9929ba940ca7d",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.ko",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.ko"
+      ],
+      "sizeBytes": 45287,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49428608,
+        "endByteExclusive": 49473895
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-9d47a8513af36a2b",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.ja",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.ja"
+      ],
+      "sizeBytes": 50955,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49473920,
+        "endByteExclusive": 49524875
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-ab0b327bc86febb6",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.it",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.it"
+      ],
+      "sizeBytes": 46776,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49524928,
+        "endByteExclusive": 49571704
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-783e25402d201bb5",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.in",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.in"
+      ],
+      "sizeBytes": 76800,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49571712,
+        "endByteExclusive": 49648512
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-23cc621202d1e12b",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.id",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.id"
+      ],
+      "sizeBytes": 44255,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49648512,
+        "endByteExclusive": 49692767
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-58ffb13448d0c6da",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.he",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.he"
+      ],
+      "sizeBytes": 52286,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49692800,
+        "endByteExclusive": 49745086
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-7116caf0437b8686",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.fr",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.fr"
+      ],
+      "sizeBytes": 48634,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49745088,
+        "endByteExclusive": 49793722
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-3a753a32bce0e999",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.fil",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.fil"
+      ],
+      "sizeBytes": 46652,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49793728,
+        "endByteExclusive": 49840380
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-b705658c18e0f926",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.es",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.es"
+      ],
+      "sizeBytes": 47037,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49840384,
+        "endByteExclusive": 49887421
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-9f1574b1b86fbc0f",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.eng",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.eng"
+      ],
+      "sizeBytes": 41292,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49887424,
+        "endByteExclusive": 49928716
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-944c222bdeedc22d",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.de",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.de"
+      ],
+      "sizeBytes": 46607,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49928768,
+        "endByteExclusive": 49975375
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-e2002883388eba57",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.cz",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.cz"
+      ],
+      "sizeBytes": 45099,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 49975424,
+        "endByteExclusive": 50020523
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-3a0c450cd29cc68a",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.bg",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.bg"
+      ],
+      "sizeBytes": 64800,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 50020544,
+        "endByteExclusive": 50085344
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-0cc1f31fc34f6f45",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "bt_watch.ar",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "bt_watch.ar"
+      ],
+      "sizeBytes": 73500,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 50085376,
+        "endByteExclusive": 50158876
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-cf5e4127245ddf82",
+      "parentId": "wp3-f65ae6c0e71a68ba",
+      "name": "Stock archive tables and padding",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "res.bin",
+        "Stock archive tables and padding"
+      ],
+      "sizeBytes": 6083,
+      "category": "metadata",
+      "description": "Archive structure, not writable file space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-67d91e8b1124521f",
+      "parentId": "wp3-6dcee144840788e0",
+      "name": "Outside supplied stock image",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_a",
+        "Outside supplied stock image"
+      ],
+      "sizeBytes": 697024,
+      "category": "reserved",
+      "description": "Partition headroom with unverified stock-state contents; not filesystem free space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-359fcc1cd7222b8c",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "res_b",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_b"
+      ],
+      "sizeBytes": 1048576,
+      "category": "resources",
+      "description": "SDFS archive containing gnss.patch and font32m.font. This WP3 role differs from the incomplete WP2 res_b reference.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 50855936,
+        "endByteExclusive": 51904512
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [
+        "wp3-863e19bc1cfc0787",
+        "wp3-1073669ccef60e19"
+      ],
+      "role": "GNSS patch and UI font",
+      "partitionFileId": 11
+    },
+    {
+      "id": "wp3-863e19bc1cfc0787",
+      "parentId": "wp3-359fcc1cd7222b8c",
+      "name": "res_b.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_b",
+        "res_b.bin"
+      ],
+      "sizeBytes": 782080,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 50855936,
+        "endByteExclusive": 51638016
+      },
+      "source": null,
+      "evidence": {
+        "Stock image SHA-256": "4d7bb0063d99369c9167c6d81b3f60abfeb2188f27c455cd4e24681246dbab0d"
+      },
+      "children": [
+        "wp3-c217ad46cff5b8f2",
+        "wp3-d9eb8663658d4b32",
+        "wp3-b28adc5e451b5b63"
+      ]
+    },
+    {
+      "id": "wp3-c217ad46cff5b8f2",
+      "parentId": "wp3-863e19bc1cfc0787",
+      "name": "gnss.patch",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_b",
+        "res_b.bin",
+        "gnss.patch"
+      ],
+      "sizeBytes": 329050,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 50856064,
+        "endByteExclusive": 51185114
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-d9eb8663658d4b32",
+      "parentId": "wp3-863e19bc1cfc0787",
+      "name": "font32m.font",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_b",
+        "res_b.bin",
+        "font32m.font"
+      ],
+      "sizeBytes": 452856,
+      "category": "fonts",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 51185152,
+        "endByteExclusive": 51638008
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-b28adc5e451b5b63",
+      "parentId": "wp3-863e19bc1cfc0787",
+      "name": "Stock archive tables and padding",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_b",
+        "res_b.bin",
+        "Stock archive tables and padding"
+      ],
+      "sizeBytes": 174,
+      "category": "metadata",
+      "description": "Archive structure, not writable file space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-1073669ccef60e19",
+      "parentId": "wp3-359fcc1cd7222b8c",
+      "name": "Outside supplied stock image",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_b",
+        "Outside supplied stock image"
+      ],
+      "sizeBytes": 266496,
+      "category": "reserved",
+      "description": "Partition headroom with unverified stock-state contents; not filesystem free space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-217d109d2eb2c067",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "res_e",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e"
+      ],
+      "sizeBytes": 48234496,
+      "category": "resources",
+      "description": "SDFS archive with 19 .ajs exercise clips. These are exercise guidance assets, not installed watch faces.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 51904512,
+        "endByteExclusive": 100139008
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [
+        "wp3-c97267f09c1b820d",
+        "wp3-36e1291557df01ff"
+      ],
+      "role": "Exercise animations",
+      "partitionFileId": 14
+    },
+    {
+      "id": "wp3-c97267f09c1b820d",
+      "parentId": "wp3-217d109d2eb2c067",
+      "name": "res_e.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin"
+      ],
+      "sizeBytes": 46982016,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 51904512,
+        "endByteExclusive": 98886528
+      },
+      "source": null,
+      "evidence": {
+        "Stock image SHA-256": "dcdd075fce97e4b7f6817a678fbd7e973096b1889b968cbda4c93438f752d974"
+      },
+      "children": [
+        "wp3-c93c4b1e646c31bd",
+        "wp3-2f4ceaa165edb349",
+        "wp3-ebe6ef97968cd637",
+        "wp3-e51e07c850292078",
+        "wp3-ad8e2dac20c63edb",
+        "wp3-ab1cf1709f355c37",
+        "wp3-94eae61c344137b1",
+        "wp3-72b2ec4a898550aa",
+        "wp3-5be3b849a8eb1de5",
+        "wp3-5672f16fc8cf4944",
+        "wp3-beeb0396581f2388",
+        "wp3-dcb5179c4b58ba76",
+        "wp3-75e9f5c166cdb5b0",
+        "wp3-7579ba53715008ed",
+        "wp3-2ac9bfa6372f2b07",
+        "wp3-8bb1a5d9ec16051f",
+        "wp3-9319eec68a313c4b",
+        "wp3-23be105591ab116f",
+        "wp3-5f7853a7a41eb88d",
+        "wp3-e03b25fe85efa8f4"
+      ]
+    },
+    {
+      "id": "wp3-c93c4b1e646c31bd",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "9.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "9.ajs"
+      ],
+      "sizeBytes": 3783521,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 51905152,
+        "endByteExclusive": 55688673
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-2f4ceaa165edb349",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "8.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "8.ajs"
+      ],
+      "sizeBytes": 1515594,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 55688704,
+        "endByteExclusive": 57204298
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-ebe6ef97968cd637",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "7.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "7.ajs"
+      ],
+      "sizeBytes": 1518372,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 57204352,
+        "endByteExclusive": 58722724
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-e51e07c850292078",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "6.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "6.ajs"
+      ],
+      "sizeBytes": 2519928,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 58722752,
+        "endByteExclusive": 61242680
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-ad8e2dac20c63edb",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "5.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "5.ajs"
+      ],
+      "sizeBytes": 2247974,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 61242688,
+        "endByteExclusive": 63490662
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-ab1cf1709f355c37",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "4.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "4.ajs"
+      ],
+      "sizeBytes": 2260747,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 63490688,
+        "endByteExclusive": 65751435
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-94eae61c344137b1",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "3.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "3.ajs"
+      ],
+      "sizeBytes": 2144002,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 65751488,
+        "endByteExclusive": 67895490
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-72b2ec4a898550aa",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "2.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "2.ajs"
+      ],
+      "sizeBytes": 1610324,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 67895552,
+        "endByteExclusive": 69505876
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-5be3b849a8eb1de5",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "19.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "19.ajs"
+      ],
+      "sizeBytes": 2357535,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 69505920,
+        "endByteExclusive": 71863455
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-5672f16fc8cf4944",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "18.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "18.ajs"
+      ],
+      "sizeBytes": 3342272,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 71863488,
+        "endByteExclusive": 75205760
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-beeb0396581f2388",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "17.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "17.ajs"
+      ],
+      "sizeBytes": 3272455,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 75205760,
+        "endByteExclusive": 78478215
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-dcb5179c4b58ba76",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "16.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "16.ajs"
+      ],
+      "sizeBytes": 4782183,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 78478272,
+        "endByteExclusive": 83260455
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-75e9f5c166cdb5b0",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "15.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "15.ajs"
+      ],
+      "sizeBytes": 2750275,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 83260480,
+        "endByteExclusive": 86010755
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-7579ba53715008ed",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "14.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "14.ajs"
+      ],
+      "sizeBytes": 2668896,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 86010816,
+        "endByteExclusive": 88679712
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-2ac9bfa6372f2b07",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "13.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "13.ajs"
+      ],
+      "sizeBytes": 2363605,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 88679744,
+        "endByteExclusive": 91043349
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-8bb1a5d9ec16051f",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "12.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "12.ajs"
+      ],
+      "sizeBytes": 2508998,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 91043392,
+        "endByteExclusive": 93552390
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-9319eec68a313c4b",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "11.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "11.ajs"
+      ],
+      "sizeBytes": 1483276,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 93552448,
+        "endByteExclusive": 95035724
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-23be105591ab116f",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "10.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "10.ajs"
+      ],
+      "sizeBytes": 2259683,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 95035776,
+        "endByteExclusive": 97295459
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-5f7853a7a41eb88d",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "1.ajs",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "1.ajs"
+      ],
+      "sizeBytes": 1590997,
+      "category": "animations",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 97295488,
+        "endByteExclusive": 98886485
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-e03b25fe85efa8f4",
+      "parentId": "wp3-c97267f09c1b820d",
+      "name": "Stock archive tables and padding",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "res_e.bin",
+        "Stock archive tables and padding"
+      ],
+      "sizeBytes": 1379,
+      "category": "metadata",
+      "description": "Archive structure, not writable file space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-36e1291557df01ff",
+      "parentId": "wp3-217d109d2eb2c067",
+      "name": "Outside supplied stock image",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_e",
+        "Outside supplied stock image"
+      ],
+      "sizeBytes": 1252480,
+      "category": "reserved",
+      "description": "Partition headroom with unverified stock-state contents; not filesystem free space.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-6c5094d55b387262",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "res_f",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_f"
+      ],
+      "sizeBytes": 114819072,
+      "category": "filesystem",
+      "description": "Stock voice-recording volume: single-table FAT16 with 4 KiB clusters, mounted at /NAND2:. The recorder creates files under /NAND2:/recording and reads/writes its manage.info index. The useropus service also uses /NAND2:/ai_rec.opus. This is separate from the app/loader /NAND: volume. The map shows formatted capacity, not an empty volume or measured free space; personal recordings and captured usage totals are excluded. These verified uses do not establish exclusive ownership or safe reuse by apps.",
+      "verification": "Physical-device FAT16 geometry and recording-directory structure; stock 1.0.1.77 disk, mount and recorder code traced",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 100139008,
+        "endByteExclusive": 214958080
+      },
+      "source": "Stock 1.0.1.77 app.bin and verified physical-device ACPT/FAT16 capture",
+      "evidence": {
+        "Filesystem": "FAT16",
+        "FAT copies": "1 (no redundant table)",
+        "Sector bytes": "512",
+        "Cluster bytes": "4096",
+        "Clusters": "27968",
+        "Stock mount": "/NAND2:",
+        "Disk binding": "0x100f5910 selects storage 2, file ID 15, and registers NAND2 via structure 0x38001f2c",
+        "Mount registration": "0x1015810c; disk/mount tables at 0x102307c4 and 0x102307e0",
+        "Recording capture": "0x100ec8e4 creates the recording directory if needed and a timestamped output stream",
+        "Recording index": "0x100ed368 reads manage.info; 0x100ed40c rewrites it",
+        "Recording free-space check": "0x100e15d4 queries /NAND2: through 0x10158214",
+        "useropus path": "0x100ec794 uses /NAND2:/ai_rec.opus",
+        "Capture corroboration": "The FAT16 directory structure contains recording and manage.info; personal filenames and contents excluded",
+        "Stock application SHA-256": "815a21fc80aa39411d9911a65a6ee09be45498c5482712bf306bc7af908a9a3f"
+      },
+      "children": [
+        "wp3-ddeadee140e7527d",
+        "wp3-638f1b5d5c9ebf54"
+      ],
+      "role": "Voice recording storage",
+      "partitionFileId": 15
+    },
+    {
+      "id": "wp3-ddeadee140e7527d",
+      "parentId": "wp3-6c5094d55b387262",
+      "name": "File-data capacity",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_f",
+        "File-data capacity"
+      ],
+      "sizeBytes": 114556928,
+      "category": "filesystem",
+      "description": "Formatted recording-volume cluster capacity. Used/free allocation and personal recording filenames are not displayed.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-638f1b5d5c9ebf54",
+      "parentId": "wp3-6c5094d55b387262",
+      "name": "Filesystem metadata and volume remainder",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_f",
+        "Filesystem metadata and volume remainder"
+      ],
+      "sizeBytes": 262144,
+      "category": "metadata",
+      "description": "",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-2ba2da8f80a91fdd",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "res_g",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "res_g"
+      ],
+      "sizeBytes": 6291456,
+      "category": "metadata",
+      "description": "Named resource reservation. Captured bytes were erased, but the complete feature ownership, future update use and safe reuse are not established. This capture is entirely FF here. No assignment was identified in the checked FAT-disk setup, object-area table or log setup. This does not exclude indirect, optional, bootloader or OTA-driven use.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 214958080,
+        "endByteExclusive": 221249536
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [],
+      "role": "Additional resource reservation",
+      "partitionFileId": 16
+    },
+    {
+      "id": "wp3-915d575dcc5979e4",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "runtimel",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "runtimel"
+      ],
+      "sizeBytes": 2097152,
+      "category": "metadata",
+      "description": "NAND runtime-log store, file ID 250. Stock setup opens it separately from NOR logbuf and a RAM channel. NAND reads can flush dirty log pages; the collector pauses/restores logging with explicit consent. Private logs are excluded.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 221249536,
+        "endByteExclusive": 223346688
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {
+        "Log setup": "0x10159768; ID 250 at 0x101597b0",
+        "Backend setup": "0x10159984"
+      },
+      "children": [],
+      "role": "Runtime logs",
+      "partitionFileId": 250
+    },
+    {
+      "id": "wp3-2e985bb66b5512d9",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "big_data",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "big_data"
+      ],
+      "sizeBytes": 2097152,
+      "category": "metadata",
+      "description": "Named data reservation. Captured bytes were erased; its record format and feature ownership remain unverified. It is not labelled free file storage. This capture is entirely FF here. No assignment was identified in the checked FAT-disk setup, object-area table or log setup. This does not exclude indirect, optional, bootloader or OTA-driven use.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 223346688,
+        "endByteExclusive": 225443840
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [],
+      "role": "Additional data reservation",
+      "partitionFileId": 248
+    },
+    {
+      "id": "wp3-20db3c19e138d670",
+      "parentId": "wp3-c8bcbf6dfd8ef56d",
+      "name": "udisk",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "udisk"
+      ],
+      "sizeBytes": 32505856,
+      "category": "filesystem",
+      "description": "Single-table FAT16 filesystem with 2 KiB clusters. Live loader storage statistics cover /NAND:. App packages and loader files use this writable mount. Other FAT volumes must not be combined with its free-space figure.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nand-logical",
+      "range": {
+        "startByte": 225443840,
+        "endByteExclusive": 257949696
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {
+        "Filesystem": "FAT16",
+        "FAT copies": "1 (no redundant table)",
+        "Sector bytes": "512",
+        "Cluster bytes": "2048",
+        "Clusters": "15744"
+      },
+      "children": [
+        "wp3-542b3c5d902db538",
+        "wp3-3d3419413b3bc174"
+      ],
+      "role": "App and writable files",
+      "partitionFileId": 40
+    },
+    {
+      "id": "wp3-542b3c5d902db538",
+      "parentId": "wp3-20db3c19e138d670",
+      "name": "File-data capacity",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "udisk",
+        "File-data capacity"
+      ],
+      "sizeBytes": 32243712,
+      "category": "filesystem",
+      "description": "Formatted cluster capacity. No personal file inventory or clean-stock free-space measurement is included.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-3d3419413b3bc174",
+      "parentId": "wp3-20db3c19e138d670",
+      "name": "Filesystem metadata and volume remainder",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "Logical NAND",
+        "udisk",
+        "Filesystem metadata and volume remainder"
+      ],
+      "sizeBytes": 262144,
+      "category": "metadata",
+      "description": "",
+      "verification": "Unspecified",
+      "addressSpace": "nand-logical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-20bb142179b906e8",
+      "parentId": "wp3-0c3905da5e882844",
+      "name": "FTL-managed capacity (not captured)",
+      "path": [
+        "Watch 3 Pro",
+        "NAND",
+        "FTL-managed capacity (not captured)"
+      ],
+      "sizeBytes": 10485760,
+      "category": "reserved",
+      "description": "Difference between chip main capacity and logical capacity. Physical locations, mapping records, bad blocks and pool allocation were not collected on WP3. It is not a contiguous usable tail.",
+      "verification": "Unspecified",
+      "addressSpace": "nand-physical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-4118f1634837bc62",
+      "parentId": "wp3-757b998c9b98b011",
+      "name": "NOR",
+      "path": [
+        "Watch 3 Pro",
+        "NOR"
+      ],
+      "sizeBytes": 4194304,
+      "category": "firmware",
+      "description": "Separate system flash. Complete raw-mapped export verified.",
+      "verification": "Unspecified",
+      "addressSpace": "nor-physical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": [
+        "wp3-8f211aec487e3592",
+        "wp3-f31397c6fe8cd896",
+        "wp3-8544d23715b46282",
+        "wp3-af1c62d5329b9256",
+        "wp3-b10995ab46c36464",
+        "wp3-44c9afb6fa526c49",
+        "wp3-e450b8b96b57ebbb",
+        "wp3-7dacfdb3f08c7046",
+        "wp3-e2bfc242bb6fa75a",
+        "wp3-4f44ae18182cba2b",
+        "wp3-3483ab3aed12f3d9",
+        "wp3-e56e1e2b4e173594",
+        "wp3-1606d796d6205aa5"
+      ]
+    },
+    {
+      "id": "wp3-8f211aec487e3592",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "fw0_boot",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_boot"
+      ],
+      "sizeBytes": 4096,
+      "category": "firmware",
+      "description": "Primary boot reservation with an ACTHHTCA header. The normal OTA does not provide it. Its compact format must not be checked with application-only image rules; complete boot-header validation and fallback behavior remain unverified.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 0,
+        "endByteExclusive": 4096
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [],
+      "role": "Bootloader",
+      "partitionFileId": 1
+    },
+    {
+      "id": "wp3-f31397c6fe8cd896",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "fw0_para",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_para"
+      ],
+      "sizeBytes": 4096,
+      "category": "firmware",
+      "description": "Primary parameter reservation containing the CRC32-protected Actions partition table (ACPT), including storage identifiers, offsets, sizes and file IDs.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4096,
+        "endByteExclusive": 8192
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [],
+      "role": "Partition table",
+      "partitionFileId": 2
+    },
+    {
+      "id": "wp3-8544d23715b46282",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "fw1_boot",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw1_boot"
+      ],
+      "sizeBytes": 4096,
+      "category": "firmware",
+      "description": "Second boot-code reservation in the partition table. Erased captured bytes do not establish that it is unnecessary or safe to reuse. This capture is entirely FF here; boot selection and fallback semantics remain unverified.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 8192,
+        "endByteExclusive": 12288
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [],
+      "role": "Secondary boot reservation",
+      "partitionFileId": 1
+    },
+    {
+      "id": "wp3-af1c62d5329b9256",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "fw1_para",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw1_para"
+      ],
+      "sizeBytes": 4096,
+      "category": "firmware",
+      "description": "Second parameter reservation. Its name and table entry establish a reserved role, not a verified alternate-boot recovery path. This capture is entirely FF here; boot selection and fallback semantics remain unverified.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 12288,
+        "endByteExclusive": 16384
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [],
+      "role": "Secondary parameter reservation",
+      "partitionFileId": 2
+    },
+    {
+      "id": "wp3-b10995ab46c36464",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "fw0_rec",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_rec"
+      ],
+      "sizeBytes": 131072,
+      "category": "firmware",
+      "description": "Separate recovery reservation, absent from the normal stock OTA. The captured ACTH image has a 512-byte header and 96472-byte payload; both additive checksums pass. This validates captured bytes, not physical recovery.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 16384,
+        "endByteExclusive": 147456
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {
+        "Captured image": "512-byte header plus 96472-byte payload",
+        "Validation": "Both sum32 checksums passed; no physical recovery test"
+      },
+      "children": [],
+      "role": "Recovery image",
+      "partitionFileId": 3
+    },
+    {
+      "id": "wp3-44c9afb6fa526c49",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "fw0_sys",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sys"
+      ],
+      "sizeBytes": 3452928,
+      "category": "firmware",
+      "description": "Executable stock application updated by TEMP.bin. Stored image bytes, reserved capacity and runtime RAM usage are different quantities.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 147456,
+        "endByteExclusive": 3600384
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [],
+      "role": "Application firmware",
+      "partitionFileId": 4
+    },
+    {
+      "id": "wp3-e450b8b96b57ebbb",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "reserved",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "reserved"
+      ],
+      "sizeBytes": 409600,
+      "category": "metadata",
+      "description": "Named NOR reservation. No general file-storage interface or safe reuse has been established. This capture is entirely FF here. No assignment was identified in the checked FAT-disk setup, object-area table or log setup. This does not exclude indirect, optional, bootloader or OTA-driven use.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 3600384,
+        "endByteExclusive": 4009984
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [],
+      "role": "Reserved system region",
+      "partitionFileId": 248
+    },
+    {
+      "id": "wp3-7dacfdb3f08c7046",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "fw0_sdfs",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs"
+      ],
+      "sizeBytes": 65536,
+      "category": "resources",
+      "description": "SDFS archive supplied as sdfs.bin: default, user and extended configuration assets plus microphone and Bluetooth configuration tables. These are stock package files, not current personal settings.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4009984,
+        "endByteExclusive": 4075520
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {},
+      "children": [
+        "wp3-79de0f26beeaefd7",
+        "wp3-973ef0dec3c841f2"
+      ],
+      "role": "System configuration resources",
+      "partitionFileId": 5
+    },
+    {
+      "id": "wp3-79de0f26beeaefd7",
+      "parentId": "wp3-7dacfdb3f08c7046",
+      "name": "sdfs.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin"
+      ],
+      "sizeBytes": 24960,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock OTA image and SDFS checksums verified; matches capture",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4009984,
+        "endByteExclusive": 4034944
+      },
+      "source": null,
+      "evidence": {
+        "Stock image SHA-256": "e34426d2573a57825b8e7fd56fad5044a4b856b64c66c4977e06f8a0a599ef77"
+      },
+      "children": [
+        "wp3-7911398ada9198c5",
+        "wp3-79cb257685fc9fc5",
+        "wp3-2520fe94ce0ca5eb",
+        "wp3-054427c720d9a0b5",
+        "wp3-943a8c76afac1d41",
+        "wp3-12a55ebf2f323516",
+        "wp3-804ce1f50b9e1c84",
+        "wp3-b756e21843b97fc8",
+        "wp3-d6c94afa499f4461",
+        "wp3-83d30a159aa8113e"
+      ]
+    },
+    {
+      "id": "wp3-7911398ada9198c5",
+      "parentId": "wp3-79de0f26beeaefd7",
+      "name": "usrcfg.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin",
+        "usrcfg.bin"
+      ],
+      "sizeBytes": 16,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4010304,
+        "endByteExclusive": 4010320
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-79cb257685fc9fc5",
+      "parentId": "wp3-79de0f26beeaefd7",
+      "name": "sdfs.txt",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin",
+        "sdfs.txt"
+      ],
+      "sizeBytes": 10,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4010368,
+        "endByteExclusive": 4010378
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-2520fe94ce0ca5eb",
+      "parentId": "wp3-79de0f26beeaefd7",
+      "name": "extcfg.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin",
+        "extcfg.bin"
+      ],
+      "sizeBytes": 16,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4010432,
+        "endByteExclusive": 4010448
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-054427c720d9a0b5",
+      "parentId": "wp3-79de0f26beeaefd7",
+      "name": "defcfg.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin",
+        "defcfg.bin"
+      ],
+      "sizeBytes": 205,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4010496,
+        "endByteExclusive": 4010701
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-943a8c76afac1d41",
+      "parentId": "wp3-79de0f26beeaefd7",
+      "name": "cfg_mic.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin",
+        "cfg_mic.bin"
+      ],
+      "sizeBytes": 528,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4010752,
+        "endByteExclusive": 4011280
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-12a55ebf2f323516",
+      "parentId": "wp3-79de0f26beeaefd7",
+      "name": "bt_rf.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin",
+        "bt_rf.bin"
+      ],
+      "sizeBytes": 2896,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4011328,
+        "endByteExclusive": 4014224
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-804ce1f50b9e1c84",
+      "parentId": "wp3-79de0f26beeaefd7",
+      "name": "bt_pth.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin",
+        "bt_pth.bin"
+      ],
+      "sizeBytes": 15384,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4014272,
+        "endByteExclusive": 4029656
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-b756e21843b97fc8",
+      "parentId": "wp3-79de0f26beeaefd7",
+      "name": "bttbl.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin",
+        "bttbl.bin"
+      ],
+      "sizeBytes": 3306,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4029696,
+        "endByteExclusive": 4033002
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-d6c94afa499f4461",
+      "parentId": "wp3-79de0f26beeaefd7",
+      "name": "alcfg.bin",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin",
+        "alcfg.bin"
+      ],
+      "sizeBytes": 1860,
+      "category": "resources",
+      "description": "",
+      "verification": "Stock SDFS file checksum valid; matches captured resource image",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4033024,
+        "endByteExclusive": 4034884
+      },
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-83d30a159aa8113e",
+      "parentId": "wp3-79de0f26beeaefd7",
+      "name": "Stock archive tables and padding",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "sdfs.bin",
+        "Stock archive tables and padding"
+      ],
+      "sizeBytes": 739,
+      "category": "metadata",
+      "description": "Archive structure, not writable file space.",
+      "verification": "Unspecified",
+      "addressSpace": "nor-physical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-973ef0dec3c841f2",
+      "parentId": "wp3-7dacfdb3f08c7046",
+      "name": "Outside supplied stock image",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "fw0_sdfs",
+        "Outside supplied stock image"
+      ],
+      "sizeBytes": 40576,
+      "category": "reserved",
+      "description": "Partition headroom with unverified stock-state contents; not filesystem free space.",
+      "verification": "Unspecified",
+      "addressSpace": "nor-physical",
+      "range": null,
+      "source": null,
+      "evidence": {},
+      "children": []
+    },
+    {
+      "id": "wp3-e2bfc242bb6fa75a",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "nvram_fa",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "nvram_fa"
+      ],
+      "sizeBytes": 4096,
+      "category": "metadata",
+      "description": "Distinct NVRAM store, not a proven redundant copy. Stock setup selects file ID 6 separately from the other factory region and user region. Complete keys, reset rules and override precedence remain unclassified; personal values are excluded.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4075520,
+        "endByteExclusive": 4079616
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {
+        "Stock setup": "0x1011edb8 selects IDs 6, 8 and 7 into separate contexts",
+        "Context": "0x38002378"
+      },
+      "children": [],
+      "role": "Factory configuration",
+      "partitionFileId": 6
+    },
+    {
+      "id": "wp3-4f44ae18182cba2b",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "nvram_fa",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "nvram_fa"
+      ],
+      "sizeBytes": 8192,
+      "category": "metadata",
+      "description": "Distinct NVRAM store, not a proven redundant copy. Stock setup selects file ID 7 separately from the other factory region and user region. Complete keys, reset rules and override precedence remain unclassified; personal values are excluded.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4079616,
+        "endByteExclusive": 4087808
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {
+        "Stock setup": "0x1011edb8 selects IDs 6, 8 and 7 into separate contexts",
+        "Context": "0x380023b0"
+      },
+      "children": [],
+      "role": "Factory writable configuration",
+      "partitionFileId": 7
+    },
+    {
+      "id": "wp3-3483ab3aed12f3d9",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "nvram_us",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "nvram_us"
+      ],
+      "sizeBytes": 8192,
+      "category": "metadata",
+      "description": "User NVRAM store, selected by file ID 8 separately from the factory and factory-writable stores. This key/value layer is separate from FAT files and dstorage records. Personal values are excluded; complete key schemas and reset rules remain unclassified.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4087808,
+        "endByteExclusive": 4096000
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {
+        "Stock setup": "0x1011edb8; ID 8 at 0x1011edcc",
+        "Context": "0x380023e8"
+      },
+      "children": [],
+      "role": "User settings reservation",
+      "partitionFileId": 8
+    },
+    {
+      "id": "wp3-e56e1e2b4e173594",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "logbuf",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "logbuf"
+      ],
+      "sizeBytes": 16384,
+      "category": "metadata",
+      "description": "NOR store, file ID 251. A gated startup path copies 16 KiB from SRAM into it as a panic-log snapshot. The log subsystem also opens it as a backend. It is separate from NAND runtimel and the crash store; private log contents are excluded.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4096000,
+        "endByteExclusive": 4112384
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {
+        "Snapshot setup": "0x101598d8; ID 251 lookup at 0x101598f8",
+        "RAM copy": "0x10159920-0x10159956; 16384 bytes from 0x30011900",
+        "Log setup": "0x10159768 opens IDs 251 and 250 separately"
+      },
+      "children": [],
+      "role": "NOR diagnostic snapshot",
+      "partitionFileId": 251
+    },
+    {
+      "id": "wp3-1606d796d6205aa5",
+      "parentId": "wp3-4118f1634837bc62",
+      "name": "coredump",
+      "path": [
+        "Watch 3 Pro",
+        "NOR",
+        "coredump"
+      ],
+      "sizeBytes": 81920,
+      "category": "metadata",
+      "description": "Crash store, file ID 253, separate from runtime logs. It may contain process memory and personal information. Complete dump-field decoding and physical recovery behavior are not established.",
+      "verification": "CRC-valid physical-device ACPT boundary; role evidence stated separately",
+      "addressSpace": "nor-physical",
+      "range": {
+        "startByte": 4112384,
+        "endByteExclusive": 4194304
+      },
+      "source": "WP3 1.0.1.77 stock OTA and verified physical-device ACPT",
+      "evidence": {
+        "Stock setup": "0x10115ba0; ID 253 at 0x10115bbe"
+      },
+      "children": [],
+      "role": "Crash data",
+      "partitionFileId": 253
+    }
+  ],
+  "reference": {
+    "model": "wp3",
+    "firmware": "1.0.1.77",
+    "analysisDate": "2026-12-10",
+    "contributors": [
+      {
+        "name": "ypx13",
+        "url": "https://github.com/ypx13",
+        "contribution": "Physical-device NOR and logical-NAND dumps and collection validation"
+      }
+    ],
+    "scope": "Partition boundaries, filesystem geometry and stock resource inventory; no personal files or captured free-space totals"
+  }
+}
