@@ -69,7 +69,9 @@ def partition_node(part, blob, names, model="wp2"):
             "source": "Captured ACPT table", "note": "Captured reservation; not a factory-state measurement.",
             "evidence": {"SHA-256": digest(data)}}
     if model == "wp3":
-        node["role"] = {"font": "Text and emoji fonts", "res_d": "Built-in watch faces", "res_b": "GNSS patch and UI font", "res_f": "Additional FAT volume", "res_g": "Resource reservation", "big_data": "Data reservation"}.get(part["name"], node["role"])
+        node["role"] = {"font": "Text and emoji fonts", "res_d": "Built-in watch faces", "res_b": "GNSS patch and UI font", "res_f": "Voice recording storage", "dstorage": "Health and device record store", "logbuf": "NOR diagnostic snapshot", "res_g": "Resource reservation", "big_data": "Data reservation"}.get(part["name"], node["role"])
+    if model == "wp3" and part["name"] == "nvram_fa" and part["fileId"] in (6, 7):
+        node["role"] = "Factory configuration" if part["fileId"] == 6 else "Factory writable configuration"
     if data.startswith(b"sdfs.bin"):
         try:
             files, total, body_valid = sdfs_files(data, names)
@@ -126,6 +128,8 @@ def partition_node(part, blob, names, model="wp2"):
             node.update(note=str(error), verification="Filesystem contents unverified")
     elif data.count(255) == len(data):
         node["note"] = "All captured bytes are FF. This does not establish usable or reclaimable storage."
+    if model == "wp3" and part["name"] == "res_f":
+        node["note"] += " Stock 1.0.1.77 maps this volume to /NAND2: for recording files and their manage.info index; useropus also uses ai_rec.opus. It is separate from the /NAND: app volume."
     return node
 
 

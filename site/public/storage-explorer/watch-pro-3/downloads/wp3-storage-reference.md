@@ -228,11 +228,327 @@ Verification: Unspecified.
 
 ### Watch 3 Pro / NAND / Logical NAND / dstorage
 
-2097152 bytes. Persistent device-data reservation used by stock data storage. The full record schema and ownership of every stored field remain unclassified; personal history is excluded.
+2097152 bytes. Binary object store, not a FAT filesystem. Stock code configures 15 areas for configuration, health history, GPS, schedules and tracking. Slots describe the format, not live usage. Complete binary field schemas remain unclassified; personal records are excluded.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
 Range: nand-logical [4718592, 6815744).
+
+Area table: 0x1021f4ec: 15 entries of 36 bytes
+
+Initialization: 0x100b6044; file ID 249
+
+Configured bytes: 1966080 (1.875 MiB)
+
+Outside configured areas: 131072 bytes; reuse unverified
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Configuration group 0
+
+32768 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [4718592, 4751360).
+
+Type ID: 0
+
+Relative offset: 0x0
+
+Configured slots: 2
+
+Slot stride bytes: 16384
+
+Object bytes: 15920
+
+Role evidence: Default-backed object in data_storage_user_init at 0x100bb23c
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Configuration group 1
+
+24576 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [4751360, 4775936).
+
+Type ID: 1
+
+Relative offset: 0x8000
+
+Configured slots: 2
+
+Slot stride bytes: 12288
+
+Object bytes: 9264
+
+Role evidence: Default-backed object in data_storage_user_init at 0x100bb23c
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Configuration group 2
+
+8192 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [4775936, 4784128).
+
+Type ID: 2
+
+Relative offset: 0xe000
+
+Configured slots: 2
+
+Slot stride bytes: 4096
+
+Object bytes: 2544
+
+Role evidence: Default-backed object in data_storage_user_init at 0x100bb23c
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Heart-rate records
+
+143360 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [4784128, 4927488).
+
+Type ID: 3
+
+Relative offset: 0x10000
+
+Configured slots: 35
+
+Slot stride bytes: 4096
+
+Object bytes: 2328
+
+Role evidence: 0x100bad6c / 0x100badb6
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Blood-oxygen records
+
+16384 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [4927488, 4943872).
+
+Type ID: 4
+
+Relative offset: 0x33000
+
+Configured slots: 8
+
+Slot stride bytes: 2048
+
+Object bytes: 408
+
+Role evidence: 0x100bae00 / 0x100bae4a
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Step records
+
+16384 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [4943872, 4960256).
+
+Type ID: 5
+
+Relative offset: 0x37000
+
+Configured slots: 8
+
+Slot stride bytes: 2048
+
+Object bytes: 792
+
+Role evidence: 0x100baf28 / 0x100baf82
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Sleep records
+
+28672 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [4960256, 4988928).
+
+Type ID: 6
+
+Relative offset: 0x3b000
+
+Configured slots: 14
+
+Slot stride bytes: 2048
+
+Object bytes: 848
+
+Role evidence: Sleep-header writer 0x100b9818; type 6 buffer 0x380139d8
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Motion records
+
+65536 bytes. Stock motion_write record area. Complete field schema and whether individual values represent samples or summaries remain unclassified. Reserved slots, not measured used/free bytes.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [4988928, 5054464).
+
+Type ID: 7
+
+Relative offset: 0x42000
+
+Configured slots: 16
+
+Slot stride bytes: 4096
+
+Object bytes: 232
+
+Role evidence: motion_write at 0x100bb528; type 7 store at 0x100bb5f4, buffer 0x380134c0
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Exercise heart-rate records
+
+249856 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [5054464, 5304320).
+
+Type ID: 8
+
+Relative offset: 0x52000
+
+Configured slots: 122
+
+Slot stride bytes: 2048
+
+Object bytes: 2024
+
+Role evidence: 0x100b96e8 / 0x100b973a
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / GPS records
+
+372736 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [5304320, 5677056).
+
+Type ID: 9
+
+Relative offset: 0x8f000
+
+Configured slots: 182
+
+Slot stride bytes: 2048
+
+Object bytes: 2024
+
+Role evidence: 0x100b8900 / 0x100b895a
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Stress records
+
+16384 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [5677056, 5693440).
+
+Type ID: 10
+
+Relative offset: 0xea000
+
+Configured slots: 8
+
+Slot stride bytes: 2048
+
+Object bytes: 408
+
+Role evidence: 0x100bae94 / 0x100baede
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Step-delta records
+
+16384 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [5693440, 5709824).
+
+Type ID: 11
+
+Relative offset: 0xee000
+
+Configured slots: 8
+
+Slot stride bytes: 2048
+
+Object bytes: 792
+
+Role evidence: 0x100bafd4 / 0x100bb02e
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Schedule records
+
+860160 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [5709824, 6569984).
+
+Type ID: 12
+
+Relative offset: 0xf2000
+
+Configured slots: 420
+
+Slot stride bytes: 2048
+
+Object bytes: 1072
+
+Role evidence: 0x100b93f0 / 0x100b9466
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Tracking records
+
+65536 bytes. Reserved slots, not measured used/free bytes. Full binary field schema is not decoded.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [6569984, 6635520).
+
+Type ID: 13
+
+Relative offset: 0x1c4000
+
+Configured slots: 16
+
+Slot stride bytes: 4096
+
+Object bytes: 2424
+
+Role evidence: 0x100b8858 / 0x100b88bc
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / AI coach course records
+
+49152 bytes. Stock AI-coach course object area. This is separate from the useropus ai_rec.opus voice file on /NAND2:. Full fields and phone-side behavior are not established; slots are reservations, not live usage.
+
+Verification: Stock 1.0.1.77 descriptor and partition bounds checked.
+
+Range: nand-logical [6635520, 6684672).
+
+Type ID: 14
+
+Relative offset: 0x1d4000
+
+Configured slots: 96
+
+Slot stride bytes: 512
+
+Object bytes: 224
+
+Role evidence: ai_coach_course_write at 0x100b9358; type 14 store at 0x100b93ac, buffer 0x38011650
+
+### Watch 3 Pro / NAND / Logical NAND / dstorage / Outside configured record areas
+
+131072 bytes. Outside the 15-entry table. Not verified free or safe to reuse.
+
+Verification: Unspecified.
+
+Range: nand-logical [6684672, 6815744).
 
 ### Watch 3 Pro / NAND / Logical NAND / font
 
@@ -1410,9 +1726,9 @@ Verification: Unspecified.
 
 ### Watch 3 Pro / NAND / Logical NAND / res_f
 
-114819072 bytes. Single-table FAT16 filesystem with 4 KiB clusters. Volume structure and allocation bounds are verified. Assignment of this volume to every stock feature or a supported app SDK mount is not established. Capacity is not automatically available to apps.
+114819072 bytes. Stock voice-recording volume: single-table FAT16 with 4 KiB clusters, mounted at /NAND2:. The recorder creates files under /NAND2:/recording and reads/writes its manage.info index. The useropus service also uses /NAND2:/ai_rec.opus. This is separate from the app/loader /NAND: volume. The map shows formatted capacity, not an empty volume or measured free space; personal recordings and captured usage totals are excluded. These verified uses do not establish exclusive ownership or safe reuse by apps.
 
-Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
+Verification: Physical-device FAT16 geometry and recording-directory structure; stock 1.0.1.77 disk, mount and recorder code traced.
 
 Range: nand-logical [100139008, 214958080).
 
@@ -1426,9 +1742,27 @@ Cluster bytes: 4096
 
 Clusters: 27968
 
+Stock mount: /NAND2:
+
+Disk binding: 0x100f5910 selects storage 2, file ID 15, and registers NAND2 via structure 0x38001f2c
+
+Mount registration: 0x1015810c; disk/mount tables at 0x102307c4 and 0x102307e0
+
+Recording capture: 0x100ec8e4 creates the recording directory if needed and a timestamped output stream
+
+Recording index: 0x100ed368 reads manage.info; 0x100ed40c rewrites it
+
+Recording free-space check: 0x100e15d4 queries /NAND2: through 0x10158214
+
+useropus path: 0x100ec794 uses /NAND2:/ai_rec.opus
+
+Capture corroboration: The FAT16 directory structure contains recording and manage.info; personal filenames and contents excluded
+
+Stock application SHA-256: 815a21fc80aa39411d9911a65a6ee09be45498c5482712bf306bc7af908a9a3f
+
 ### Watch 3 Pro / NAND / Logical NAND / res_f / File-data capacity
 
-114556928 bytes. Formatted cluster capacity. No personal file inventory or clean-stock free-space measurement is included.
+114556928 bytes. Formatted recording-volume cluster capacity. Used/free allocation and personal recording filenames are not displayed.
 
 Verification: Unspecified.
 
@@ -1440,7 +1774,7 @@ Verification: Unspecified.
 
 ### Watch 3 Pro / NAND / Logical NAND / res_g
 
-6291456 bytes. Named resource reservation. Captured bytes were erased, but the complete feature ownership, future update use and safe reuse are not established.
+6291456 bytes. Named resource reservation. Captured bytes were erased, but the complete feature ownership, future update use and safe reuse are not established. This capture is entirely FF here. No assignment was identified in the checked FAT-disk setup, object-area table or log setup. This does not exclude indirect, optional, bootloader or OTA-driven use.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
@@ -1448,15 +1782,19 @@ Range: nand-logical [214958080, 221249536).
 
 ### Watch 3 Pro / NAND / Logical NAND / runtimel
 
-2097152 bytes. Persistent runtime diagnostic-log reservation. NAND reads can flush already-dirty log pages; the collector pauses and restores runtime logging with explicit consent.
+2097152 bytes. NAND runtime-log store, file ID 250. Stock setup opens it separately from NOR logbuf and a RAM channel. NAND reads can flush dirty log pages; the collector pauses/restores logging with explicit consent. Private logs are excluded.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
 Range: nand-logical [221249536, 223346688).
 
+Log setup: 0x10159768; ID 250 at 0x101597b0
+
+Backend setup: 0x10159984
+
 ### Watch 3 Pro / NAND / Logical NAND / big_data
 
-2097152 bytes. Named data reservation. Captured bytes were erased; its record format and feature ownership remain unverified. It is not labelled free file storage.
+2097152 bytes. Named data reservation. Captured bytes were erased; its record format and feature ownership remain unverified. It is not labelled free file storage. This capture is entirely FF here. No assignment was identified in the checked FAT-disk setup, object-area table or log setup. This does not exclude indirect, optional, bootloader or OTA-driven use.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
@@ -1506,7 +1844,7 @@ Verification: Unspecified.
 
 ### Watch 3 Pro / NOR / fw0_boot
 
-4096 bytes. Primary boot-code reservation. The normal OTA package does not provide this bootloader; its physical recovery behavior is not established by the logical dump.
+4096 bytes. Primary boot reservation with an ACTHHTCA header. The normal OTA does not provide it. Its compact format must not be checked with application-only image rules; complete boot-header validation and fallback behavior remain unverified.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
@@ -1522,7 +1860,7 @@ Range: nor-physical [4096, 8192).
 
 ### Watch 3 Pro / NOR / fw1_boot
 
-4096 bytes. Second boot-code reservation in the partition table. Erased captured bytes do not establish that it is unnecessary or safe to reuse.
+4096 bytes. Second boot-code reservation in the partition table. Erased captured bytes do not establish that it is unnecessary or safe to reuse. This capture is entirely FF here; boot selection and fallback semantics remain unverified.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
@@ -1530,7 +1868,7 @@ Range: nor-physical [8192, 12288).
 
 ### Watch 3 Pro / NOR / fw1_para
 
-4096 bytes. Second parameter reservation. Its name and table entry establish a reserved role, not a verified alternate-boot recovery path.
+4096 bytes. Second parameter reservation. Its name and table entry establish a reserved role, not a verified alternate-boot recovery path. This capture is entirely FF here; boot selection and fallback semantics remain unverified.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
@@ -1538,11 +1876,15 @@ Range: nor-physical [12288, 16384).
 
 ### Watch 3 Pro / NOR / fw0_rec
 
-131072 bytes. Recovery-code reservation. It is separate from the normal application and is not supplied by this stock OTA package. Recovery on physical hardware is not proven by dump validation.
+131072 bytes. Separate recovery reservation, absent from the normal stock OTA. The captured ACTH image has a 512-byte header and 96472-byte payload; both additive checksums pass. This validates captured bytes, not physical recovery.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
 Range: nor-physical [16384, 147456).
+
+Captured image: 512-byte header plus 96472-byte payload
+
+Validation: Both sum32 checksums passed; no physical recovery test
 
 ### Watch 3 Pro / NOR / fw0_sys
 
@@ -1554,7 +1896,7 @@ Range: nor-physical [147456, 3600384).
 
 ### Watch 3 Pro / NOR / reserved
 
-409600 bytes. Named NOR reservation. No general file-storage interface or safe reuse has been established.
+409600 bytes. Named NOR reservation. No general file-storage interface or safe reuse has been established. This capture is entirely FF here. No assignment was identified in the checked FAT-disk setup, object-area table or log setup. This does not exclude indirect, optional, bootloader or OTA-driven use.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
@@ -1664,40 +2006,60 @@ Verification: Unspecified.
 
 ### Watch 3 Pro / NOR / nvram_fa
 
-4096 bytes. Factory configuration reservation. Two entries share this label but have different offsets and file IDs. The complete record schema and redundancy rules are not established.
+4096 bytes. Distinct NVRAM store, not a proven redundant copy. Stock setup selects file ID 6 separately from the other factory region and user region. Complete keys, reset rules and override precedence remain unclassified; personal values are excluded.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
 Range: nor-physical [4075520, 4079616).
 
+Stock setup: 0x1011edb8 selects IDs 6, 8 and 7 into separate contexts
+
+Context: 0x38002378
+
 ### Watch 3 Pro / NOR / nvram_fa
 
-8192 bytes. Factory configuration reservation. Two entries share this label but have different offsets and file IDs. The complete record schema and redundancy rules are not established.
+8192 bytes. Distinct NVRAM store, not a proven redundant copy. Stock setup selects file ID 7 separately from the other factory region and user region. Complete keys, reset rules and override precedence remain unclassified; personal values are excluded.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
 Range: nor-physical [4079616, 4087808).
 
+Stock setup: 0x1011edb8 selects IDs 6, 8 and 7 into separate contexts
+
+Context: 0x380023b0
+
 ### Watch 3 Pro / NOR / nvram_us
 
-8192 bytes. Persistent user-settings reservation. Individual records and secrets are excluded from this reference.
+8192 bytes. User NVRAM store, selected by file ID 8 separately from the factory and factory-writable stores. This key/value layer is separate from FAT files and dstorage records. Personal values are excluded; complete key schemas and reset rules remain unclassified.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
 Range: nor-physical [4087808, 4096000).
 
+Stock setup: 0x1011edb8; ID 8 at 0x1011edcc
+
+Context: 0x380023e8
+
 ### Watch 3 Pro / NOR / logbuf
 
-16384 bytes. Diagnostic log-buffer reservation. Internal record values are excluded.
+16384 bytes. NOR store, file ID 251. A gated startup path copies 16 KiB from SRAM into it as a panic-log snapshot. The log subsystem also opens it as a backend. It is separate from NAND runtimel and the crash store; private log contents are excluded.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
 Range: nor-physical [4096000, 4112384).
 
+Snapshot setup: 0x101598d8; ID 251 lookup at 0x101598f8
+
+RAM copy: 0x10159920-0x10159956; 16384 bytes from 0x30011900
+
+Log setup: 0x10159768 opens IDs 251 and 250 separately
+
 ### Watch 3 Pro / NOR / coredump
 
-81920 bytes. Reserved crash-dump storage. It may hold memory from a failed run and must be treated as potentially private.
+81920 bytes. Crash store, file ID 253, separate from runtime logs. It may contain process memory and personal information. Complete dump-field decoding and physical recovery behavior are not established.
 
 Verification: CRC-valid physical-device ACPT boundary; role evidence stated separately.
 
 Range: nor-physical [4112384, 4194304).
+
+Stock setup: 0x10115ba0; ID 253 at 0x10115bbe

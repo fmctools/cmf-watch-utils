@@ -70,3 +70,7 @@ A complete XTX-device capture contributed by [ypx13](https://github.com/ypx13) c
 Both `udisk` and `res_f` parse as single-table FAT16 volumes. The stock OTA SDFS resource images match their captured regions byte-for-byte and pass archive/file checksum checks. The public [Storage Explorer](/storage-explorer/watch-pro-3/) uses reviewed boundaries, filesystem geometry and stock inventories; personal files and captured free-space totals are excluded.
 
 The 256 MiB NAND main capacity follows the chip-ID lookup. Physical block management, OOB, endurance and feature ownership of every reserved region remain outside this validation. See [Storage and collection](/devices/cmf-watch-pro-3/storage/) for the full evidence and region functions.
+
+Stock 1.0.1.77 disk and mount code maps `res_f` (file ID 15) to `/NAND2:`. Recorder code creates files in its `recording` directory, maintains `manage.info` and checks that volume's free space. The physical capture corroborates the directory and index. This is separate from the `/NAND:` app-storage volume; see the [storage trace](/devices/cmf-watch-pro-3/storage/#res_f) for code locations and limits.
+
+The storage audit identifies 15 configured binary-record areas in `dstorage`, distinct factory/factory-writable/user NVRAM stores, separate NOR/NAND diagnostic backends and a checksum-valid captured recovery image. [Storage relationships and unresolved roles](/devices/cmf-watch-pro-3/storage/#how-stock-features-connect-to-storage) distinguish proven consumers from erased-but-unclassified reservations.

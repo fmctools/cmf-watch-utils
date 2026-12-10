@@ -44,6 +44,20 @@ class FatVariantTests(unittest.TestCase):
             self.assertEqual(sum(child["bytes"] for child in node["children"]), len(data))
             self.assertNotIn("EXAMPLE", str(node))
 
+    def test_wp3_recording_role_survives_filesystem_parsing(self):
+        data = volume(total=224256, spc=8)
+        part = {"name": "res_f", "offset": 0, "bytes": len(data), "space": "nand", "fileId": 15}
+        node = partition_node(part, data, False, "wp3")
+        self.assertEqual(node["role"], "Voice recording storage")
+        self.assertIn("Single captured FAT", node["note"])
+        self.assertIn("/NAND2:", node["note"])
+        self.assertIn("manage.info", node["note"])
+        self.assertNotIn("EXAMPLE", str(node))
+        self.assertEqual(sum(child["bytes"] for child in node["children"]), len(data))
+        legacy = partition_node(part, data, False, "wp2")
+        self.assertNotIn("/NAND2:", legacy["note"])
+        self.assertNotEqual(legacy["role"], "Voice recording storage")
+
     def test_single_table_still_rejects_invalid_links_and_truncation(self):
         data = volume()
         struct.pack_into("<H", data, 516, 0xfff0)

@@ -20,7 +20,8 @@ uv run --locked python tools/storage_explorer/build.py
 
 The script uses only the Python standard library. It validates hierarchy sums,
 IDs and explicit address bounds and writes the page and four reference downloads
-to `site/public/storage-explorer/watch-pro-2/`. SVG and PNG posters are generated
+to the corresponding `site/public/storage-explorer/watch-pro-2/` and
+`site/public/storage-explorer/watch-pro-3/` directories. SVG and PNG posters are generated
 in the browser. No watch connection, private dump, firmware extraction, network
 request or vendor SDK is required to regenerate the site files. Normal Astro
 builds copy the committed generated files and do not invoke Python.
@@ -89,4 +90,6 @@ WP3 measurements. Never substitute them into the published WP2 reference.
 
 `data.wp3.json` records reviewed WP3 1.0.1.77 XTX partition boundaries and FAT16 geometry plus stock OTA resource inventories. It excludes personal filenames, installed apps, captured usage/free-space totals, device identifiers and raw dump hashes. Physical-device dumps and collection validation were contributed by [ypx13](https://github.com/ypx13). The same standard-library build generates both model routes and all portable reference downloads.
 
-Stock SDFS images were compared byte-for-byte with their captured resource regions before their stock filenames were included. Physical NAND management blocks and OOB were not acquired. The 10 MiB profile difference is not a contiguous free tail. Do not infer app access to the additional `res_f` volume from its capacity.
+Stock SDFS images were compared byte-for-byte with their captured resource regions before their stock filenames were included. Physical NAND management blocks and OOB were not acquired. The 10 MiB profile difference is not a contiguous free tail. Stock WP3 disk setup maps file ID 15 (`res_f`) to `NAND2`; the mount loop exposes `/NAND2:`. Recorder code uses its recording directory and management index, and the useropus service uses `ai_rec.opus`. This is recording capacity, not additional `/NAND:` app space. Code locations and remaining limits are documented in the WP3 storage page; personal recording names and allocations stay excluded.
+
+The WP3 reference also shows the 15 configured binary-record areas inside `dstorage` and its 128 KiB remainder outside that table. Slots are format reservations, not current usage or available files. NVRAM IDs 6, 7 and 8 have distinct factory/factory-writable/user roles; NOR log snapshots, NAND runtime logs and crash storage remain separate. The storage page tracks unresolved consumers and schemas explicitly.

@@ -77,7 +77,7 @@ Names repeated at different offsets are separate entries.
 | `res_a` | 10 | `0x02080000` | `0x03080000` | 16 MiB | UI resources |
 | `res_b` | 11 | `0x03080000` | `0x03180000` | 1 MiB | GNSS patch and UI font |
 | `res_e` | 14 | `0x03180000` | `0x05F80000` | 46 MiB | Exercise animations |
-| `res_f` | 15 | `0x05F80000` | `0x0CD00000` | 109.5 MiB | Additional FAT volume |
+| `res_f` | 15 | `0x05F80000` | `0x0CD00000` | 109.5 MiB | Voice recording filesystem (`/NAND2:`) |
 | `res_g` | 16 | `0x0CD00000` | `0x0D300000` | 6 MiB | Additional resource reservation |
 | `runtimel` | 250 | `0x0D300000` | `0x0D500000` | 2 MiB | Runtime logs |
 | `big_data` | 248 | `0x0D500000` | `0x0D700000` | 2 MiB | Additional data reservation |
@@ -95,10 +95,10 @@ Names repeated at different offsets are separate entries.
 | `fw0_sys` | 4 | `0x00024000` | `0x0036F000` | 3.29297 MiB | Application firmware |
 | `reserved` | 248 | `0x0036F000` | `0x003D3000` | 400 KiB | Reserved system region |
 | `fw0_sdfs` | 5 | `0x003D3000` | `0x003E3000` | 64 KiB | System configuration resources |
-| `nvram_fa` | 6 | `0x003E3000` | `0x003E4000` | 4 KiB | Factory settings reservation |
-| `nvram_fa` | 7 | `0x003E4000` | `0x003E6000` | 8 KiB | Factory settings reservation |
-| `nvram_us` | 8 | `0x003E6000` | `0x003E8000` | 8 KiB | User settings reservation |
-| `logbuf` | 251 | `0x003E8000` | `0x003EC000` | 16 KiB | NOR diagnostics |
+| `nvram_fa` | 6 | `0x003E3000` | `0x003E4000` | 4 KiB | Factory configuration |
+| `nvram_fa` | 7 | `0x003E4000` | `0x003E6000` | 8 KiB | Factory-writable configuration |
+| `nvram_us` | 8 | `0x003E6000` | `0x003E8000` | 8 KiB | User configuration |
+| `logbuf` | 251 | `0x003E8000` | `0x003EC000` | 16 KiB | Panic-log snapshot |
 | `coredump` | 253 | `0x003EC000` | `0x00400000` | 80 KiB | Crash data |
 
 ## Region functions and evidence
@@ -111,7 +111,7 @@ path can recover from every failed update.
 
 #### `fw0_boot`
 
-Primary boot-code reservation. The normal OTA package does not provide this bootloader; its physical recovery behavior is not established by the logical dump.
+Primary boot reservation with an ACTHHTCA header. The normal OTA does not provide it. Its compact format must not be checked with application-only image rules; complete boot-header validation and fallback behavior remain unverified.
 
 #### `fw1_boot`
 
@@ -127,7 +127,7 @@ Second parameter reservation. Its name and table entry establish a reserved role
 
 #### `fw0_rec`
 
-Recovery-code reservation. It is separate from the normal application and is not supplied by this stock OTA package. Recovery on physical hardware is not proven by dump validation.
+Separate recovery reservation, absent from the normal stock OTA. The captured ACTH image has a 512-byte header and 96472-byte payload; both additive checksums pass. This validates captured bytes, not physical recovery.
 
 #### `fw0_sys`
 
@@ -143,14 +143,26 @@ Named NOR reservation. No general file-storage interface or safe reuse has been 
 
 #### `nvram_fa`
 
-Factory configuration reservation. Two entries share this label but have different offsets and file IDs. The complete record schema and redundancy rules are not established.
+The two entries are **distinct NVRAM stores**, not a proven redundant pair.
+Stock setup at `0x1011EDB8` selects IDs 6, 8 and 7 into separate contexts:
+
+| File ID | Region | Stock role | Context |
+| --- | --- | --- | --- |
+| 6 | First `nvram_fa` | Factory configuration | `0x38002378` |
+| 7 | Second `nvram_fa` | Factory-writable configuration | `0x380023B0` |
+| 8 | `nvram_us` | User configuration | `0x380023E8` |
+
+NVRAM is a key/value layer, separate from FAT files and `dstorage` records.
+Complete key schemas, override precedence and every reset path remain
+unclassified. Personal values and secrets are excluded.
 
 #### `nvram_us`
 
-Persistent user-settings reservation. Individual records and secrets are excluded from this reference.
+User NVRAM store, file ID 8, separate from the factory and factory-writable regions above. Keys, values and secrets are excluded.
 
 ### Resource archives
 
+SDFS is the read-only archive format used for firmware resources.
 The following SDFS images are supplied by the stock 1.0.1.77 OTA package.
 Each listed image matches the corresponding captured resource bytes, and its
 archive and file checksums pass. File names in the public Explorer come from
@@ -207,11 +219,98 @@ Single-table FAT16 filesystem with 2 KiB clusters. Live loader storage statistic
 
 #### `res_f`
 
-Single-table FAT16 filesystem with 4 KiB clusters. Volume structure and allocation bounds are verified. Assignment of this volume to every stock feature or a supported app SDK mount is not established. Capacity is not automatically available to apps.
+A **109.5 MiB FAT16 volume used by the stock voice recorder**, mounted at
+`/NAND2:`. It is separate from `udisk`, which backs `/NAND:` and holds app
+packages and the loader. Both volumes use the same NAND chip; neither is an
+additional physical storage device.
+
+Stock 1.0.1.77 code establishes these uses:
+
+| Path | Verified use |
+| --- | --- |
+| `/NAND2:/recording/` | Recording directory. The recorder opens it, creates it if missing, and builds a timestamped output-file path inside it. |
+| `/NAND2:/recording/manage.info` | Recording management index. Stock code reads its records and rewrites them when saving the recording list. |
+| `/NAND2:/ai_rec.opus` | Separate file used by the `useropus` capture/playback service. The filename alone does not establish a transcription service or phone-side behavior. |
+
+The recorder checks the free space on `/NAND2:`, rather than using the
+app-storage free-space figure from `/NAND:`. Recording data, its index and the
+volume's filesystem metadata therefore compete within this reservation.
+
+The supplied physical dump corroborates the recording directory and management
+index. Recording filenames, file contents, index records and captured usage
+counts are private and are not included in the public reference. A large
+rectangle in the Explorer represents capacity; it does **not** mean the volume
+is empty or available for apps.
+
+##### How the mount was identified
+
+The trace uses the unmodified application extracted from the stock 1.0.1.77
+OTA. Its SHA-256 is
+`815a21fc80aa39411d9911a65a6ee09be45498c5482712bf306bc7af908a9a3f`.
+These are firmware addresses, not public APIs; other releases require a new
+trace.
+
+| Stock code location | Evidence |
+| --- | --- |
+| `0x100F5910` | Disk setup looks up NAND file ID 40 for the first disk and file ID 15 for the second. The checked partition table identifies ID 15 as `res_f`. |
+| `0x38001F2C` | Second disk descriptor. Startup data initializes its name to `NAND2`; disk setup fills its offset and size from ID 15 and registers it. |
+| `0x1015810C` | Mount loop pairs the disk-name table at `0x102307C4` with mount paths at `0x102307E0`. The sixth entries are `NAND2` and `/NAND2:`. |
+| `0x100EC8E4` | Recording creation checks/creates `/NAND2:/recording`, constructs a timestamped path and opens an output stream for the recorder. |
+| `0x100ED368`, `0x100ED40C` | Recording index load and save use `/NAND2:/recording/manage.info`. |
+| `0x100E15D4` | Recording free-space check passes `/NAND2:` to the filesystem-space helper at `0x10158214`. |
+| `0x100EC794` | The `useropus` playback path uses `ai_rec.opus` or constructs a recording-file path, depending on its argument. |
+
+This establishes recorder use, not exclusive ownership by every stock feature.
+It does not establish that resizing, deleting or borrowing this volume is safe.
+The current storage-inspection API covers `/NAND:` only. Access to `/NAND2:`
+would need a separately supported API and tests that preserve recorder files
+and its index. No physical recording, deletion, reset or resize was performed
+for this trace.
 
 #### `dstorage`
 
-Persistent device-data reservation used by stock data storage. The full record schema and ownership of every stored field remain unclassified; personal history is excluded.
+A raw **binary object store**, not a filesystem of ordinary files. The stock
+table at `0x1021F4EC` has 15 entries of 36 bytes. Initialization at `0x100B6044`
+resolves file ID 249, checks each area against its partition and scans record
+tags and sequence numbers. Entries declare the offset, area size, slot stride,
+slot count and validation tag. Separate object descriptors declare object size.
+
+The table covers **1.875 MiB**. The remaining **128 KiB** lies outside this
+table; it is not verified free space. Slots are format allocations, not a count
+of remaining records or days. The following offsets are relative to `dstorage`.
+
+| Type | Verified role | Offset | Area bytes | Slot stride | Slots |
+| --- | --- | --- | ---: | ---: | ---: |
+| 0 | Configuration group 0 | `0x0` | 32768 | 16384 | 2 |
+| 1 | Configuration group 1 | `0x8000` | 24576 | 12288 | 2 |
+| 2 | Configuration group 2 | `0xe000` | 8192 | 4096 | 2 |
+| 3 | Heart-rate records | `0x10000` | 143360 | 4096 | 35 |
+| 4 | Blood-oxygen records | `0x33000` | 16384 | 2048 | 8 |
+| 5 | Step records | `0x37000` | 16384 | 2048 | 8 |
+| 6 | Sleep records | `0x3b000` | 28672 | 2048 | 14 |
+| 7 | Motion records | `0x42000` | 65536 | 4096 | 16 |
+| 8 | Exercise heart-rate records | `0x52000` | 249856 | 2048 | 122 |
+| 9 | GPS records | `0x8f000` | 372736 | 2048 | 182 |
+| 10 | Stress records | `0xea000` | 16384 | 2048 | 8 |
+| 11 | Step-delta records | `0xee000` | 16384 | 2048 | 8 |
+| 12 | Schedule records | `0xf2000` | 860160 | 2048 | 420 |
+| 13 | Tracking records | `0x1c4000` | 65536 | 4096 | 16 |
+| 14 | AI coach course records | `0x1d4000` | 49152 | 512 | 96 |
+
+Names are tied to writers or initializers: heart rate (`0x100BAD6C`), blood
+oxygen (`0x100BAE00`), steps (`0x100BAF28`), step deltas (`0x100BAFD4`), exercise
+heart rate (`0x100B96E8`), GPS (`0x100B8900`), stress (`0x100BAE94`), tracking
+(`0x100B8858`) and schedules (`0x100B93F0`). The sleep-header writer at
+`0x100B9818` targets the type 6 object buffer. Types 0–2 are default-backed
+objects used by `data_storage_user_init` at `0x100BB23C`; their full field
+meanings remain unclassified. Type 7 is selected by `motion_write` at
+`0x100BB528`; its store call at `0x100BB5F4` uses type 7.
+`ai_coach_course_write` at `0x100B9358` selects type 14 at `0x100B93AC`.
+AI-coach course records are separate from the `ai_rec.opus` recording file.
+
+These are stock format reservations. Personal record contents, history counts
+and GPS coordinates are excluded. Complete binary schemas, migration, rollover
+under every workload and reset retention are not claimed to be decoded.
 
 #### `big_data`
 
@@ -219,15 +318,15 @@ Named data reservation. Captured bytes were erased; its record format and featur
 
 #### `runtimel`
 
-Persistent runtime diagnostic-log reservation. NAND reads can flush already-dirty log pages; the collector pauses and restores runtime logging with explicit consent.
+NAND runtime-log store, file ID 250. Stock setup opens it separately from NOR logbuf and a RAM channel. NAND reads can flush dirty log pages; the collector pauses/restores logging with explicit consent. Private logs are excluded. Log setup at `0x10159768` opens IDs 251 and 250 separately.
 
 #### `logbuf`
 
-Diagnostic log-buffer reservation. Internal record values are excluded.
+NOR store, file ID 251. A gated startup path copies 16 KiB from SRAM into it as a panic-log snapshot. The log subsystem also opens it as a backend. It is separate from NAND runtimel and the crash store; private log contents are excluded. Stock setup is at `0x101598D8`; the RAM-to-flash copy is at `0x10159920`–`0x10159956`.
 
 #### `coredump`
 
-Reserved crash-dump storage. It may hold memory from a failed run and must be treated as potentially private.
+Crash store, file ID 253, separate from runtime logs. It may contain process memory and personal information. Complete dump-field decoding and physical recovery behavior are not established. Its backend selects ID 253 at `0x10115BBE`.
 
 ### Flash translation layer
 
@@ -237,6 +336,44 @@ logical space does not reveal a complete physical block map. The 10 MiB
 difference is a capacity distinction, not an identified contiguous block range.
 Its exact WP3 internal allocation remains unverified. Do not apply the WP2
 physical-management map to WP3 without an independent physical read.
+
+## How stock features connect to storage
+
+| Interface | Backing region | Use |
+| --- | --- | --- |
+| `/NAND:/...` | `udisk` FAT16 | Writable files; app packages and loader with compatible patches |
+| `/NAND2:/...` | `res_f` FAT16 | Recordings and their management index |
+| `/NAND:A/...`, `:B`, `:C`, `:D`, `:E`, `:K` | `res_a`, `res_b`, `font`, `res_d`, `res_e`, `sdfs_k` | SDFS resource files, fonts, built-in faces, animations and sounds |
+| Binary record API | `dstorage` | Configuration objects, health/GPS history, schedules and tracking |
+| NVRAM API | NOR IDs 6, 7 and 8 | Factory, factory-writable and user configuration |
+| Diagnostic backends | `logbuf`, `runtimel`, `coredump` | NOR snapshot/logging, NAND logs and crash memory |
+
+A path prefix is not another chip. SDFS resource paths and the FAT path
+`/NAND:/` are different interfaces despite sharing the name `NAND`. Free
+clusters on one FAT volume do not increase the other volume's capacity, and
+binary-record areas are not ordinary free files.
+
+File IDs also need storage context and active-partition selection. ID 248
+appears in both NOR `reserved` and NAND `big_data`. It does not identify a
+unique physical range by itself. The disk lookup at `0x100F7CE4` takes storage
+and ID; other partition lookups also apply active-partition selection.
+
+## Remaining unknowns
+
+| Question | Established evidence | Still unresolved |
+| --- | --- | --- |
+| `res_g`, `big_data`, NOR `reserved` | Valid boundaries; each is entirely FF in the supplied capture. No assignment in the checked fixed FAT-disk setup, object-area table or log setup. | Optional, indirect, bootloader and update-driven uses. Absence from these tables does not prove non-use or safe reuse. |
+| Motion and AI-coach course objects | Stock writers identify types 7 and 14; ranges and slot geometry are known. | Complete field schemas and feature lifecycle/phone-side behavior. |
+| Configuration and history | Default-backed objects and several health/GPS writers identified. | Every field, migration, rollover and reset retention. |
+| NVRAM | Separate factory, factory-writable and user stores. | Complete key inventory, override rules and every reset path. |
+| Secondary boot/parameters | Table reservations; both erased in this capture. | Boot selection and fallback semantics. |
+| Recovery | Captured recovery image passes its image checksums. | End-to-end physical recovery and failure handling; full compact boot-header format. |
+| NAND management capacity | 246 MiB logical capacity versus documented 256 MiB main capacity. | Physical mappings, bad-block pools and OOB. These bytes were not captured. |
+
+This is a static trace of stock 1.0.1.77 and a consistent running-device
+capture. It does not claim every feature or failure path was exercised.
+The public reference contains structure and evidence, not personal data or
+inferred free-space promises.
 
 ## Filesystem geometry
 
@@ -258,7 +395,7 @@ table; successful parsing must not be described as agreement between FAT copies.
 The public reference omits the contributor's used/free counts. To measure
 another watch, generate a private preview from its own completed capture or use
 a compatible loader's live storage service. A free cluster in `res_f` does not
-prove that an app can address it through `/NAND:`. Storage-inspection service v1 covers `/NAND:` only; WP3 availability depends
+make it part of `/NAND:`. Its stock mount is `/NAND2:` and its verified use is recording storage. Storage-inspection service v1 covers `/NAND:` only; WP3 availability depends
 on the loader implementation. Older WP3 loaders report the service as unsupported.
 Other-volume free space requires a
 separately verified mount and a suitable API.
@@ -275,18 +412,11 @@ The size map arranges areas by capacity; rectangle positions do not describe
 physical adjacency. The layout covers the verified XTX variant, not every chip
 or firmware revision. Keep different hardware captures separate.
 
-## Captured filesystems
-
-The verified XTX capture contains single-table FAT16 volumes in both `udisk`
-(31 MiB) and `res_f` (109.5 MiB). They use 2 KiB and 4 KiB clusters respectively.
-The offline reader accepts one or two FAT tables; when two exist, they must
-agree. A single table has no redundant copy to compare. Directory chains,
-cluster links and partition bounds are checked before displaying file allocation.
-
-Free space describes that captured filesystem, not factory availability or
-space safe to reclaim for apps. The partition name alone does not establish
-which features own its files. Filenames stay hidden unless `--file-names` is
-explicitly selected. Raw dumps and previews should remain private until reviewed.
+Private capture previews validate the filesystem before displaying file allocation.
+Free space belongs to that captured filesystem; it is not a factory free-space
+measurement or permission to reclaim another region. Filenames remain hidden
+unless `--file-names` is explicitly selected. Review raw dumps and previews for
+personal data before sharing them.
 
 ## NAND identification
 
