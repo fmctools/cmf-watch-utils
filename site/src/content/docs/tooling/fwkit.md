@@ -16,6 +16,13 @@ spaces. Use `uv run fwkit COMMAND --help` for a command’s complete arguments.
 
 ## AOTA container
 
+The observed WP1 11.0.0.57 package stores its nested AOTA and SDFS resources
+without compression. Rebuilds preserve that encoding; compressed WP2/WP3
+partitions retain their existing encoding. The builder refreshes the body CRC
+at header offset `0x18`, covering bytes from `0x400` to the data-end offset at
+`0x14`, excluding any trailing AGPS bytes.
+
+
 | Command | Purpose |
 |---|---|
 | `fwkit info <image>` | Header, entry table, per-entry sizes and CRC status |
@@ -50,6 +57,11 @@ for the distinction between payload, image and partition sizes.
 | `fwkit edit-res <image> <partition> <resfile> <key> <value> <out>` | Replace a string inside an AOTA image |
 | `fwkit edit-pic <image> <partition> <resfile> <index> <png> <out>` | Replace a picture inside an AOTA image |
 
+For WP1 ARGB8888 pictures, `pic-decode` preserves transparency in the PNG,
+and `pic-set` and `edit-pic` preserve it when importing the replacement.
+RGB565 and JPEG pictures remain opaque. Changing a picture codec or model is
+not an automatic part of replacement.
+
 ## STY scene bundles
 
 | Command | Purpose |
@@ -81,6 +93,21 @@ for the distinction between payload, image and partition sizes.
 | `fwkit wf-unpack <file> <dir>` | Header, tree, resources and raw LZ4 blocks |
 | `fwkit wf-set-res <file> <index> <png> -o <out>` | Replace one resource from PNG |
 | `fwkit wf-build <base> <out> --resources <dir>` | Rebuild, replacing `NNN_*.png` |
+
+For the rectangular Watch Pro (first generation), select `--device wp1` when
+rebuilding or replacing a watch-face resource:
+
+```bash
+uv run fwkit wf-build default1.wfc rebuilt.wfc --device wp1
+```
+
+`wf-build` and `wf-set-res` use a 502-pixel resource dimension limit for WP1.
+This accommodates the 410 × 502 images in its stock 11.0.0.57 faces. The default
+remains `wp2`, with a 480-pixel limit; `wp3` retains that limit too. Selecting a
+model does not convert a face to another watch or establish installation
+compatibility. The four bundled WP1 faces were verified offline for checksums,
+resource decoding and byte-identical reconstruction; transfer and on-watch
+rendering remain unverified.
 
 ## app.bin
 

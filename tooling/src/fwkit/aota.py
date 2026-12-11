@@ -99,7 +99,7 @@ def build(hdr: bytearray, xml: bytes, parts: list[tuple[str, bytes]], agps: byte
 
     ``parts`` holds the stored (still compressed/chunked) partition blobs in
     order, excluding ``ota.xml``.  All offsets, sizes and checksums are
-    recomputed; the caller-supplied header fields (0x18, version, board) are
+    recomputed, including the body CRC at 0x18. Version and board fields are
     preserved.
     """
     hdr = bytearray(hdr)
@@ -113,6 +113,7 @@ def build(hdr: bytearray, xml: bytes, parts: list[tuple[str, bytes]], agps: byte
     off = align(len(out), PART_ALIGN)
     out += b"\0" * (off - len(out))
     hdr[0x14:0x18] = struct.pack("<I", off)
+    struct.pack_into("<I", hdr, 0x18, crc32(out[HDR_SIZE:off]))
     out += agps
 
     tbl = bytearray()

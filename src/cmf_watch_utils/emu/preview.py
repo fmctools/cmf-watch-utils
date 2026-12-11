@@ -1,3 +1,4 @@
+import hashlib
 import struct
 
 from fwkit.aota import sum32
@@ -30,3 +31,25 @@ def watch_face_preview(app, rom):
     struct.pack_into("<I", preview, 32, 0xffffffff - sum32(preview[:512]))
     rom[setup_stub:setup_end] = setup_code
     return preview
+
+
+WP1_APP_SHA256 = "c1575158e9c741dffedbf7b4ecdf2372036f0616521d10a5433feb29f8a280f1"
+
+
+def wp1_ui_preview(app):
+    if hashlib.sha256(app).hexdigest() != WP1_APP_SHA256:
+        raise ValueError("WP1 UI preview requires the verified 11.0.0.57 application")
+    size = struct.unpack_from("<I", app, 24)[0]
+    if size > len(app) - 512 or sum32(app[:512]) != 0xffffffff:
+        raise ValueError("Invalid WP1 application header")
+    if (sum32(app[512:512+size]) + struct.unpack_from("<I", app, 28)[0]) & 0xffffffff != 0xffffffff:
+        raise ValueError("Invalid WP1 application body checksum")
+    preview = bytearray(app)
+    for offset, view in ((0x49198, 0x82), (0x491d2, 0x83), (0x4b918, 0x82), (0x7800a, 0x82)):
+        if offset+2 > size+512 or app[offset:offset+2] != bytes((view,0x20)):
+            raise ValueError(f"Unexpected WP1 preview navigation at {offset:#x}")
+        preview[offset] = 16
+    struct.pack_into("<I", preview, 28, 0xffffffff - sum32(preview[512:512+size]))
+    struct.pack_into("<I", preview, 32, 0)
+    struct.pack_into("<I", preview, 32, 0xffffffff - sum32(preview[:512]))
+    return bytes(preview)

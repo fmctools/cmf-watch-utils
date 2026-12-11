@@ -35,7 +35,7 @@ jobs:
             if ! git cat-file -e "$BASE_SHA^{commit}"; then
               git fetch --no-tags --depth=1 origin "$BASE_SHA"
             fi
-            common=(emulator/build.py emulator/hw .github/workflows/emulator-pr.yml)
+            common=(emulator/build.py emulator/hw emulator/wp1 tests/test_wp1_build_integration.py .github/workflows/emulator-pr.yml)
             native_paths=$(git diff --name-only "$BASE_SHA" HEAD -- "${common[@]}" emulator/rom .github/workflows/emulator.yml)
             wasm_paths=$(git diff --name-only "$BASE_SHA" HEAD -- "${common[@]}" emulator/web emulator/tests emulator/smoke_browser.py .github/workflows/emulator-wasm.yml)
             if [[ -z "$native_paths" ]]; then native=false; fi

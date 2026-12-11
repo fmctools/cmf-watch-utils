@@ -172,6 +172,9 @@ def live(args, argv, env, output, version, stock, profile):
 
 
 def run(args, profile):
+    if profile.model.name == "wp1":
+        from .wp1 import run as run_wp1
+        return run_wp1(args, profile)
     model = profile.model
     base, default_nand, nand_id = profile.fixtures(args.fixtures)
     nand = args.nand or default_nand

@@ -1,3 +1,4 @@
+import argparse
 import importlib.util
 from pathlib import Path
 import sys
@@ -7,9 +8,13 @@ root = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("native_build", root / "build.py")
 native = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(native)
-source = Path(sys.argv[1]).resolve()
+parser = argparse.ArgumentParser()
+parser.add_argument("source", type=Path)
+parser.add_argument("--experimental-wp1", action="store_true")
+args = parser.parse_args()
+source = args.source.resolve()
 sdk = native.prepare_sdk(source.parent / "wasm-sdk", "qemu")
-native.integrate(source, sdk, None)
+native.integrate(source, sdk, None, experimental_wp1=args.experimental_wp1)
 rr = source / "accel/tcg/tcg-accel-ops-rr.c"
 text = rr.read_text()
 entry = "static void *rr_cpu_thread_fn(void *arg)\n{"

@@ -6,6 +6,7 @@ import argparse
 import os
 import struct
 import sys
+from pathlib import Path
 
 from . import ajs, aota, sdfs, res, act, sty, picres, png, wfdl
 from .image import Image, verify as verify_image
@@ -29,7 +30,7 @@ def cmd_info(args):
         raw = "-"
         if e.name != "ota.xml":
             try:
-                raw = str(len(aota.unpack_chunks(e.stored(img.data))))
+                raw = str(len(img.decompressed(e.name)))
             except Exception as ex:
                 raw = "ERR:%s" % ex
         print("%-14s %10d %10d %10s  %s" % (e.name, e.off, e.size, raw,
@@ -57,7 +58,7 @@ def cmd_unpack(args):
         with open(os.path.join(pdir, e.name + ".part"), "wb") as f:
             f.write(blob)
         if not args.no_raw:
-            raw = aota.unpack_chunks(blob)
+            raw = img.decompressed(e.name)
             with open(os.path.join(rdir, e.name + ".bin"), "wb") as f:
                 f.write(raw)
     print("unpacked %d entries -> %s" % (len(img.entries), args.outdir))
@@ -325,18 +326,21 @@ def cmd_pic_list(args):
 
 
 def cmd_pic_decode(args):
-    r = picres.parse(open(args.file, "rb").read())
+    r = picres.parse(Path(args.file).read_bytes())
     p = r.get(_key(args.key))
-    rgb = picres.decode(p)
+    alpha = p.type == picres.TYPE_LZ4_ARGB8888
+    pixels = picres.decode_rgba(p) if alpha else picres.decode(p)
     with open(args.out, "wb") as f:
-        f.write(png.encode(p.w, p.h, rgb))
-    print("wrote %s (%dx%d RGB888)" % (args.out, p.w, p.h))
+        f.write(png.encode(p.w, p.h, pixels, alpha=alpha))
+    print("wrote %s (%dx%d %s)" % (args.out, p.w, p.h, "RGBA8888" if alpha else "RGB888"))
 
 
 def cmd_pic_set(args):
-    blob = open(args.file, "rb").read()
-    w, h, rgb = png.decode(open(args.input, "rb").read())
-    out = picres.set_picture(blob, _key(args.key), w, h, rgb)
+    blob = Path(args.file).read_bytes()
+    alpha = picres.parse(blob).get(_key(args.key)).type == picres.TYPE_LZ4_ARGB8888
+    decoder = png.decode_rgba if alpha else png.decode
+    w, h, rgb = decoder(Path(args.input).read_bytes())
+    out = picres.set_picture(blob, _key(args.key), w, h, rgb, rgba=alpha)
     with open(args.out, "wb") as f:
         f.write(out)
     print("wrote %s (%d -> %d bytes, %dx%d)" % (args.out, len(blob), len(out), w, h))
@@ -352,8 +356,11 @@ def cmd_edit_sty_pic(args):
 
 def cmd_edit_pic(args):
     img = Image.open(args.image)
-    w, h, rgb = png.decode(open(args.input, "rb").read())
-    img.edit_picture(args.partition, args.resfile, _key(args.key), w, h, rgb)
+    blob = sdfs.unpack(img.decompressed(args.partition))[args.resfile]
+    alpha = picres.parse(blob).get(_key(args.key)).type == picres.TYPE_LZ4_ARGB8888
+    decoder = png.decode_rgba if alpha else png.decode
+    w, h, rgb = decoder(Path(args.input).read_bytes())
+    img.edit_picture(args.partition, args.resfile, _key(args.key), w, h, rgb, rgba=alpha)
     size = img.save(args.out)
     print("wrote %s (%d bytes, %dx%d)" % (args.out, size, w, h))
 
@@ -432,9 +439,10 @@ def cmd_wf_unpack(args):
     print("unpacked %d resources -> %s" % (len(w.resources), args.outdir))
 
 
-def _build_wf(w):
+def _build_wf(w, device="wp2"):
+    max_dim = {"wp1": 502, "wp2": 480, "wp3": 480}[device]
     try:
-        return w.build()
+        return w.build(max_dim=max_dim)
     except ValueError as e:
         raise SystemExit(str(e))
 
@@ -444,7 +452,7 @@ def cmd_wf_set_res(args):
     w = wfdl.parse(blob)
     w.set_png(int(args.index), open(args.input, "rb").read(), cf=args.cf)
     r = w.resources[int(args.index)]
-    out = _build_wf(w)
+    out = _build_wf(w, getattr(args, "device", "wp2"))
     with open(args.out, "wb") as f:
         f.write(out)
     print("wrote %s (%d -> %d bytes, res %s %dx%d)" % (args.out, len(blob), len(out),
@@ -472,7 +480,7 @@ def cmd_wf_build(args):
             idx = int(m.group(1))
             w.set_png(idx, open(os.path.join(args.resources, fn), "rb").read())
             replaced += 1
-    out = _build_wf(w)
+    out = _build_wf(w, getattr(args, "device", "wp2"))
     with open(args.out, "wb") as f:
         f.write(out)
     print("wrote %s (%d -> %d bytes, name %r, %d resource(s) replaced)"
@@ -706,6 +714,8 @@ def main(argv=None):
     s.add_argument("input")
     s.add_argument("-o", "--out", required=True)
     s.add_argument("--cf", type=int, help="force a format instead of keeping the old one")
+    s.add_argument("--device", choices=("wp1", "wp2", "wp3"), default="wp2",
+                   help="resource dimension limit: WP1 502 px, WP2/WP3 480 px (default: wp2)")
     s.set_defaults(func=cmd_wf_set_res)
 
     s = sub.add_parser("wf-build", help="rebuild a .wfdl, replacing numbered PNGs")
@@ -713,6 +723,8 @@ def main(argv=None):
     s.add_argument("out")
     s.add_argument("--resources", help="directory of NNN_*.png replacements")
     s.add_argument("--name", help="set the dial name (max 15 bytes)")
+    s.add_argument("--device", choices=("wp1", "wp2", "wp3"), default="wp2",
+                   help="resource dimension limit: WP1 502 px, WP2/WP3 480 px (default: wp2)")
     s.set_defaults(func=cmd_wf_build)
 
     args = p.parse_args(argv)

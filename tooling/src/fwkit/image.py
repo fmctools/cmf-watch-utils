@@ -36,7 +36,10 @@ class Image:
         raise KeyError(name)
 
     def decompressed(self, name: str) -> bytes:
-        return aota.unpack_chunks(self.stored(name))
+        blob = self.stored(name)
+        if blob.startswith((b"AOTA", sdfs.MAGIC)):
+            return blob
+        return aota.unpack_chunks(blob)
 
     def part_info(self, name: str) -> dict:
         return aota.xml_get(self.xml, name)
@@ -48,7 +51,13 @@ class Image:
 
     def set_decompressed(self, name: str, data: bytes) -> None:
         chunk = TEMP_CHUNK if name == "TEMP.bin" else aota.CHUNK_RES
-        self.set_stored(name, aota.pack_chunks(data, chunk))
+        original = next(e.stored(self.data) for e in self.entries if e.name == name)
+        if original.startswith((b"AOTA", sdfs.MAGIC)):
+            if data[:4] != original[:4]:
+                raise ValueError("Replacement partition format differs from original")
+            self.set_stored(name, data)
+        else:
+            self.set_stored(name, aota.pack_chunks(data, chunk))
 
     def edit_sdfs(self, partition: str, filename: str, data: bytes) -> None:
         img = self.decompressed(partition)
@@ -69,11 +78,11 @@ class Image:
                        sty.set_pic_index(blob, node_id, pic_index,
                                          from_pic=from_pic, all_matches=all_matches))
 
-    def edit_picture(self, partition: str, resfile: str, key, w: int, h: int, rgb: bytes) -> None:
+    def edit_picture(self, partition: str, resfile: str, key, w: int, h: int, rgb: bytes, *, rgba: bool = False) -> None:
         from . import picres, sdfs
         img = self.decompressed(partition)
         blob = sdfs.unpack(img)[resfile]
-        self.edit_sdfs(partition, resfile, picres.set_picture(blob, key, w, h, rgb))
+        self.edit_sdfs(partition, resfile, picres.set_picture(blob, key, w, h, rgb, rgba=rgba))
 
     def app_image(self) -> bytes:
         """The raw app.bin extracted from the nested AOTA inside TEMP.bin."""
@@ -120,7 +129,7 @@ class Image:
                     "checksum": aota.crc32(blob),
                 }})
             else:
-                raw = aota.unpack_chunks(blob)
+                raw = self.decompressed(name)
                 xml = aota.xml_set(xml, {name: {
                     "file_size": len(blob),
                     "orig_size": len(raw),

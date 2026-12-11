@@ -223,3 +223,70 @@ The browser stores both images in one IndexedDB transaction, keyed by model and 
 the initial firmware and resources. Concurrent saves reject an out-of-date writer. Do not
 replace this with saving the initial MEMFS NAND file: the runtime consumes and unlinks that
 file on boot, and subsequent flash writes occur in the modeled NAND array.
+
+
+## Local experimental Watch Pro profile
+
+Watch Pro uses a separate 410 × 502 machine and browser page. It is opt-in;
+normal WP2/WP3 builds and published routes are unchanged. Its current stock
+boundary is language selection and pairing. Normal companion onboarding,
+launcher and App Loader operation are not established. No pairing flags are
+changed by the browser integration.
+
+Use a fresh checkout of the same pinned qemu-wasm revision as the existing
+browser workflow (`0ef7b4e2814b231705d8371dd7997f5b72e70baf`). Prepare a new source
+and build directory, with the existing Linux/container Emscripten prerequisites:
+
+```sh
+python emulator/web/prepare.py /path/to/wasm-source --experimental-wp1
+docker build -t cmf-wp1-wasm-builder:local /path/to/wasm-source
+docker run --name cmf-wp1-wasm-local -v /path/to/wasm-source:/qemu -v /path/to/cmf-watch-utils/emulator/web:/recipe:ro cmf-wp1-wasm-builder:local bash /recipe/build.sh --experimental-wp1
+```
+
+Collect `/build/qemu-system-arm`, `/build/qemu-system-arm.wasm`,
+`/build/qemu-system-arm.worker.js` and `/build/build-profile.json` from that
+local container into a new local runtime directory. The profile marker is
+required; an existing WP2 runtime cannot stand in for a WP1 build. These commands
+build locally and do not publish or trigger GitHub jobs. A native Windows
+Emscripten installation alone does not supply the container recipe's cross-built
+dependencies; native Windows cross-build compatibility has not been established.
+
+Prepare the compatibility ROM and synthetic NOR with the WP1 tools. Stage local
+fixtures outside the repository (the application must match that NOR):
+
+```text
+python emulator/web/stage-wp1.py --nor /private/wp1/nor.bin --app /private/wp1/app.bin --rom /private/wp1/probe-rom.bin --runtime /private/wp1-wasm --output /private/wp1-web
+python emulator/web/serve.py /private/wp1-web
+```
+
+Open `http://127.0.0.1:8090/emulator/watch-pro/`. Omitting `--runtime` can stage
+and inspect the page, but Start will explain the missing runtime. The browser
+checks each local fixture's recorded size and SHA-256 before boot. Model choice
+does not imply firmware compatibility. Other model links need their own staged
+sibling pages.
+
+The side button supports pointer press/release and Space when it or the display
+is focused. The display accepts rectangular touch coordinates and swipe input;
+there is no crown. Controls expose only machine-supported raw acceleration,
+battery/charger, ADC, optical, GPS and synthetic microphone inputs. Optical raw
+samples are not heart-rate/oxygen values. The browser does not access the host
+microphone. Browser audio playback is not integrated for this profile.
+
+The opt-in native bridge uses `QEMU_WP1_FRAME` (RGB888 P6, 410 × 502),
+`QEMU_WP1_INPUT` (append-only newline commands), and optional `QEMU_WP1_UART_LOG`.
+Input commands are `touch X Y DOWN`, `button DOWN`, and `sensor PROPERTY INTEGER`.
+They reuse the machine's touch/button handlers and bounded QOM setters. Partial
+lines wait; oversized/malformed lines are discarded without blocking later
+commands. An adjacent `.ack` file records consumption so the browser can compact
+fully consumed input safely. The UART bridge requires a 64 KiB ringbuf chardev
+named `wp1-web-uart`; the exported log retains at most 100,000 bytes.
+
+Firmware-free bridge validation, using a fresh native experimental build:
+
+```text
+python -m unittest discover -s tests -p test_wp1_web_bridge.py -v
+```
+
+Set `CMF_WP1_QEMU` to that build first, with its runtime libraries on PATH. These
+checks prove the native bridge and register behavior, not Wasm compilation or a
+stock browser boot.

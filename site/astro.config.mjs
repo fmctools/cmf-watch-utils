@@ -81,6 +81,10 @@ export default defineConfig({
           ],
         },
         {
+          label: 'CMF Watch Pro',
+          items: [{ label: 'Research status', slug: 'devices/cmf-watch-pro' }],
+        },
+        {
           label: 'CMF Watch Pro 2',
           items: [
             {

@@ -326,6 +326,9 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if getattr(args, "profile", None) == "wp1-stock":
+            image.require(args.command == "emu" and args.emu_command in ("run", "doctor"),
+                          "WP1 currently supports packaged run and doctor only; other workflows remain unverified")
         return args.handler(args) or 0
     except KeyboardInterrupt:
         return 130
