@@ -89,6 +89,35 @@ class WebBridge(unittest.TestCase):
         values = [self.read(0x40048014) for _ in range(5)]
         return values[0], ((values[1] & 15) << 8) | values[2], (values[3] << 8) | values[4]
 
+    def test_direct_display_alpha_is_clipped_to_overlap(self):
+        base=0x4006c000
+        header=b"P6\n410 502\n255\n"
+        self.write(0x4006402c,0x10000000)
+        for command,value in [(0x11,0),(0x29,0),(0x51,255),(0x2a,44<<16|45),(0x2b,1)]:
+            self.write(0x40064034,command<<8);self.write(0x40064020,value)
+        for off,value in [(0,0xcc104000),(0x10,0x10001),(0x100,0),(0x104,0x10001),
+                          (0x108,0x18001000),(0x10c,4),(0x200,1),(0x204,0),
+                          (0x208,0x18002000),(0x20c,2),(0x300,0x80000080),
+                          (0x304,1),(0x308,0)]:self.write(base+off,value)
+        self.write(0x18001000,0x001f001f);self.write(0x18001004,0x001f001f)
+        self.write(0x18002000,0xf800)
+        self.write(0x40064008,501<<16|409)
+        self.write(0x4001c208,0xffffffff)
+        self.write(0x4006402c,0x80000404)
+        self.assertTrue(self.read(0x4006402c)&0x80000000)
+        self.write(base+0x20,1)
+        self.assertFalse(self.read(0x4006402c)&0x80000000)
+        expected=bytes((0,0,255,131,0,123))
+        self.wait(lambda:self.frame.read_bytes()[len(header):len(header)+6]==expected)
+        self.assertEqual(self.frame.read_bytes()[len(header)+410*3:len(header)+410*3+6],bytes((0,0,255,0,0,255)))
+        self.assertTrue(self.read(base+0x30c)&(1<<31))
+        self.write(base+0x30c,1<<31)
+        self.write(base+0x20,1)
+        self.assertFalse(self.read(base+0x30c)&(1<<31))
+        self.write(0x4006402c,0x80000404)
+        self.assertFalse(self.read(0x4006402c)&0x80000000)
+        self.assertTrue(self.read(base+0x30c)&(1<<31))
+
     def test_queued_touch_down_and_up_are_separate_ticks(self):
         self.send('touch 80 120 0\n')
         self.send('touch 80 120 1\ntouch 80 120 0\n',complete=False)

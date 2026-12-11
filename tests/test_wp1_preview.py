@@ -12,8 +12,8 @@ class WP1Preview(unittest.TestCase):
         data=bytearray(0x80000)
         data[:8]=b"ACTHACTH"
         struct.pack_into("<I",data,24,len(data)-512)
-        for offset,view in ((0x49198,0x82),(0x491d2,0x83),(0x4b918,0x82),(0x7800a,0x82)):
-            data[offset:offset+2]=bytes((view,32))
+        for offset, original in ((0x49196,"45d1"),(0x491d0,"2dd1"),(0x4b90a,"13b1"),(0x78002,"3fb9")):
+            data[offset:offset+2]=bytes.fromhex(original)
         struct.pack_into("<I",data,28,0xffffffff-sum32(data[512:]))
         struct.pack_into("<I",data,32,0xffffffff-sum32(data[:512]))
         return bytes(data)
@@ -28,8 +28,9 @@ class WP1Preview(unittest.TestCase):
         self.assertEqual(len(result),len(data))
         self.assertEqual(sum32(result[:512]),0xffffffff)
         self.assertEqual((sum32(result[512:])+struct.unpack_from("<I",result,28)[0])&0xffffffff,0xffffffff)
-        for offset in (0x49198,0x491d2,0x4b918,0x7800a):self.assertEqual(result[offset:offset+2],b"\x10\x20")
-        allowed=set(range(28,36))|{0x49198,0x491d2,0x4b918,0x7800a}
+        patches={0x49196:"45e0",0x491d0:"2de0",0x4b90a:"00bf",0x78002:"07e0"}
+        for offset, value in patches.items():self.assertEqual(result[offset:offset+2],bytes.fromhex(value))
+        allowed=set(range(28,36))|{i for offset in patches for i in range(offset,offset+2)}
         self.assertTrue(all(a==b or i in allowed for i,(a,b) in enumerate(zip(data,result))))
 
     def test_unknown_image_is_rejected(self):

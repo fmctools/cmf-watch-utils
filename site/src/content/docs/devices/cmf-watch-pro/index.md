@@ -74,8 +74,11 @@ sleep, after which a normal touch confirms the language. A local simulated
 Bluetooth connection discovers 11 GATT services and 25 characteristics and
 reads standard device information.
 
-These results do not establish normal pairing, a working stock launcher,
-physical radio behavior or complete emulation. The stock accelerometer
+These results do not establish normal companion pairing, physical radio
+behavior or complete emulation. The optional UI preview enters the stock
+launcher cache without completing Bluetooth pairing. Stock watch-face swipes
+use this cache to access neighboring screens; opening the clock view alone
+does not initialize that navigation. The stock accelerometer
 initialization and repeating DMA reads run against a simulated STK8321 with
 adjustable acceleration. Battery voltage is also adjustable; the stock driver
 still applies its own filtering and saved estimate.
@@ -109,12 +112,36 @@ The experimental model is not yet a supported desktop or browser profile.
 The repository contains an opt-in build path in `emulator/wp1/README.md`;
 normal emulator builds do not include it.
 
+## Flash capacity in the stock firmware
+
+Firmware 11.0.0.57 configures one `spi_flash` NOR device with **32 MiB**
+(33,554,432 bytes). The device entry at `0x10149bc0` points to its configuration
+at `0x10153f6c`:
+
+| Field | Value |
+|---|---|
+| Page count | 8,192 |
+| Bytes per page | 4,096 |
+| Configured chip size | `0x02000000` (32 MiB) |
+| Erase-page size | 4,096 bytes |
+
+These values are read from the pinned stock application, not inferred from
+its download size or the emulator. No NAND device is registered in that
+firmware's device table. Shared OTA code contains `spinand` and `/NAND:` strings;
+those strings alone do not establish that the board has NAND.
+
+This verifies the firmware configuration. Physical chip identity, capacity and
+any board variants still require a read-only chip-ID check or inspected hardware.
+The emulator's `0x1940ef` response is synthetic and cannot verify the watch's
+manufacturer. A physical NAND capacity of zero has not been independently proven.
+
 ## Storage and recovery limits
 
 The OTA package does not contain the physical bootloader or a complete physical
 storage map. The development emulator uses a synthetic NOR layout to place the
-supplied stock resources. Its capacity, partition reservations and recovery
-behavior must not be treated as measurements of a real WP1.
+supplied stock resources. Its 32 MiB capacity matches the stock firmware configuration above, but its
+partition reservations and recovery behavior are synthetic and must not be
+treated as measurements of a real WP1.
 
 An optional synthetic writable partition allows stock firmware to format and
 mount `/NOR:`. A virtual 4 MiB example passed file creation, synchronization,

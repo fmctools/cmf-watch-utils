@@ -73,7 +73,7 @@ struct WP1Probe {
     QEMUTimer *bt_rx_timer;
     qemu_irq bt_irq;
     int64_t rtc_epoch, pmu_epoch;
-    bool panel_on, panel_sleep, power_key;
+    bool panel_on, panel_sleep, power_key, de_display_pending;
     uint8_t panel_brightness, panel_page;
     uint8_t stk_regs[256];
     WP1VC9202 vc;
@@ -391,6 +391,17 @@ static bool wp1_de_ram(uint32_t addr, uint64_t bytes)
            (addr >= 0x18000000 && end <= 0x18800000) ||
            (addr >= 0x1c000000 && end <= 0x1c800000);
 }
+static void wp1_de_display_complete(WP1Probe *s)
+{
+    uint32_t lcd = s->regs[0x6402c/4];
+    if (!s->de_display_pending || ((lcd >> 10) & 3) != 1 || !(lcd & 0x80000000u)) return;
+    s->de_display_pending = false;
+    s->regs[0x6402c/4] &= ~0x80000000u;
+    s->regs[0x64048/4] |= 8;
+    s->regs[0x6c30c/4] |= 1u << 31;
+    qemu_set_irq(s->lcd_irq, !!(lcd & 0x40000000));
+    qemu_set_irq(s->de_irq, !!(s->regs[0x6c00c/4] & s->regs[0x6c30c/4]));
+}
 static bool wp1_de_display565(WP1Probe *s)
 {
     uint32_t *r = &s->regs[0x6c000 / 4];
@@ -398,7 +409,12 @@ static bool wp1_de_display565(WP1Probe *s)
     unsigned w = (r[4] & 65535) + 1, h = (r[4] >> 16) + 1;
     unsigned x0 = s->panel_x0 >= 44 ? s->panel_x0 - 44 : 65535;
     unsigned y0 = s->panel_y0;
-    if ((ctl & ~0xc0000003u) != 0x0c104000 || r[0x300/4] ||
+    uint32_t alpha = r[0x300/4];
+    unsigned ax = r[0x304/4] & 65535, ay = r[0x304/4] >> 16;
+    unsigned aw = (r[0x308/4] & 65535) + 1, ah = (r[0x308/4] >> 16) + 1;
+    if ((alpha & ~255u) != 0 && (alpha & ~255u) != 0x80000000u) return false;
+    if ((alpha & 0x80000000u) && (ax + aw > w || ay + ah > h)) return false;
+    if ((ctl & ~0xc0000003u) != 0x0c104000 ||
         w > 410 || h > 502 || x0 + w > 410 || y0 + h > 502) return false;
     uint32_t src[2], pitch[2]; unsigned lx[2], ly[2], lw[2], lh[2];
     for (unsigned i = 0; i < 2; i++) {
@@ -419,20 +435,27 @@ static bool wp1_de_display565(WP1Probe *s)
             if (address_space_read(&address_space_memory, src[i]+y*pitch[i], MEMTXATTRS_UNSPECIFIED, row, lw[i]*2) != MEMTX_OK) return false;
             for (unsigned x = 0; x < lw[i]; x++) {
                 unsigned c = lduw_le_p(row+x*2);
+                unsigned xx = lx[i] + x, yy = ly[i] + y;
+                if (i == 1 && (alpha & 0x80000000u) && xx >= ax && xx < ax+aw && yy >= ay && yy < ay+ah &&
+                    xx >= lx[0] && xx < lx[0]+lw[0] && yy >= ly[0] && yy < ly[0]+lh[0]) {
+                    uint32_t bg = s->framebuffer[(y0+yy)*410+x0+xx];
+                    unsigned a = alpha & 255;
+                    unsigned br = (((bg>>16)&255)*31+127)/255;
+                    unsigned bgc = (((bg>>8)&255)*63+127)/255;
+                    unsigned bb = ((bg&255)*31+127)/255;
+                    unsigned rr = (br*(255-a)+((c>>11)&31)*a+127)/255;
+                    unsigned gg = (bgc*(255-a)+((c>>5)&63)*a+127)/255;
+                    unsigned blue = (bb*(255-a)+(c&31)*a+127)/255;
+                    c = rr<<11 | gg<<5 | blue;
+                }
                 s->framebuffer[(y0+ly[i]+y)*410+x0+lx[i]+x] =
                     (((c>>11)*255/31)<<16) | ((((c>>5)&63)*255/63)<<8) | ((c&31)*255/31);
             }
         }
     }
     wp1_panel_present(s);
-    uint32_t lcd = s->regs[0x6402c/4];
-    if (((lcd >> 10) & 3) == 1) {
-        s->regs[0x6402c/4] &= ~0x80000000u;
-        s->regs[0x64048/4] |= 8;
-        qemu_set_irq(s->lcd_irq, !!(lcd & 0x40000000));
-    }
-    r[0x30c/4] |= 1u<<31;
-    qemu_set_irq(s->de_irq, !!(r[3]&r[0x30c/4]));
+    s->de_display_pending = true;
+    wp1_de_display_complete(s);
     return true;
 }
 static bool wp1_de_blend565(WP1Probe *s)
@@ -1266,6 +1289,11 @@ static void wp1_soc_write(void *opaque, hwaddr offset, uint64_t value, unsigned 
     }
     if (offset == 0x64048) { s->regs[offset/4] &= ~value; qemu_set_irq(s->lcd_irq, !!(s->regs[offset/4] & 8)); return; }
     if (offset == 0x6402c && (value & 0x80000000)) {
+        if (((value >> 10) & 3) == 1) {
+            s->regs[offset/4] = value;
+            wp1_de_display_complete(s);
+            return;
+        }
         unsigned w = (s->regs[0x64008/4] & 65535)+1, h = (s->regs[0x64008/4] >> 16)+1;
         uint32_t src = s->regs[0x1c208/4], ctl = s->regs[0x1c200/4];
         unsigned pitch = (ctl & 0x1000000) ? s->regs[0x1cc08/4] : w*2;
@@ -1606,7 +1634,7 @@ static void wp1_probe_reset(void *opaque)
     s->touch_regs[0xa8]=0x11; s->touch_regs[0xa9]=3; s->touch_reg=0;
     s->spi_selected = false; s->spi_four_byte = false; s->spi_asleep = false;
     s->power_key = false; qemu_set_irq(s->pmu_irq,0);
-    s->panel_on = s->panel_sleep = false;
+    s->panel_on = s->panel_sleep = s->de_display_pending = false;
     s->panel_page = 0; s->panel_brightness = 255;
     memset(s->panel_pixels, 0, sizeof(s->panel_pixels));
     for (unsigned i=0;i<2;i++) { qemu_set_irq(s->i2c_irq[i],0); qemu_set_irq(s->i2cmt_irq[i],0); }

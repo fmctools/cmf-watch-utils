@@ -267,10 +267,22 @@ sibling pages.
 
 The side button supports pointer press/release and Space when it or the display
 is focused. The display accepts rectangular touch coordinates and swipe input;
-there is no crown. Controls expose only machine-supported raw acceleration,
-battery/charger, ADC, optical, GPS and synthetic microphone inputs. Optical raw
-samples are not heart-rate/oxygen values. The browser does not access the host
-microphone. Browser audio playback is not integrated for this profile.
+there is no crown. The page uses the same template, layout, settings sections,
+notification area and log panels as Watch Pro 2 and Watch 3 Pro. Its controls
+cover brightness, frame visibility, battery voltage, charging, orientation and
+GPS coordinates. Orientation uses the shared 3D model and milligravity inputs;
+GPS uses decimal degrees. Original Nothing X frames for Dark Grey, Ash Grey,
+Silver and Orange are copied from the artwork inventory automatically, with
+SHA-256 checks. Alternatively, use `--frames-dir` with `dark-grey.png`,
+`ash-grey.png`, `silver.png` and `orange.png`. All three watches share the frame
+loader, color selector and per-color artwork overrides. Framed screenshots
+include the selected artwork at its original resolution.
+
+Unverified optical measurement, ambient-light, audio,
+app installation and watch-face upload controls are hidden. Low-level ADC and
+raw optical properties remain available to automated machine tests, not as
+browser settings. Battery voltage is shown in volts; a percentage mapping has
+not been verified for this profile.
 
 The opt-in native bridge uses `QEMU_WP1_FRAME` (RGB888 P6, 410 × 502),
 `QEMU_WP1_INPUT` (append-only newline commands), and optional `QEMU_WP1_UART_LOG`.

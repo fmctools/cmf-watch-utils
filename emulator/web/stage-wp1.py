@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+from page import render_page
 
 parser = argparse.ArgumentParser(description="Stage a local experimental WP1 browser session")
 parser.add_argument("--nor", type=Path, required=True)
@@ -10,6 +11,7 @@ parser.add_argument("--app", type=Path, required=True)
 parser.add_argument("--rom", type=Path, required=True)
 parser.add_argument("--runtime", type=Path, help="Fresh WP1-enabled Wasm build output")
 parser.add_argument("--output", type=Path, required=True)
+parser.add_argument("--frames-dir", type=Path, help="WP1 dark-grey.png, ash-grey.png, silver.png and orange.png frame artwork")
 args = parser.parse_args()
 files = {"nor.bin": args.nor, "app.bin": args.app, "probe-rom.bin": args.rom}
 if args.nor.stat().st_size != 32 * 1024**2 or args.rom.stat().st_size != 65536:
@@ -25,11 +27,41 @@ if args.runtime:
         if not (args.runtime / name).is_file():
             parser.error(f"Missing runtime file: {name}")
 web = Path(__file__).resolve().parent
+frame_sources = {}
+frame_colors = {"01": "dark-grey", "07": "ash-grey", "02": "silver", "05": "orange"}
+if args.frames_dir:
+    for color in frame_colors.values():
+        source = args.frames_dir / f"{color}.png"
+        if not source.is_file():
+            parser.error(f"--frames-dir is missing {source.name}")
+        frame_sources[color] = source
+else:
+    inventory = web.parents[1] / "site/public/reference/artwork"
+    manifest = inventory / "inventory.json"
+    if manifest.is_file():
+        for item in json.loads(manifest.read_text(encoding="utf-8")):
+            if item["model"] != "Watch Pro" or item["colorId"] not in frame_colors:
+                continue
+            record = item["views"]["globalImageUrl"]
+            source = inventory / record["file"]
+            if not source.resolve().is_relative_to(inventory.resolve()):
+                parser.error("Artwork path is outside the inventory")
+            if hashlib.sha256(source.read_bytes()).hexdigest() != record["sha256"]:
+                parser.error(f"Artwork integrity check failed: {source.name}")
+            frame_sources[frame_colors[item["colorId"]]] = source
+if frame_sources and len(frame_sources) != len(frame_colors):
+    parser.error("The WP1 artwork inventory is incomplete; provide --frames-dir with all four colors")
 args.output.mkdir(parents=True, exist_ok=False)
 page = args.output / "emulator/watch-pro"
 page.mkdir(parents=True)
-for name in ("wp1.html", "wp1.mjs", "wp1.css", "style.css", "favicon.svg"):
-    shutil.copyfile(web / name, page / ("index.html" if name == "wp1.html" else name))
+(page / "index.html").write_text(render_page("wp1-stock", ("data-frames-ready",) if frame_sources else (), model_selector=True), encoding="utf-8")
+for name in ("wp1.mjs", "wp1.css", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs"):
+    shutil.copyfile(web / name, page / name)
+if frame_sources:
+    frames = page / "frames"
+    frames.mkdir()
+    for color, source in frame_sources.items():
+        shutil.copyfile(source, frames / f"{color}.png")
 fixtures = page / "fixtures"
 fixtures.mkdir()
 manifest = {"profile": "wp1-experimental-onboarding", "machine": "wp1-startup-probe", "files": {}}

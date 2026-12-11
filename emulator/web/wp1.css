@@ -1,11 +1,7 @@
-body[data-model="wp1"] .case { aspect-ratio: 410 / 502; border-radius: 36px; }
-body[data-model="wp1"] .bezel { aspect-ratio: 410 / 502; border-radius: 30px; overflow: hidden; }
-body[data-model="wp1"] canvas { width: 100%; border-radius: 0; }
-.wp1-controls { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 12px; }
-#sensor-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-#sensor-fields label { display: grid; gap: 4px; }
-#log { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-
-body[data-model="wp1"] .device-card { grid-template-rows: auto; grid-template-columns: minmax(0, 1fr) 112px; }
-body[data-model="wp1"] canvas:focus-visible { outline-offset: -4px; }
-@media (max-width: 480px) { body[data-model="wp1"] .device-card { grid-template-columns: 1fr; } .wp1-controls { flex-direction: row; flex-wrap: wrap; } }
+body[data-model="wp1"] .case,
+body[data-model="wp1"] .bezel { aspect-ratio: 410 / 502; border-radius: 28px; }
+body[data-model="wp1"] #panel { border-radius: 22px; }
+body[data-model="wp1"] .case[data-frame] { --bezel-width: 44.9%; --bezel-center: 50.35%; --screen-width: 94%; }
+body[data-model="wp1"] .case[data-frame]:not(.frameless) { aspect-ratio: 1; }
+body[data-model="wp1"] .case[data-frame]:not(.frameless) .bezel { left: 50.175%; border-radius: 25% / 20.4%; }
+body[data-model="wp1"] .case[data-frame]:not(.frameless) #panel { border-radius: 25% / 20.4%; }

@@ -45,10 +45,15 @@ def wp1_ui_preview(app):
     if (sum32(app[512:512+size]) + struct.unpack_from("<I", app, 28)[0]) & 0xffffffff != 0xffffffff:
         raise ValueError("Invalid WP1 application body checksum")
     preview = bytearray(app)
-    for offset, view in ((0x49198, 0x82), (0x491d2, 0x83), (0x4b918, 0x82), (0x7800a, 0x82)):
-        if offset+2 > size+512 or app[offset:offset+2] != bytes((view,0x20)):
+    for offset, expected, replacement in (
+        (0x49196, bytes.fromhex("45d1"), bytes.fromhex("45e0")),
+        (0x491d0, bytes.fromhex("2dd1"), bytes.fromhex("2de0")),
+        (0x4b90a, bytes.fromhex("13b1"), bytes.fromhex("00bf")),
+        (0x78002, bytes.fromhex("3fb9"), bytes.fromhex("07e0")),
+    ):
+        if offset+2 > size+512 or app[offset:offset+2] != expected:
             raise ValueError(f"Unexpected WP1 preview navigation at {offset:#x}")
-        preview[offset] = 16
+        preview[offset:offset+2] = replacement
     struct.pack_into("<I", preview, 28, 0xffffffff - sum32(preview[512:512+size]))
     struct.pack_into("<I", preview, 32, 0)
     struct.pack_into("<I", preview, 32, 0xffffffff - sum32(preview[:512]))

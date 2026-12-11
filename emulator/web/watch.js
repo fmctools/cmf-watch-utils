@@ -1,3 +1,4 @@
+import {setupFrame} from './frame.mjs';
 import {cachedFetch, preferences, saveBootDraft, takeBootDraft} from './persistence.mjs';
 import {lockBootControls, captureBootFiles, restoreBootFiles} from './boot-controls.mjs';
 import {setupStorage, restoreSettings} from './storage-controls.mjs';
@@ -40,7 +41,6 @@ if (modelToggle) {
 }
 const stockFiles = $('stock-files');
 const frameFile = $('frame-file');
-const frameOverrides = new Map();
 const bootPreset = $('boot-preset');
 function updateLink(values) {
   const url = new URL(location.href);
@@ -568,41 +568,7 @@ function render() {
 }
 const frameColor = $('frame-color');
 const frameCase = $('case');
-let frameUrl;
-let frameImage;
-function loadFrame() {
-  const color = frameColor.value;
-  frameCase.dataset.color = color;
-  if (frameUrl) URL.revokeObjectURL(frameUrl);
-  frameImage = undefined;
-  const file = frameOverrides.get(color);
-  const label = frameFile.parentElement.querySelector('.file-name');
-  label.textContent = file?.name || 'Select file';
-  label.title = file?.name || '';
-  frameFile.closest('.file-row').querySelector('.clear-file').hidden = !file;
-  frameUrl = file ? URL.createObjectURL(file) : undefined;
-  if (hosted && !bundledStock && !frameUrl) {
-    delete frameCase.dataset.frame;
-    return;
-  }
-  const source = frameUrl;
-  const image = new Image();
-  image.onload = () => {
-    if (frameColor.value !== color || frameUrl !== source) return;
-    frameImage = image;
-    frameCase.dataset.frame = color;
-    frameCase.style.setProperty('--frame-image', `url("${image.src}")`);
-  };
-  image.onerror = () => {
-    if (frameColor.value === color && frameUrl === source) delete frameCase.dataset.frame;
-  };
-  const format = frameColor.selectedOptions[0].dataset.format || 'png';
-  image.src = source || new URL(`./frames/${color}.${format}`, import.meta.url).href;
-}
-frameColor.addEventListener('change', () => {
-  frameFile.value = '';
-  loadFrame();
-});
+const frame = setupFrame({allowBuiltIn: !hosted || bundledStock});
 function updateBootOptions() {
   const preset = bootPreset.value;
   const stock = preset === 'stock';
@@ -632,7 +598,7 @@ function updateBootOptions() {
     $('image-error').textContent = '';
     if (bootInProgress) status('Selection changed. Choose Apply and restart to use it.', false, 'notice');
   };
-  loadFrame();
+  frame.load();
 }
 $('show-frame').onchange=event=>$('case').classList.toggle('frameless',!event.target.checked);
 const device = document.querySelector('.device-card');
@@ -738,9 +704,7 @@ for (const picker of document.querySelectorAll('.file-row .file-control input'))
     if (picker.id === 'face-file') updateLink({watchface: null});
     const file = picker.files[0];
     if (picker === frameFile) {
-      if (file) frameOverrides.set(frameColor.value, file);
-      else frameOverrides.delete(frameColor.value);
-      loadFrame();
+      frame.setFile(file);
       return;
     }
     const names = [...picker.files].map(item => item.name);
@@ -1034,7 +998,7 @@ $('capture').onclick = () => {
   if (!frames) return;
   const includeFrame = $('capture-frame').checked;
   const snapshot = document.createElement('canvas');
-  const artwork = includeFrame && frameImage;
+  const artwork = includeFrame && frame.image;
   const size = includeFrame ? 1024 : panel.width;
   snapshot.width = snapshot.height = size;
   const draw = snapshot.getContext('2d');

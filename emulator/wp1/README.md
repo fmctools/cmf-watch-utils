@@ -44,8 +44,9 @@ python emulator/wp1/prepare.py --image /path/to/stock-wp1.bin --output build/wp1
 
 `prepare.py` accepts only the reference package SHA-256 documented in the WP1
 device page. It creates `nor.bin`, `app.bin` and `layout.json`. The 32 MiB NOR
-layout is synthetic; it does not establish the physical chip capacity, bootloader
-contents or partition reservations. Resource payloads remain unchanged. No
+capacity matches the stock firmware configuration (8,192 pages of 4 KiB at
+application address 0x10153f6c). The partition layout remains synthetic; it does
+not establish physical chip identity, bootloader contents or partition reservations. Resource payloads remain unchanged. No
 Bluetooth or physical device operations occur in either command.
 
 The ROM builder records source hashes in `probe-rom-manifest.json`. It uses
@@ -210,3 +211,19 @@ errors. The first capture begins 11 samples before the aligned reference.
 The guest still logs a processor-pool initialization warning; processing effects,
 arbitrary ACT clips, physical speaker fidelity and four-hour Aging completion
 remain unverified. The default microphone input remains silence.
+
+## UI preview navigation
+
+The packaged `--watch-face-preview` mode changes four guarded UI-routing
+instructions in the pinned application and rebuilds both ACTH checksums. It
+enters the stock launcher cache instead of pushing the clock as a standalone
+view. The cache owns the adjacent Quick Settings, notifications and widget
+screens. Bluetooth authentication and pairing records are not changed.
+
+The renderer supports RGB565 coverage blending in direct-display composition.
+LCD starts that select the display engine wait for its pixels; stale DMA
+registers are not consumed for that source. Firmware-free checks cover alpha
+clipping, RGB565 output and transfer completion.
+
+These are emulator checks. They do not establish physical firmware installation
+or complete stock-screen coverage.
