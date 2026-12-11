@@ -158,6 +158,20 @@ class WebBridge(unittest.TestCase):
         self.cmd('clock_step 1000000')
         self.wait(lambda: self.touch()[0] == 0)
 
+    def test_queued_button_release_covers_stock_debounce(self):
+        self.send('button 0\n')
+        self.cmd('clock_step 80000000')
+        self.send('button 1\nbutton 0\n', complete=False)
+        deadline = time.monotonic() + 3
+        while not self.read(0x40004108) & (1 << 17):
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(.02)
+        self.cmd('clock_step 79000000')
+        time.sleep(.1)
+        self.assertTrue(self.read(0x40004108) & (1 << 17))
+        self.cmd('clock_step 1000000')
+        self.wait(lambda: not self.read(0x40004108) & (1 << 17))
+
     def test_motor_log_follows_pwm4_and_stops(self):
         self.write(0x40060400,0)
         self.write(0x40060414,255)

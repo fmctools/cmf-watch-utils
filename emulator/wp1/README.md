@@ -227,3 +227,18 @@ clipping, RGB565 output and transfer completion.
 
 These are emulator checks. They do not establish physical firmware installation
 or complete stock-screen coverage.
+
+
+### Side-button input timing
+
+The stock 11.0.0.57 on/off-key device at `0x10149e00` points to runtime data
+at `0x1801b818`. QEMU readback after normal initialization reports a 20 ms
+poll interval and a sample filter count of three at data offset `0x44`.
+The callback at `0x10133d5a` increments the counter at offset `0x45`,
+compares it with that filter count, and reports only a stable state.
+
+The browser bridge therefore preserves each side-button transition for 80 ms
+of guest time. A 50 ms pulse can end before all three samples, particularly
+while an app is rendering. Touch transitions retain their separate 50 ms guard.
+These are emulator input timings for the pinned firmware, not hardware latency
+measurements.

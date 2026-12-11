@@ -37,10 +37,12 @@ static void wp1_web_command(WP1Probe *s, const char *line)
         s->web_touch = down;
         wp1_touch_event(s, (x * 32767 + 408) / 409, (y * 32767 + 500) / 501, 0,
                         down | (s->power_key ? 2 : 0));
+        if (s->web_input_wait) s->web_input_deadline = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 50000000;
     } else if (!strcmp(args[0], "button") && count == 2 && (x == 0 || x == 1)) {
         s->web_input_wait = x != s->power_key;
         wp1_touch_event(s, (s->web_x * 32767 + 408) / 409, (s->web_y * 32767 + 500) / 501,
                         0, s->web_touch | (x ? 2 : 0));
+        if (s->web_input_wait) s->web_input_deadline = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 80000000;
     } else if (!strcmp(args[0], "time") && count == 3 &&
                x >= 946684800 && x <= 4985971199LL && y >= -50400 && y <= 50400) {
         GDateTime *date = g_date_time_new_from_unix_utc(x + y);
@@ -104,10 +106,7 @@ static void wp1_web_tick(void *opaque)
                         break;
                     }
                     s->web_discard = !complete;
-                    if (s->web_input_wait) {
-                        s->web_input_deadline = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 50000000;
-                        break;
-                    }
+                    if (s->web_input_wait) break;
                 }
             }
             fclose(f);

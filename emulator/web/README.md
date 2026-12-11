@@ -328,9 +328,10 @@ preserves unrelated files and leaves its input unchanged on failure. This layout
 belongs to the synthetic fixture and is not a physical WP1 partition map.
 
 Custom firmware accepts an extracted ACTH `app.bin`, not a complete OTA package.
-The loader checks header/body checksums and reset vectors before starting it.
+The emulator checks header/body checksums and reset vectors before starting it.
 Checksum validation cannot establish that arbitrary firmware code is safe.
 
-Input state changes remain visible for at least 50 ms of guest time before the
-next queued state change. This prevents short browser taps from disappearing
+Touch transitions remain visible for at least 50 ms of guest time. Side-button
+transitions use 80 ms, covering the pinned stock driver’s three samples at 20 ms
+plus one polling interval before the next queued state change. This prevents short browser taps from disappearing
 between guest input polls when WebAssembly runs slower than real time.
