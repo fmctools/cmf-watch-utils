@@ -218,6 +218,14 @@ def write_smoke_images(directory):
     (directory / "rom.bin").write_bytes(bytes(0x10000))
 
 
+def write_wp1_smoke_images(directory):
+    flash = bytearray(b"\xff" * 0x2000000)
+    struct.pack_into("<II4HI", flash, 0x10200, 0x01006000, 0x10000209,
+                     0x202a, 0x4901, 0x6008, 0xe7fe, 0x40038008)
+    (directory / "nor.bin").write_bytes(flash)
+    (directory / "probe-rom.bin").write_bytes(bytes(0x10000))
+
+
 def smoke(binary, work):
     with tempfile.TemporaryDirectory(dir=work) as scratch, socket.socket() as listener:
         scratch = Path(scratch)

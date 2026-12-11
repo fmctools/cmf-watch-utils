@@ -8,13 +8,13 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
-from build import write_smoke_images
+from build import write_smoke_images, write_wp1_smoke_images
 from web.serve import Handler
 
 
-BOOT = """async () => {
+BOOT = """async (wp1) => {
     if (!crossOriginIsolated) throw Error('The smoke page needs cross-origin isolation');
-    const names = ['nor.bin', 'nand-id.bin', 'rom.bin'];
+    const names = wp1 ? ['nor.bin', 'probe-rom.bin'] : ['nor.bin', 'nand-id.bin', 'rom.bin'];
     const images = await Promise.all(names.map(async name => {
         const response = await fetch(name);
         if (!response.ok) throw Error(`Loading ${name} failed: ${response.status}`);
@@ -28,7 +28,10 @@ BOOT = """async () => {
         printErr: console.error,
         onAbort: reason => { window.smokeError = `QEMU aborted: ${reason}`; },
         onExit: code => { window.smokeError = `QEMU exited: ${code}`; },
-        arguments: ['-M', 'ats3089c-wp2', '-bios', '/watch/rom.bin',
+        arguments: wp1 ? ['-M', 'wp1-startup-probe', '-L', '/watch', '-bios', '/watch/nor.bin',
+            '-display', 'none', '-monitor', 'none', '-serial', 'none',
+            '-chardev', 'file,id=wp1-console,path=/watch/uart.log',
+            '-icount', 'shift=3,align=off', '-no-reboot'] : ['-M', 'ats3089c-wp2', '-bios', '/watch/rom.bin',
             '-display', 'none', '-monitor', 'none', '-serial', 'file:/watch/uart.log',
             '-serial', 'null', '-serial', 'null', '-icount', 'shift=3,align=off', '-no-reboot'],
         preRun: [module => {
@@ -40,7 +43,7 @@ BOOT = """async () => {
 }"""
 
 
-def check_browser(url, channel):
+def check_browser(url, channel, wp1=False):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=channel)
         try:
@@ -49,7 +52,7 @@ def check_browser(url, channel):
             page.on("console", lambda message: print(message.text, flush=True))
             page.on("pageerror", lambda error: page_errors.append(str(error)))
             page.goto(url)
-            page.evaluate(f"() => {{ ({BOOT})().catch(error => {{ window.smokeError = String(error); }}); }}")
+            page.evaluate(f"() => {{ ({BOOT})({str(wp1).lower()}).catch(error => {{ window.smokeError = String(error); }}); }}")
             page.wait_for_function("""() => {
                 if (window.smokeError) throw Error(window.smokeError);
                 if (!window.smokeRuntime) return false;
@@ -67,10 +70,11 @@ def main():
     parser = argparse.ArgumentParser(description="Boot the synthetic QEMU guest in a real browser")
     parser.add_argument("runtime", type=Path, help="WASM build artifact directory")
     parser.add_argument("--channel", default="chrome", help="Installed Chromium channel (chrome or msedge)")
+    parser.add_argument("--experimental-wp1", action="store_true", help="Boot the synthetic WP1 guest instead of WP2")
     args = parser.parse_args()
     with TemporaryDirectory(dir=args.runtime.resolve().parent) as scratch:
         directory = Path(scratch)
-        write_smoke_images(directory)
+        (write_wp1_smoke_images if args.experimental_wp1 else write_smoke_images)(directory)
         (directory / "index.html").write_text(
             '<!doctype html><title>QEMU boot smoke test</title><link rel="icon" href="data:,">',
             encoding="utf-8",
@@ -82,11 +86,11 @@ def main():
             thread = Thread(target=server.serve_forever, daemon=True)
             thread.start()
             try:
-                check_browser(f"http://127.0.0.1:{server.server_port}/", args.channel)
+                check_browser(f"http://127.0.0.1:{server.server_port}/", args.channel, args.experimental_wp1)
             finally:
                 server.shutdown()
                 thread.join()
-    print("Browser WASM synthetic boot passed")
+    print(f"Browser WASM synthetic {'WP1' if args.experimental_wp1 else 'WP2'} boot passed")
 
 
 if __name__ == "__main__":

@@ -75,6 +75,10 @@ jobs:
       - name: Boot the synthetic guest in Chrome
         timeout-minutes: 3
         run: uv run --locked --with playwright==1.55.0 python emulator/smoke_browser.py wasm-output
+      - name: Boot the synthetic WP1 guest in Chrome
+        if: inputs.experimental_wp1
+        timeout-minutes: 3
+        run: uv run --locked --with playwright==1.55.0 python emulator/smoke_browser.py wasm-output --experimental-wp1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
