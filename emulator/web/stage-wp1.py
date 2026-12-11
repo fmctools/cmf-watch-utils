@@ -8,6 +8,8 @@ from page import render_page
 parser = argparse.ArgumentParser(description="Stage a local experimental WP1 browser session")
 parser.add_argument("--nor", type=Path, required=True)
 parser.add_argument("--app", type=Path, required=True)
+parser.add_argument("--apps-app", type=Path, help="Verified experimental WP1 Apps application image")
+parser.add_argument("--apps-loader", type=Path, help="WP1 loader package matching --apps-app")
 parser.add_argument("--rom", type=Path, required=True)
 parser.add_argument("--runtime", type=Path, help="Fresh WP1-enabled Wasm build output")
 parser.add_argument("--output", type=Path, required=True)
@@ -26,6 +28,15 @@ if args.runtime:
     for name in ("qemu-system-arm", "qemu-system-arm.wasm", "qemu-system-arm.worker.js"):
         if not (args.runtime / name).is_file():
             parser.error(f"Missing runtime file: {name}")
+if bool(args.apps_app) != bool(args.apps_loader):
+    parser.error("--apps-app and --apps-loader must be supplied together")
+if args.apps_app:
+    if not 520 <= args.apps_app.stat().st_size <= 0x1a0000:
+        parser.error("Invalid WP1 Apps application size")
+    files["apps.bin"] = args.apps_app
+    if not 96 <= args.apps_loader.stat().st_size <= 262208:
+        parser.error("Invalid WP1 loader package size")
+    files["loader.pkg"] = args.apps_loader
 web = Path(__file__).resolve().parent
 frame_sources = {}
 frame_colors = {"01": "dark-grey", "07": "ash-grey", "02": "silver", "05": "orange"}
@@ -54,8 +65,9 @@ if frame_sources and len(frame_sources) != len(frame_colors):
 args.output.mkdir(parents=True, exist_ok=False)
 page = args.output / "emulator/watch-pro"
 page.mkdir(parents=True)
-(page / "index.html").write_text(render_page("wp1-stock", ("data-frames-ready",) if frame_sources else (), model_selector=True), encoding="utf-8")
-for name in ("wp1.mjs", "wp1.css", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs"):
+attributes = (("data-frames-ready",) if frame_sources else ()) + (("data-apps-ready",) if args.apps_app else ())
+(page / "index.html").write_text(render_page("wp1-stock", attributes, model_selector=True), encoding="utf-8")
+for name in ("wp1.mjs", "wp1.css", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs", "app-storage.mjs", "wp1-app-storage.mjs", "wp1-app-picker.mjs"):
     shutil.copyfile(web / name, page / name)
 if frame_sources:
     frames = page / "frames"

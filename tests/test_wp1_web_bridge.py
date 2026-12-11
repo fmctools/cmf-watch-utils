@@ -50,6 +50,7 @@ class WebBridge(unittest.TestCase):
                     return
             except (FileNotFoundError, PermissionError):
                 pass
+            self.cmd("clock_step 20000000")
             time.sleep(.02)
         self.fail("Bridge did not reach expected state within three seconds")
 
@@ -118,11 +119,44 @@ class WebBridge(unittest.TestCase):
         self.assertFalse(self.read(0x4006402c)&0x80000000)
         self.assertTrue(self.read(base+0x30c)&(1<<31))
 
+    def test_solid_foreground_blends_without_reading_source_memory(self):
+        base = 0x4006c000
+        for color, expected in [(0x00ff0000, 0x001f), (0xffff0000, 0xf800), (0x80ff0000, 0x800f)]:
+            self.write(0x18001000, 0x001f001f)
+            for off, value in [(0, 0x5c104200), (0xc, 0), (0x10, 0x10001),
+                               (0x100, 0), (0x104, 0x10001), (0x108, 0x18001000), (0x10c, 4),
+                               (0x200, 0), (0x204, 0x10001), (0x208, 0xffffffff), (0x21c, color),
+                               (0x300, 0x800000ff), (0x304, 0), (0x308, 0x10001),
+                               (0x31c, 0x18001000), (0x320, 4)]:
+                self.write(base + off, value)
+            self.write(0x18001004, 0x001f001f)
+            self.write(base + 0x30c, 1 << 30)
+            self.write(base + 0x20, 1)
+            self.assertTrue(self.read(base + 0x30c) & (1 << 30))
+            self.assertEqual(self.read(0x18001000), expected | expected << 16)
+            self.assertEqual(self.read(0x18001004), expected | expected << 16)
+
     def test_queued_touch_down_and_up_are_separate_ticks(self):
         self.send('touch 80 120 0\n')
         self.send('touch 80 120 1\ntouch 80 120 0\n',complete=False)
         self.wait(lambda:self.touch()[0]==1)
         self.wait(lambda:self.touch()[0]==0)
+
+    def test_queued_touch_release_waits_for_guest_time(self):
+        self.send('touch 80 120 0\n')
+        self.cmd('clock_step 50000000')
+        self.send('touch 80 120 1\ntouch 80 120 0\n', complete=False)
+        deadline = time.monotonic() + 3
+        while self.touch()[0] != 1:
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(.02)
+        time.sleep(.1)
+        self.assertEqual(self.touch()[0], 1)
+        self.cmd('clock_step 49000000')
+        time.sleep(.1)
+        self.assertEqual(self.touch()[0], 1)
+        self.cmd('clock_step 1000000')
+        self.wait(lambda: self.touch()[0] == 0)
 
     def test_motor_log_follows_pwm4_and_stops(self):
         self.write(0x40060400,0)

@@ -279,7 +279,7 @@ loader, color selector and per-color artwork overrides. Framed screenshots
 include the selected artwork at its original resolution.
 
 Unverified optical measurement, ambient-light, audio,
-app installation and watch-face upload controls are hidden. Low-level ADC and
+watch-face upload controls are hidden. Low-level ADC and
 raw optical properties remain available to automated machine tests, not as
 browser settings. Battery voltage is shown in volts; a percentage mapping has
 not been verified for this profile.
@@ -302,3 +302,35 @@ python -m unittest discover -s tests -p test_wp1_web_bridge.py -v
 Set `CMF_WP1_QEMU` to that build first, with its runtime libraries on PATH. These
 checks prove the native bridge and register behavior, not Wasm compilation or a
 stock browser boot.
+
+### Experimental Watch Pro app installation
+
+The Watch Pro profile uses the same boot controls and file selection layout as
+Watch Pro 2 and Watch 3 Pro. Its Apps preset is included only when staging supplies
+both `--apps-app` and `--apps-loader`. Those files must be a matching Watch Pro
+11.0.0.57 application image and W1LD loader package. They are not WP2/WP3 binaries.
+
+Select compatible local app packages, remove any unwanted selections, then choose
+**Boot selection** or **Apply and restart**. Restart preserves the displayed files
+through a single-use browser boot draft. Files are installed into the prepared
+virtual NOR filesystem; this does not install anything on a physical watch.
+A loader override can be cleared to use the bundled loader again.
+
+The current experimental runner accepts the canvas API 1.0 subset, at most sixteen
+app files, and up to 16 KiB of code per app. It does not implement the complete
+WP2/WP3 SDK, widgets, app icon trailers, native LVGL command batches, or the FMC
+app catalog. Tic Tac Toe and Snake have explicit canvas ports; their success does
+not establish compatibility with other store apps.
+
+The FAT12 installer checks both FAT copies, partition bounds, file chains,
+overlapping allocation and package checksums before replacing app files. It
+preserves unrelated files and leaves its input unchanged on failure. This layout
+belongs to the synthetic fixture and is not a physical WP1 partition map.
+
+Custom firmware accepts an extracted ACTH `app.bin`, not a complete OTA package.
+The loader checks header/body checksums and reset vectors before starting it.
+Checksum validation cannot establish that arbitrary firmware code is safe.
+
+Input state changes remain visible for at least 50 ms of guest time before the
+next queued state change. This prevents short browser taps from disappearing
+between guest input polls when WebAssembly runs slower than real time.

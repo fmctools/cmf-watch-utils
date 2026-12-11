@@ -269,7 +269,7 @@ def parser():
     run.add_argument("--host-mic", action="store_true", help="Use the PC microphone for stock guest capture")
     run.add_argument("--charger-connected", action="store_true")
     run.add_argument("--watch-face-preview", action="store_true",
-                     help="Start Watch 3 Pro stock at the watch face using the browser setup state")
+                     help="Start at the watch face using the selected model's emulator UI preview")
     run.add_argument("--allow-reboot", action="store_true")
     run.add_argument("--hci-port", type=port)
     run.add_argument("--qmp-port", type=port)

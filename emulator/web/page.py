@@ -83,6 +83,13 @@ def render_wp1_page(html, attributes, model_selector):
     html = html.replace('id="boot-presets" class="field" hidden', 'id="boot-presets" class="field"')
     html = re.sub(r'(<select id="boot-preset">).*?(</select>)',
                   r'\1<option value="stock">Stock firmware · 11.0.0.57</option>\2', html, flags=re.S)
+    html = html.replace('<option value="stock">Stock firmware · 11.0.0.57</option>',
+                        '<option value="stock">Stock firmware · 11.0.0.57</option>'
+                        + ('<option value="apps">Apps firmware · experimental</option>' if 'data-apps-ready' in attributes else '')
+                        + '<option value="custom">Custom firmware</option>')
+    html = html.replace('id="apply-boot" type="button" hidden', 'id="apply-boot" type="button"')
+    html = html.replace('accept=".wp2app" multiple aria-label="Add app packages"',
+                        'accept=".wp2app" multiple aria-label="Add Watch Pro canvas packages"')
     if model_selector:
         html = html.replace('<h1>Watch Pro</h1>', '<div class="model-picker"><h1><button type="button" id="model-toggle" aria-controls="model-list" aria-expanded="false">Watch Pro<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button></h1><nav id="model-list" hidden aria-label="Watch models"><a href="../watch-pro/" aria-current="page">Watch Pro</a><a href="../watch-pro-2/">Watch Pro 2</a><a href="../watch-pro-3/">Watch 3 Pro</a></nav></div>')
     return html

@@ -112,6 +112,7 @@ struct WP1Probe {
     Object *web_machine;
     QEMUTimer *web_timer;
     char *web_frame, *web_input, *web_uart;
+    int64_t web_input_deadline;
     GString *web_uart_text;
     long web_offset;
     unsigned web_x, web_y;
@@ -466,11 +467,12 @@ static bool wp1_de_blend565(WP1Probe *s)
     uint32_t dst = r[0x31c / 4], dp = r[0x320 / 4];
     /* RGB565 background with RGB565 or A4_LE foreground (Lark DE ABI). */
     uint32_t mode = ctl & ~0xe0000003u;
+    bool solid = mode == 0x1c104200;
     bool a4 = mode == 0x0cb04200;
     bool argb = (mode & ~0x01000000u) == 0x0c704200;
     bool bgra = (mode & ~0x01000000u) == 0x0c904200;
     bool rgba32 = argb || bgra;
-    if ((mode != 0x0c104200 && !a4 && !rgba32) ||
+    if ((mode != 0x0c104200 && !solid && !a4 && !rgba32) ||
         (alpha & ~255u) != 0x80000000 || r[0x304 / 4] ||
         r[0x308 / 4] != r[4] || w > 512 || h > 512 ||
         dp < w * 2 || dp > 16384 || !wp1_de_ram(dst, (uint64_t)(h-1)*dp+w*2)) return false;
@@ -482,6 +484,7 @@ static bool wp1_de_blend565(WP1Probe *s)
         if (r[b] || r[b+1] != r[4]) return false;
         src[i] = r[b+2] + ((ctl >> i) & 1) * 2;
         pitch[i] = (ctl & (1u << (31-i))) ? rowbytes[i] : r[b+3];
+        if (solid && i == 1) continue;
         if (pitch[i] < rowbytes[i] || pitch[i] > 16384 ||
             !wp1_de_ram(src[i], (uint64_t)(h-1)*pitch[i]+rowbytes[i])) return false;
     }
@@ -489,11 +492,15 @@ static bool wp1_de_blend565(WP1Probe *s)
     unsigned a = alpha & 255;
     for (unsigned y = 0; y < h; y++) {
         for (unsigned i = 0; i < 2; i++)
-            if (address_space_read(&address_space_memory, src[i]+y*pitch[i], MEMTXATTRS_UNSPECIFIED, rows[i], rowbytes[i]) != MEMTX_OK) return false;
+            if (!(solid && i == 1) && address_space_read(&address_space_memory, src[i]+y*pitch[i], MEMTXATTRS_UNSPECIFIED, rows[i], rowbytes[i]) != MEMTX_OK) return false;
         for (unsigned x = 0; x < w; x++) {
             unsigned bg = lduw_le_p(rows[0]+x*2), fg;
             unsigned aa = a;
-            if (a4) {
+            if (solid) {
+                uint32_t c = r[0x21c/4];
+                fg = ((c>>8)&0xf800) | ((c>>5)&0x7e0) | ((c>>3)&31);
+                aa = ((c>>24) * a + 127) / 255;
+            } else if (a4) {
                 uint32_t c = r[0x330/4];
                 fg = ((c>>8)&0xf800) | ((c>>5)&0x7e0) | ((c>>3)&31);
                 unsigned coverage = (rows[1][x/2] >> ((x&1)*4)) & 15;

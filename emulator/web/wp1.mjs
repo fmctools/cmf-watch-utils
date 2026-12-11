@@ -1,11 +1,13 @@
 import {setupFrame} from './frame.mjs';
-import {preferences, restoreSettings, saveSettings, setPreference} from './persistence.mjs';
+import {preferences, restoreSettings, saveSettings, setPreference, saveBootDraft, takeBootDraft} from './persistence.mjs';
+import {setupWp1Apps} from './wp1-app-picker.mjs';
+import {installWp1Apps, validateWp1Image, validateWp1Loader} from './wp1-app-storage.mjs';
 const $ = id => document.getElementById(id);
 const panel = $('panel');
 const context = panel.getContext('2d', {alpha: false});
 const pixels = context.createImageData(410, 502);
 const header = 'P6\n410 502\n255\n';
-let runtime, poll, started = false, pointer, touchPoint = [0, 0];
+let runtime, poll, started = false, booting = false, pointer, touchPoint = [0, 0];
 const settings = document.querySelector('.advanced');
 const frame = setupFrame({allowBuiltIn: document.body.hasAttribute('data-frames-ready')});
 restoreSettings('wp1', settings);
@@ -13,6 +15,66 @@ $('remember-settings').checked = preferences().remember !== false;
 settings.addEventListener('change', () => saveSettings('wp1', settings));
 $('remember-settings').onchange = event => setPreference('remember', event.target.checked);
 $('clear-settings').onclick = () => { setPreference('wp1', {}); status('Remembered Watch Pro settings cleared.'); };
+const bootPreset = $('boot-preset');
+const appPicker = setupWp1Apps(status, selectionChanged);
+const appFile = $('app-file');
+const loaderFile = $('apps-loader-file');
+const applyBoot = $('apply-boot');
+for (const row of document.querySelectorAll('#apps-profile [data-apps-override]')) row.hidden = true;
+$('apps-catalog').closest('.field').hidden = true;
+loaderFile.closest('[data-apps-override]').hidden = false;
+$('sdfs-file').closest('.field').hidden = true;
+for (const hint of $('raw-applications').querySelectorAll('small')) hint.hidden = true;
+const appHint = appFile.closest('.field').querySelector('small');
+if (appHint) { appHint.hidden = false; appHint.textContent = 'Choose an extracted Watch Pro app.bin image, not a complete firmware update package.'; }
+$('apps-firmware-selection').value = 'Stock 11.0.0.57 with Apps';
+$('apps-loader-selection').value = 'Watch Pro canvas API 1.0';
+function bootOptions() {
+  $('apps-profile').hidden = bootPreset.value !== 'apps';
+  $('raw-applications').hidden = bootPreset.value !== 'custom';
+  applyBoot.textContent = runtime ? 'Apply and restart' : 'Boot selection';
+}
+function selectionChanged() {
+  bootOptions();
+  if (runtime) status('Selection changed. Choose Apply and restart to use it.');
+}
+bootPreset.onchange = selectionChanged;
+function showAppFile() {
+  const file = appFile.files[0], row = appFile.closest('.file-row');
+  row.querySelector('.file-name').textContent = file?.name || 'Select file';
+  row.querySelector('.clear-file').hidden = !file;
+  selectionChanged();
+}
+appFile.onchange = showAppFile;
+appFile.closest('.file-row').querySelector('.clear-file').onclick = () => { appFile.value = ''; showAppFile(); };
+function showLoaderFile() {
+  const file = loaderFile.files[0], row = loaderFile.closest('.file-row');
+  row.querySelector('.file-name').textContent = file?.name || 'Use bundled loader';
+  row.querySelector('.clear-file').hidden = !file;
+  selectionChanged();
+}
+loaderFile.onchange = showLoaderFile;
+const clearLoader = loaderFile.closest('.file-row').querySelector('.clear-file');
+clearLoader.setAttribute('aria-label', 'Use bundled Watch Pro loader');
+clearLoader.title = 'Use bundled loader';
+clearLoader.onclick = () => { loaderFile.value = ''; showLoaderFile(); };
+showLoaderFile();
+async function restartSelection(autoStart = true, stock = false) {
+  const token = crypto.randomUUID();
+  try {
+    await saveBootDraft('wp1', token, {
+      preset: stock ? 'stock' : bootPreset.value,
+      apps: stock ? [] : appPicker.files,
+      app: stock ? undefined : appFile.files[0],
+      loader: stock ? undefined : loaderFile.files[0],
+      autoStart,
+    });
+    const url = new URL(location.href);
+    url.searchParams.set('boot-draft', token);
+    location.replace(url);
+  } catch (error) { status('Could not preserve the boot selection: ' + error.message, true); }
+}
+bootOptions();
 function status(message, error = false) {
   $('status').textContent = message;
   $('status').toggleAttribute('data-error', error);
@@ -123,7 +185,9 @@ function update() {
   } catch {}
 
 }
-$('stop').onclick = $('recover').onclick = $('hard-reset').onclick = () => location.reload();
+$('stop').onclick = () => restartSelection(false);
+$('recover').onclick = () => restartSelection();
+$('hard-reset').onclick = () => restartSelection(true, true);
 function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -167,7 +231,9 @@ for (const [copy, save, log] of [['copy-log','save-log','log'], ['copy-motor-log
   $(save).onclick = () => saveBlob(new Blob([$(log).textContent], {type: 'text/plain'}), `watch-pro-${log}.log`);
 }
 $('start').onclick = async () => {
-  if (runtime) { location.reload(); return; }
+  if (booting) return;
+  if (runtime) { await restartSelection(); return; }
+  booting = true;
   $('start').disabled = true;
   $('stop').disabled = false;
   status('Loading Watch Pro firmware...');
@@ -182,7 +248,9 @@ $('start').onclick = async () => {
     if (!manifestResponse.ok) throw Error('Missing local fixture manifest.');
     const manifest = await manifestResponse.json();
     if (manifest.machine !== 'wp1-startup-probe') throw Error('Incorrect fixture machine.');
-    const files = await Promise.all(['nor.bin', 'app.bin', 'probe-rom.bin'].map(async name => {
+    const names = ['nor.bin', 'app.bin', 'probe-rom.bin'];
+    if (bootPreset.value === 'apps') names.push('apps.bin', 'loader.pkg');
+    const files = await Promise.all(names.map(async name => {
       const response = await fetch(`./fixtures/${name}`);
       if (!response.ok) throw Error(`Missing local fixture: ${name}`);
       const data = new Uint8Array(await response.arrayBuffer());
@@ -191,6 +259,22 @@ $('start').onclick = async () => {
       if (!expected || data.length !== expected.bytes || hash !== expected.sha256) throw Error(`Fixture integrity check failed: ${name}`);
       return [name, data];
     }));
+    const prepared = Object.fromEntries(files);
+    if (bootPreset.value === 'custom') {
+      const file = appFile.files[0];
+      if (!file) throw Error('Choose the Watch Pro application image to boot.');
+      if (file.size > 0x1a0000) throw Error('The Watch Pro application image exceeds its virtual partition.');
+      prepared['app.bin'] = validateWp1Image(new Uint8Array(await file.arrayBuffer()));
+    } else if (bootPreset.value === 'apps') {
+      if (!prepared['apps.bin']) throw Error('This local build has no Watch Pro Apps firmware.');
+      status('Installing selected apps in virtual storage...');
+      prepared['app.bin'] = validateWp1Image(prepared['apps.bin']);
+      const selectedLoader = loaderFile.files[0];
+      if (selectedLoader?.size > 262208) throw Error('The loader package exceeds the Watch Pro limit.');
+      const loader = validateWp1Loader(selectedLoader ? new Uint8Array(await selectedLoader.arrayBuffer()) : prepared['loader.pkg']);
+      prepared['nor.bin'] = installWp1Apps(prepared['nor.bin'], await appPicker.packages(), loader);
+      delete prepared['apps.bin']; delete prepared['loader.pkg'];
+    }
     const scriptURL = new URL('./runtime/qemu-system-arm.js', import.meta.url).href;
     const {default: createQemu} = await import(scriptURL);
     runtime = await createQemu({
@@ -205,19 +289,27 @@ $('start').onclick = async () => {
         '-chardev', 'ringbuf,id=wp1-web-uart,size=65536', '-serial', 'chardev:wp1-web-uart', '-icount', 'shift=3,align=off'],
       preRun: [module => {
         module.FS.mkdir('/watch');
-        for (const [name, data] of files) module.FS.writeFile(`/watch/${name}`, data);
+        for (const [name, data] of Object.entries(prepared)) module.FS.writeFile(`/watch/${name}`, data);
         module.FS.writeFile('/watch/input.txt', '');
         Object.assign(module.ENV, {QEMU_WP1_FRAME: '/watch/frame.ppm', QEMU_WP1_INPUT: '/watch/input.txt', QEMU_WP1_UART_LOG: '/watch/uart.log', QEMU_WP1_MOTOR_LOG: '/watch/motor.log'});
       }],
     });
     started = true;
+    bootOptions();
     for (const id of ['crown', 'capture']) $(id).disabled = false;
     status('');
     sendPower(); sendGps(); showOrientation();
     poll = setInterval(update, 66);
     setTimeout(() => { if (started) input(`time ${Math.floor(Date.now() / 1000)} ${-new Date().getTimezoneOffset() * 60}`); }, 8000);
-  } catch (error) { stopped(error.message); }
+  } catch (error) {
+    if (runtime) stopped(error.message);
+    else {
+      $('start').disabled = false; $('stop').disabled = true;
+      status(error.message, true);
+    }
+  } finally { booting = false; }
 };
+applyBoot.onclick = () => $('start').onclick();
 
 function sendSensor(name, value) { if (Number.isFinite(value)) input(`sensor ${name} ${Math.round(value)}`); }
 function sendPower() {
@@ -302,3 +394,26 @@ $('reset-simulation').onclick = () => {
   setOrientation(0,0); saveSettings('wp1',settings);
 };
 showOrientation();
+
+(async () => {
+  const url = new URL(location.href), token = url.searchParams.get('boot-draft');
+  if (!token) return;
+  url.searchParams.delete('boot-draft');
+  history.replaceState(null, '', url);
+  try {
+    const draft = await takeBootDraft('wp1', token);
+    if (!draft) throw Error('The saved boot selection expired. Select the files again.');
+    if ([...bootPreset.options].some(option => option.value === draft.preset)) bootPreset.value = draft.preset;
+    await appPicker.restore(draft.apps || []);
+    if (draft.app instanceof File) {
+      const transfer = new DataTransfer(); transfer.items.add(draft.app);
+      appFile.files = transfer.files; showAppFile();
+    }
+    if (draft.loader instanceof File) {
+      const transfer = new DataTransfer(); transfer.items.add(draft.loader);
+      loaderFile.files = transfer.files; showLoaderFile();
+    }
+    bootOptions();
+    if (draft.autoStart) await $('start').onclick();
+  } catch (error) { status(error.message, true); }
+})();

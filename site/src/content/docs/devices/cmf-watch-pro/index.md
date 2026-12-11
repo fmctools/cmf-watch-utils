@@ -108,7 +108,8 @@ hash-verified local audio bank; unknown clips and unsupported configurations fai
 DSP instruction execution, arbitrary ACT decoding, processing effects, physical
 audio fidelity, four-hour Aging completion and complete factory coverage remain
 unverified.
-The experimental model is not yet a supported desktop or browser profile.
+The desktop CLI and shared browser interface have opt-in WP1 profiles. They
+require a WP1-specific runtime and prepared virtual NOR fixture.
 The repository contains an opt-in build path in `emulator/wp1/README.md`;
 normal emulator builds do not include it.
 
@@ -152,3 +153,29 @@ watch. The default resource fixture remains unchanged.
 No physical WP1 update, rollback or recovery has been verified by this work.
 Do not apply the WP2 or WP3 loader, firmware patches or storage collector to WP1
 based on the shared Actions platform alone.
+
+## Experimental app execution
+
+An emulator-only stock application patch adds a separate Custom Apps view and
+loads a checked W1LD package from `/NOR:/W1LOAD.BIN`. App packages use sixteen
+8.3 filenames, `/NOR:/W1A00.BIN` through `/NOR:/W1A15.BIN`, on the synthetic
+writable FAT12 volume. Firmware and loader packages are separate so a loader can
+be replaced without rebuilding the stock application patch.
+
+The current runner supports a bounded canvas API 1.0 subset: drawing rectangles
+and legacy 16-pixel-cell text, presenting frames, elapsed time, touch input and
+returning from an app. It uses a separate app thread and two frame buffers.
+Unsupported SDK services are not provided. The sixteen-slot and 16 KiB code
+limits are software limits of this experiment, not measured hardware limits.
+
+Explicit Tic Tac Toe and Snake ports have run in QEMU. Repeated launches and
+side-button exits, restart with retained files, and missing, truncated or
+corrupt loader recovery have separate checks. This does not establish general
+FMC app compatibility, physical installation or recovery safety.
+
+Stock UI checks cover all four bundled watch faces, nineteen main screen
+entries and thirty-six additional entries. Entry checks do not cover every
+conditional state or complete feature workflow. Arithmetic, stopwatch controls,
+alarm setup entry, directional watch-face navigation and display sleep/wake
+have additional interaction checks. Sensor simulation is subject to the
+measurement limits above.
