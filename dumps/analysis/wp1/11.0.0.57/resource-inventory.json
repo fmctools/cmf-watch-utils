@@ -1,0 +1,680 @@
+{
+  "model": "CMF Watch Pro",
+  "firmware": "11.0.0.57",
+  "sourceSha256": "0ae464afecb3aa125724b2dfa37fa4a93aa8fc54c06b7be313024d713523362f",
+  "offsetBasis": "Offset within the named extracted SDFS payload; not a physical flash address.",
+  "files": [
+    {
+      "filesystem": "sdfs.bin",
+      "name": "usrcfg.bin",
+      "offset": 320,
+      "size": 16,
+      "sha256": "3d0f78e02a367be9462e9ca45a46075c500896fd3b371b9dc744ed92ffdda2e5",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs.bin",
+      "name": "sdfs.txt",
+      "offset": 384,
+      "size": 10,
+      "sha256": "c775e7b757ede630cd0aa1113bd102661ab38829ca52a6422ab782862f268646",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs.bin",
+      "name": "extcfg.bin",
+      "offset": 448,
+      "size": 16,
+      "sha256": "3d0f78e02a367be9462e9ca45a46075c500896fd3b371b9dc744ed92ffdda2e5",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs.bin",
+      "name": "defcfg.bin",
+      "offset": 512,
+      "size": 205,
+      "sha256": "9298caf3a8e9ad8455fc859c26c18bf724db70acbf0dce965a07564d985d95f2",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs.bin",
+      "name": "cfg_mic.bin",
+      "offset": 768,
+      "size": 528,
+      "sha256": "8d563abb385aeab96fd7ae22560856b625ac01ff6471f92c4be2d9a1c9c4e6f9",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs.bin",
+      "name": "bt_rf.bin",
+      "offset": 1344,
+      "size": 2656,
+      "sha256": "c8d3d34747f416b30e7b48d4dde702b6350a3357eb8b953ea340910afcf42236",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs.bin",
+      "name": "bt_pth_b.bin",
+      "offset": 4032,
+      "size": 23848,
+      "sha256": "d83b557ec503bb46d7eb2535f89f0dc406e9aade0ccc1d952f1db336f028ad47",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs.bin",
+      "name": "bttbl_b.bin",
+      "offset": 27904,
+      "size": 3202,
+      "sha256": "9885dcd1b45ec62baa79b15a78de7a34c94d6478531c6c8bd2c1c6115820aa84",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs.bin",
+      "name": "alcfg.bin",
+      "offset": 31168,
+      "size": 1348,
+      "sha256": "251bafb46fab4f7c00472e4db5c60ae78e81ddb6f76267e165a3e2458b16b1f1",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "num64n5.font",
+      "offset": 1600,
+      "size": 10356,
+      "sha256": "b23bbf2b56bf231327f179c06610f9c0cbd10c658dfb6f7e8ee48fd85397b0dd",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "num40n7.font",
+      "offset": 11968,
+      "size": 4192,
+      "sha256": "0477f54a920cb0b5a49b45dbdd34aa66c9c510b88d215eff8632a57ed8612662",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "num32n7.font",
+      "offset": 16192,
+      "size": 2932,
+      "sha256": "5cfad70889171f13a0de851403e91864ad0dba79feb78dcaadde6a0a3de19be7",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "num32n5.font",
+      "offset": 19136,
+      "size": 11496,
+      "sha256": "b87f48b4b80bc62aacf970ad201e7b2c6656bbc28c658e6c286a00f5823982cd",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "num32.font",
+      "offset": 30656,
+      "size": 2252,
+      "sha256": "6211153b150edf01b60fe5af8fef235f7c41f4e41ca885b5ba2a57049e442c05",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "num28.font",
+      "offset": 32960,
+      "size": 1872,
+      "sha256": "e7df1d4b0afc673b0ea83ab28a08dc1366d64ec990ec217471180426b1132ac1",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "num14.font",
+      "offset": 34880,
+      "size": 752,
+      "sha256": "a14560c13076cabf81240eae34842f62caa0d7aee0650e0e48aa2709704bcb3e",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "nm64n5b.font",
+      "offset": 35648,
+      "size": 5652,
+      "sha256": "4d5e6e3149ff371798c7d61766595028a290a7130ba518de8689827b795bd30d",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "nm60nb.font",
+      "offset": 41344,
+      "size": 45296,
+      "sha256": "ed9ba734386903d1ea37537867c93692b3cb64ebd84cc3f91c1282396ea2d145",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "nm48n5.font",
+      "offset": 86656,
+      "size": 6048,
+      "sha256": "7e7c658489b64e4d91e509ac04695bd7960d249d1ff85aeeaa5dd11636bdb6d6",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "nm100nb.font",
+      "offset": 92736,
+      "size": 24020,
+      "sha256": "3a62b8d3237cdc55d3efe6e0c658c5720c3b70a0e58739afb81aadf129781c91",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font38m.font",
+      "offset": 116800,
+      "size": 192972,
+      "sha256": "3e8c5621437f022aeaf8f9e35ea1319c9f8f3f3e8be3c5bdf126a1298cf3f320",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font36n.font",
+      "offset": 309824,
+      "size": 13284,
+      "sha256": "d6ade219bef1415f1b8b4958d95c13cc7798aa4cc1caeb7d83cfbd871cea5156",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font32n.font",
+      "offset": 323136,
+      "size": 11496,
+      "sha256": "b87f48b4b80bc62aacf970ad201e7b2c6656bbc28c658e6c286a00f5823982cd",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font32m.font",
+      "offset": 334656,
+      "size": 118844,
+      "sha256": "50cf6abbd72143b327bb719a89cff9acacf5ad9d079fb18e84f21d43146a9f50",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font32.font",
+      "offset": 453504,
+      "size": 237180,
+      "sha256": "b5b6250bc26f9e03c31451c97b921db168b2a90cfb2f4acadbdab75f765dac9a",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font30n.font",
+      "offset": 690688,
+      "size": 10372,
+      "sha256": "53ed4bfe6ba414cf790b39c6cc07f59e6583c1e35df69fab95e70fe7e58f05aa",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font30m.font",
+      "offset": 701120,
+      "size": 143228,
+      "sha256": "06625817c9c950c7c3bc53661b7bd1c5e17928e7b0e846dcff25681a85e4550d",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font28m.font",
+      "offset": 844352,
+      "size": 9608,
+      "sha256": "3431adb2100126744be02917e810c2847906726f5816fad5e76fb5ca8f8c2147",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font26.font",
+      "offset": 854016,
+      "size": 39116,
+      "sha256": "8b6112d1837d06fd9aef7397332a19b32a92d2116416fdd8c1a464b36ae6cc75",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font20.font",
+      "offset": 893184,
+      "size": 13512,
+      "sha256": "e6c453eb4fdc263fbe5c953045182fd930408f1c03263d207e7789380fa1811a",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font18m.font",
+      "offset": 906752,
+      "size": 25640,
+      "sha256": "bf16cb3b0f17ac7867f21c35466de6f9156fc6991b1369a47b09dfe4418328aa",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "font14.font",
+      "offset": 932416,
+      "size": 8372,
+      "sha256": "9a1c258f3c7eab86e8e99a5c97105861fb599548de3f355bc74e17b15b6fc03e",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "default4.wfc",
+      "offset": 940800,
+      "size": 22640,
+      "sha256": "6a3b826e4b844f6579f55fcec382dcc98b6321c6c427d0817f416d14bd029b1a",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "default3.wfc",
+      "offset": 963456,
+      "size": 55562,
+      "sha256": "2f1cb3f9a2ac1e635535b086ddc51db2a1fee190ead5ea4f289e622c31edc924",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "default2.wfc",
+      "offset": 1019072,
+      "size": 83011,
+      "sha256": "beee863626b41232482e98e2f06c121caa8ad46d2346ac0951ce4c1af8a0854d",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "default1.wfc",
+      "offset": 1102144,
+      "size": 42458,
+      "sha256": "a4967b49e69ae1cf6008710c45362cfaaeb4de14af8e5005b217a9bac4903f4a",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.zht",
+      "offset": 1144640,
+      "size": 18219,
+      "sha256": "109f10af5d5f93c01d9ce2da5e31dbb2f4caaead311ca1d09c921548b70332b7",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.zhc",
+      "offset": 1162880,
+      "size": 18425,
+      "sha256": "0fe3b09b046539daa9504a96b23a7abccb43a46c75c5e37dc7f0b3a16f64fe73",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.th",
+      "offset": 1181312,
+      "size": 11732,
+      "sha256": "7fb19f80ff7f8eeb05c52f44317fdfd94fc3dfadf7e72fb06f7ac02d72510c98",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.sty",
+      "offset": 1193088,
+      "size": 100136,
+      "sha256": "478686c6791b85bbadd35164bc75f2989d26abbcc414d341f6bc5e5df068574a",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.ru",
+      "offset": 1293248,
+      "size": 30789,
+      "sha256": "1db6910785e1f9d4de970085194a5d8700f562a5c14be94ebdbcd6bf3b7872bb",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.ro",
+      "offset": 1324096,
+      "size": 22423,
+      "sha256": "1e3ac59bc04dd568d1d7667b4423457014fa3b343620c22dcd8e022c250cdc0e",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.res",
+      "offset": 1346560,
+      "size": 2484232,
+      "sha256": "12020e1312ba05e776272c8c8da7195622136e83cfbfeb7a530bc8423d0c1d96",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.pt",
+      "offset": 3830848,
+      "size": 21865,
+      "sha256": "8dccebed138671c31f2cb7d08138c94dab37fec2bc9c52a1be26237ee306d70f",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.pl",
+      "offset": 3852736,
+      "size": 21794,
+      "sha256": "d98648429972a2a91086b0cbb623df748175409712a89d94df4744ebff9899af",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.ko",
+      "offset": 3874560,
+      "size": 21102,
+      "sha256": "bf3b39049c13930995a1ebaa7f46d6d9cf6a8f419be46fa5381e5a13b6c8b025",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.ja",
+      "offset": 3895680,
+      "size": 23627,
+      "sha256": "1cc3257a418ddce3e30a7a05c8b8f08b4eb4f1f977a5a821a42e9b12ab0f16e4",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.it",
+      "offset": 3919360,
+      "size": 22119,
+      "sha256": "4dabbcde7709fd6daf91b5d8a9110311cf6cf3f93fe09957a5d45e9d3b3b56c2",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.in",
+      "offset": 3941504,
+      "size": 34279,
+      "sha256": "86b32cfae0866c26746d7ca1d8572123e50a30ad74c6e037d61a664f6d088c72",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.id",
+      "offset": 3975808,
+      "size": 21101,
+      "sha256": "d3856db1181c3a8a244d1a9b564cb4adcb66cbe3d57afbdc911a69c31ad9d03e",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.he",
+      "offset": 3996928,
+      "size": 24051,
+      "sha256": "83bc54ecaac5b1bb9c5255b51723932672f21ae8098d8a8d145e522ab6b6722c",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.fr",
+      "offset": 4020992,
+      "size": 22728,
+      "sha256": "bce2a426f749a146a3ad3e649a4ffff4b7d0c4aab36030fa297028bada00faaf",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.es",
+      "offset": 4043776,
+      "size": 22072,
+      "sha256": "f537c26faeb15b7833033fa73bc7c5f09937c1ef46a61313cc8af405265ecd53",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.eng",
+      "offset": 4065856,
+      "size": 19743,
+      "sha256": "be501bae9c326a47e388893befdaefdf5aed76cab724d8771d71f763d35025bd",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.de",
+      "offset": 4085632,
+      "size": 21826,
+      "sha256": "92964bb5bc182a5e3946369cd65880b1745062388bc6c365b4a39b2c21139a53",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.cz",
+      "offset": 4107520,
+      "size": 21491,
+      "sha256": "efe4e828b93702431d022c87abfa5ae7b4dc24856dfd11a9a7a4a482d663cc38",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.bg",
+      "offset": 4129024,
+      "size": 30196,
+      "sha256": "5a6f2332dcd95507ac7666af84576495dfbbb825c7619e3f5c1d2616fa793ce2",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res.bin",
+      "name": "bt_watch.ar",
+      "offset": 4159232,
+      "size": 33645,
+      "sha256": "ff206fe55d1965f2beeae5afd17327e104b223380f5fe52d03bf02da3fe07e07",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "fonts.bin",
+      "name": "sans30.font",
+      "offset": 128,
+      "size": 4964988,
+      "sha256": "3593a339dfa17f0b6499df5872440587e6581b17c0a974a3be38e94b743795a3",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "fonts.bin",
+      "name": "nm144n5.font",
+      "offset": 4965120,
+      "size": 50368,
+      "sha256": "b22594c4ba71bc1b6cd8a56e403be3dc362d4f0a991cb2865de1947fb0a96f53",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "fonts.bin",
+      "name": "font30.font",
+      "offset": 5015488,
+      "size": 226740,
+      "sha256": "0b535a581488d50d768d0194ad6f9e5b7f27224ef257745220d90c416891fb16",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res_b.bin",
+      "name": "num48t.font",
+      "offset": 192,
+      "size": 5048,
+      "sha256": "cd49ba3f5ae2d61ea2081ad03504ed5a5980e5f0460f9e5e19ab864d08c62e36",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res_b.bin",
+      "name": "font60m.font",
+      "offset": 5248,
+      "size": 127504,
+      "sha256": "356506ac3f383173265806553bcbbcd3c6675483f192cf109ea700fd72242b8c",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res_b.bin",
+      "name": "font48t.font",
+      "offset": 132800,
+      "size": 303112,
+      "sha256": "a6255fffe030475fd6ea8b37ccd4ab33f278d99e58f95640d2a547d0e2a0fe47",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "res_b.bin",
+      "name": "font28.font",
+      "offset": 435968,
+      "size": 87680,
+      "sha256": "56e66b738f4c9cc02c66a3a777deac6733df2d393812f19c30bd497367a878d1",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "welcome.act",
+      "offset": 640,
+      "size": 3200,
+      "sha256": "1b30a4f16f9fa4b15bd04e3c6feb0ca4fcfffc4bcad5e2b80011e4a9cfd179ff",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "tst.bin",
+      "offset": 3840,
+      "size": 4196,
+      "sha256": "557b1d3de81f70cdca72361a16a8b0ee152db44673758f20a020ac32ccd207ca",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "sdfs.txt",
+      "offset": 8064,
+      "size": 10,
+      "sha256": "c775e7b757ede630cd0aa1113bd102661ab38829ca52a6422ab782862f268646",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "poweroff.act",
+      "offset": 8128,
+      "size": 3212,
+      "sha256": "5e28321ee129204a6cd2a847cbbd704617d738d0eb204790215c3293c6c98db6",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "num48m.font",
+      "offset": 11392,
+      "size": 5084,
+      "sha256": "21c5ad3dd296523b3382677fcf0c8601f4f21f2af8b06db1c78e762ab881af6a",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "num32m.font",
+      "offset": 16512,
+      "size": 2368,
+      "sha256": "dee7f4643a04188c42bce4123639658e6e358e09c4f4e8b435ff101b00adc6ba",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "msg.act",
+      "offset": 18880,
+      "size": 2884,
+      "sha256": "61a402ba115ce5f9626e947d6439d0874c1b61a43fec2e3f3a22e0f9654f5a74",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "logo.sty",
+      "offset": 21824,
+      "size": 84,
+      "sha256": "e600db58efb7125ac0afea77fe9b00610ccf11b786a218757c137576ae588cc0",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "logo.res",
+      "offset": 21952,
+      "size": 6048,
+      "sha256": "edce4c2cbb96a61eacc6ed51fd396a223469441e4b3bf907413558abaf27d28d",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "incoming.act",
+      "offset": 28032,
+      "size": 15556,
+      "sha256": "41d59961a4c1cb9b17bce94ebd36d35cb18403d5eed6b6bfe3b7d818828c916c",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "font48m.font",
+      "offset": 43648,
+      "size": 49024,
+      "sha256": "22111e741f326fee563a0e90df530d4e07b031998eda9c55682933745e8b7b90",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "font40n.font",
+      "offset": 92672,
+      "size": 12536,
+      "sha256": "6c8ffe33d2636379cf139cc0b4c5b655f62b1f5104de8b36a4a3c450ea721904",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "font38n.font",
+      "offset": 105216,
+      "size": 13460,
+      "sha256": "b0f94d2dcbdc222a15c6ee3847434f6a679b0ac51bfd8c487f08e9f1422bf02f",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "find.act",
+      "offset": 118720,
+      "size": 6532,
+      "sha256": "3257b1e8a02fa230c1913921aeac8d4c4b4a36ab05cbfeb60eee7b8b6d30dd6d",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "fcc.bin",
+      "offset": 125312,
+      "size": 49008,
+      "sha256": "957bd6a57293451dc8674b019d322f9f7a25c41bfc1a2e6d63f74690fc604967",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "def.act",
+      "offset": 174336,
+      "size": 1162,
+      "sha256": "9191572ed8712f9c22c6f9eb2160f238f47376be02c456e03c2eab8e8a07d32c",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "alarm.act",
+      "offset": 175552,
+      "size": 22084,
+      "sha256": "83189d5c13b0a07efc87dcdf05c87b0f856e75a5dce16a74f55aa13f25aaf83b",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "aging.act",
+      "offset": 197696,
+      "size": 7470,
+      "sha256": "ce964f9d6df660ac2083f1766b866b1ca8569b6e163cee6be0cfb5cbc296a883",
+      "checksumOk": true
+    },
+    {
+      "filesystem": "sdfs_k.bin",
+      "name": "admusic.dsp",
+      "offset": 205184,
+      "size": 317748,
+      "sha256": "47afda5b4cc61d661bf9d8d1bb529f757762fcfcfe84b8cb95831e09c76bb2d6",
+      "checksumOk": true
+    }
+  ]
+}

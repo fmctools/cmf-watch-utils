@@ -1,0 +1,180 @@
+{
+  "model": "CMF Watch Pro",
+  "firmware": "11.0.0.57",
+  "sourceFilename": "1758597926034JX401-05_ATS3085C_CI-W036S_V11.0.0.57_GPS_V9_20241127.bin",
+  "provenance": "Unmodified stock OTA package; extracted artifacts are byte-for-byte payloads from this package, not device captures.",
+  "size": 13449288,
+  "sha256": "0ae464afecb3aa125724b2dfa37fa4a93aa8fc54c06b7be313024d713523362f",
+  "board": "ats3085c_jx_watch_ext_nor_max",
+  "binaries": [
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/stock-ota.bin",
+      "role": "Original stock OTA package, including AGPS trailer",
+      "size": 13449288,
+      "sha256": "0ae464afecb3aa125724b2dfa37fa4a93aa8fc54c06b7be313024d713523362f",
+      "lfs": true
+    },
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/app.bin",
+      "role": "Stock application",
+      "size": 1685632,
+      "sha256": "c1575158e9c741dffedbf7b4ecdf2372036f0616521d10a5433feb29f8a280f1",
+      "lfs": true
+    },
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/sdfs.bin",
+      "role": "Stock SDFS filesystem payload",
+      "size": 32576,
+      "sha256": "73626e025a459f250437a5a02eaf25566e1917865f2201c56d8ba88a42710ec8",
+      "lfs": true
+    },
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/res.bin",
+      "role": "Stock SDFS filesystem payload",
+      "size": 4192896,
+      "sha256": "48fa5f7c44cc96ea704fff3324a36b8164919826b95eaa48233eb872b1a2d913",
+      "lfs": true
+    },
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/watchfaces/default4.wfc",
+      "role": "Unmodified stock watch face from res.bin",
+      "size": 22640,
+      "sha256": "6a3b826e4b844f6579f55fcec382dcc98b6321c6c427d0817f416d14bd029b1a",
+      "lfs": true
+    },
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/watchfaces/default3.wfc",
+      "role": "Unmodified stock watch face from res.bin",
+      "size": 55562,
+      "sha256": "2f1cb3f9a2ac1e635535b086ddc51db2a1fee190ead5ea4f289e622c31edc924",
+      "lfs": true
+    },
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/watchfaces/default2.wfc",
+      "role": "Unmodified stock watch face from res.bin",
+      "size": 83011,
+      "sha256": "beee863626b41232482e98e2f06c121caa8ad46d2346ac0951ce4c1af8a0854d",
+      "lfs": true
+    },
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/watchfaces/default1.wfc",
+      "role": "Unmodified stock watch face from res.bin",
+      "size": 42458,
+      "sha256": "a4967b49e69ae1cf6008710c45362cfaaeb4de14af8e5005b217a9bac4903f4a",
+      "lfs": true
+    },
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/fonts.bin",
+      "role": "Stock SDFS filesystem payload",
+      "size": 5242240,
+      "sha256": "3007de8218f5c668117437fd8680af2744eee8c896fd57a9465fe26a51ab294d",
+      "lfs": true
+    },
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/res_b.bin",
+      "role": "Stock SDFS filesystem payload",
+      "size": 523648,
+      "sha256": "3f97bbeace8b70f53327f2ffa04d9c2dc9e165083d3f19403ca418a9350f143f",
+      "lfs": true
+    },
+    {
+      "path": "dumps/binaries/wp1/11.0.0.57/sdfs_k.bin",
+      "role": "Stock SDFS filesystem payload",
+      "size": 522944,
+      "sha256": "1247a34b4c553fdc7327ac3854f7711d44e6928a1649ce23c339720396155ea3",
+      "lfs": true
+    }
+  ],
+  "containers": [
+    {
+      "name": "stock-ota.bin",
+      "headerCrcOk": true,
+      "dataCrcOk": true,
+      "dataEnd": 12206592,
+      "entries": [
+        {
+          "name": "ota.xml",
+          "offset": 1024,
+          "size": 1664,
+          "sha256": "3638ad2758813277ecb3fda0802679df4498aba9900884827be0c4e00b076cac",
+          "crcOk": true
+        },
+        {
+          "name": "TEMP.bin",
+          "offset": 3072,
+          "size": 1720832,
+          "sha256": "5a3ae1cd39120deda07d2f912bcad6f33d4130a981f11544460ec5b10a0a9c7e",
+          "crcOk": true
+        },
+        {
+          "name": "res.bin",
+          "offset": 1723904,
+          "size": 4192896,
+          "sha256": "48fa5f7c44cc96ea704fff3324a36b8164919826b95eaa48233eb872b1a2d913",
+          "crcOk": true
+        },
+        {
+          "name": "fonts.bin",
+          "offset": 5917184,
+          "size": 5242240,
+          "sha256": "3007de8218f5c668117437fd8680af2744eee8c896fd57a9465fe26a51ab294d",
+          "crcOk": true
+        },
+        {
+          "name": "res_b.bin",
+          "offset": 11159552,
+          "size": 523648,
+          "sha256": "3f97bbeace8b70f53327f2ffa04d9c2dc9e165083d3f19403ca418a9350f143f",
+          "crcOk": true
+        },
+        {
+          "name": "sdfs_k.bin",
+          "offset": 11683328,
+          "size": 522944,
+          "sha256": "1247a34b4c553fdc7327ac3854f7711d44e6928a1649ce23c339720396155ea3",
+          "crcOk": true
+        }
+      ]
+    },
+    {
+      "name": "TEMP.bin",
+      "headerCrcOk": true,
+      "dataCrcOk": true,
+      "dataEnd": 1720832,
+      "entries": [
+        {
+          "name": "ota.xml",
+          "offset": 1024,
+          "size": 898,
+          "sha256": "0cbef65edce4732c1cd8136d30085b14417c724f9ceb8a55e524592332bacbae",
+          "crcOk": true
+        },
+        {
+          "name": "app.bin",
+          "offset": 2048,
+          "size": 1685632,
+          "sha256": "c1575158e9c741dffedbf7b4ecdf2372036f0616521d10a5433feb29f8a280f1",
+          "crcOk": true
+        },
+        {
+          "name": "sdfs.bin",
+          "offset": 1688064,
+          "size": 32576,
+          "sha256": "73626e025a459f250437a5a02eaf25566e1917865f2201c56d8ba88a42710ec8",
+          "crcOk": true
+        }
+      ]
+    }
+  ],
+  "agps": {
+    "offset": 12206592,
+    "size": 1242696,
+    "sha256": "4e6f484be6603f5966eeb8e0b896227768e611fdfeb1bb9f9910dd9904cf0473",
+    "preservedIn": "stock-ota.bin"
+  },
+  "scope": {
+    "bootloaderIncluded": false,
+    "physicalFlashDump": false,
+    "physicalPartitionMapVerified": false
+  }
+}

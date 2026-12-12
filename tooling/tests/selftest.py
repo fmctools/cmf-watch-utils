@@ -159,7 +159,7 @@ def main(path: str) -> int:
                           "%s:%s %s decodes (%dx%d)" % (name, fname, p.name, p.w, p.h))
                     if p.type == picres.TYPE_JPEG:
                         continue
-                    bpp = 2 if p.type == picres.TYPE_LZ4_565 else 3
+                    bpp = p.bpp
                     raw = lz4.decompress(p.body, p.w * p.h * bpp)
                     check(lz4.compress(raw) == p.body,
                           "%s:%s %s LZ4 HC byte-identical" % (name, fname, p.name))

@@ -223,3 +223,121 @@ The browser stores both images in one IndexedDB transaction, keyed by model and 
 the initial firmware and resources. Concurrent saves reject an out-of-date writer. Do not
 replace this with saving the initial MEMFS NAND file: the runtime consumes and unlinks that
 file on boot, and subsequent flash writes occur in the modeled NAND array.
+
+
+## Local experimental Watch Pro profile
+
+Watch Pro uses a separate 410 × 502 machine and browser page. It is opt-in;
+normal WP2/WP3 builds and published routes are unchanged. Its current stock
+boundary is language selection and pairing. Normal companion onboarding,
+launcher and App Loader operation are not established. No pairing flags are
+changed by the browser integration.
+
+Use a fresh checkout of the same pinned qemu-wasm revision as the existing
+browser workflow (`0ef7b4e2814b231705d8371dd7997f5b72e70baf`). Prepare a new source
+and build directory, with the existing Linux/container Emscripten prerequisites:
+
+```sh
+python emulator/web/prepare.py /path/to/wasm-source --experimental-wp1
+docker build -t cmf-wp1-wasm-builder:local /path/to/wasm-source
+docker run --name cmf-wp1-wasm-local -v /path/to/wasm-source:/qemu -v /path/to/cmf-watch-utils/emulator/web:/recipe:ro cmf-wp1-wasm-builder:local bash /recipe/build.sh --experimental-wp1
+```
+
+Collect `/build/qemu-system-arm`, `/build/qemu-system-arm.wasm`,
+`/build/qemu-system-arm.worker.js` and `/build/build-profile.json` from that
+local container into a new local runtime directory. The profile marker is
+required; an existing WP2 runtime cannot stand in for a WP1 build. These commands
+build locally and do not publish or trigger GitHub jobs. A native Windows
+Emscripten installation alone does not supply the container recipe's cross-built
+dependencies; native Windows cross-build compatibility has not been established.
+
+Prepare the compatibility ROM and synthetic NOR with the WP1 tools. Stage local
+fixtures outside the repository (the application must match that NOR):
+
+```text
+python emulator/web/stage-wp1.py --nor /private/wp1/nor.bin --app /private/wp1/app.bin --rom /private/wp1/probe-rom.bin --runtime /private/wp1-wasm --output /private/wp1-web
+python emulator/web/serve.py /private/wp1-web
+```
+
+Open `http://127.0.0.1:8090/emulator/watch-pro/`. Omitting `--runtime` can stage
+and inspect the page, but Start will explain the missing runtime. The browser
+checks each local fixture's recorded size and SHA-256 before boot. Model choice
+does not imply firmware compatibility. Other model links need their own staged
+sibling pages.
+
+The side button supports pointer press/release and Space when it or the display
+is focused. The display accepts rectangular touch coordinates and swipe input;
+there is no crown. The page uses the same template, layout, settings sections,
+notification area and log panels as Watch Pro 2 and Watch 3 Pro. Its controls
+cover brightness, frame visibility, battery voltage, charging, orientation and
+GPS coordinates. Orientation uses the shared 3D model and milligravity inputs;
+GPS uses decimal degrees. Original Nothing X frames for Dark Grey, Ash Grey,
+Silver and Orange are copied from the artwork inventory automatically, with
+SHA-256 checks. Alternatively, use `--frames-dir` with `dark-grey.png`,
+`ash-grey.png`, `silver.png` and `orange.png`. All three watches share the frame
+loader, color selector and per-color artwork overrides. Framed screenshots
+include the selected artwork at its original resolution.
+
+Unverified optical measurement, ambient-light, audio,
+watch-face upload controls are hidden. Low-level ADC and
+raw optical properties remain available to automated machine tests, not as
+browser settings. Battery voltage is shown in volts; a percentage mapping has
+not been verified for this profile.
+
+The opt-in native bridge uses `QEMU_WP1_FRAME` (RGB888 P6, 410 × 502),
+`QEMU_WP1_INPUT` (append-only newline commands), and optional `QEMU_WP1_UART_LOG`.
+Input commands are `touch X Y DOWN`, `button DOWN`, and `sensor PROPERTY INTEGER`.
+They reuse the machine's touch/button handlers and bounded QOM setters. Partial
+lines wait; oversized/malformed lines are discarded without blocking later
+commands. An adjacent `.ack` file records consumption so the browser can compact
+fully consumed input safely. The UART bridge requires a 64 KiB ringbuf chardev
+named `wp1-web-uart`; the exported log retains at most 100,000 bytes.
+
+Firmware-free bridge validation, using a fresh native experimental build:
+
+```text
+python -m unittest discover -s tests -p test_wp1_web_bridge.py -v
+```
+
+Set `CMF_WP1_QEMU` to that build first, with its runtime libraries on PATH. These
+checks prove the native bridge and register behavior, not Wasm compilation or a
+stock browser boot.
+
+### Experimental Watch Pro app installation
+
+The Watch Pro profile uses the same boot controls and file selection layout as
+Watch Pro 2 and Watch 3 Pro. Its Apps preset is included only when staging supplies
+both `--apps-app` and `--apps-loader`. Those files must be a matching Watch Pro
+11.0.0.57 application image and W1LD loader package. They are not WP2/WP3 binaries.
+
+Select compatible local app packages, remove any unwanted selections, then choose
+**Boot selection** or **Apply and restart**. Restart preserves the displayed files
+through a single-use browser boot draft. Files are installed into the prepared
+virtual NOR filesystem; this does not install anything on a physical watch.
+A loader override can be cleared to use the bundled loader again.
+
+The current experimental runner accepts the canvas API 1.0 subset, at most sixteen
+app files, and up to 16 KiB of code per app plus an optional standard 96-pixel app icon. It does not implement the complete
+WP2/WP3 SDK, widgets, widget icon trailers, native LVGL command batches, or the FMC
+app catalog. Tic Tac Toe and Snake have explicit canvas ports; their success does
+not establish compatibility with other store apps.
+
+The FAT12 installer checks both FAT copies, partition bounds, file chains,
+overlapping allocation and package checksums before replacing app files. It
+preserves unrelated files and leaves its input unchanged on failure. This layout
+belongs to the synthetic fixture and is not a physical WP1 partition map.
+
+Custom firmware accepts an extracted ACTH `app.bin`, not a complete OTA package.
+The emulator checks header/body checksums and reset vectors before starting it.
+Checksum validation cannot establish that arbitrary firmware code is safe.
+
+Touch transitions remain visible for at least 50 ms of guest time. Side-button
+transitions use 80 ms, covering the pinned stock driver’s three samples at 20 ms
+plus one polling interval before the next queued state change. This prevents short browser taps from disappearing
+between guest input polls when WebAssembly runs slower than real time.
+
+For a stock WP1 application extracted by `emulator/wp1/prepare.py`, add
+`--watch-face-preview` to `stage-wp1.py` to prepare the initialized launcher
+preview automatically. The flag verifies the pinned stock hash and repairs the
+ACTH checksums; it rejects patched or other-version inputs before creating output.
+It does not change an Apps application supplied separately with `--apps-app`.

@@ -1,21 +1,21 @@
 """Picture resources inside a ``RES\\x19`` file (``bt_watch.res``, ``logo.res``).
 
-Verified against all 2,192 entries of ``bt_watch.res`` (see docs/pictures.md).
+Picture containers from WP1, WP2 and WP3 preserve unchanged bytes.
 
 Layout::
 
   0x00  "RES\\x19"
   0x04  u32 flags; low 16 bits == picture count
   0x08  u32 0x200
-  0x0C  u32 subtype (0x00020000 for pictures)
+  0x0C  u32 subtype (0x00020000, or zero in the WP1 picture archive)
   0x10  u32 pool_offset == 0x10 + count*16
   0x14  entries, 16 bytes:
-          u16 len | u8 type | name[9] | u32 next_payload_start
+          u16 len_low | u8 type | name[8] | u8 len_high | u32 next_payload_start
         The last entry's trailing u32 is not stored (it would overlap
         the pool); its slot is the first 4 bytes of the payload.
   pool  payload 0 at pool_offset, payload i at the previous entry's
         trailing u32.  Payloads are padded to a 4-byte boundary; the
-        padding is NOT included in ``len``.
+        padding is NOT included in ``len_low | (len_high << 16)``.
 
 Payload::
 
@@ -24,6 +24,7 @@ Payload::
   type 0x26 (38)  body = "JPEG" + 18-byte header + JFIF stream (w*h*3 out)
   type 0x05 (5)   body = raw LZ4 block, w*h*3 (RGB888)
   type 0x0E (14)  body = raw LZ4 block, w*h*2 (RGB565 LE)
+  type 0x0F (15)  body = raw LZ4 block, w*h*4 (ARGB8888 LE)
 """
 
 from __future__ import annotations
@@ -41,8 +42,9 @@ ENTRY_SIZE = 16
 TYPE_JPEG = 0x26
 TYPE_LZ4_888 = 0x05
 TYPE_LZ4_565 = 0x0E
+TYPE_LZ4_ARGB8888 = 0x0F
 
-BPP = {TYPE_LZ4_888: 3, TYPE_LZ4_565: 2}
+BPP = {TYPE_LZ4_888: 3, TYPE_LZ4_565: 2, TYPE_LZ4_ARGB8888: 4}
 
 
 def align4(n: int) -> int:
@@ -94,8 +96,16 @@ class PicRes:
 
 
 def is_picres(blob: bytes) -> bool:
-    return len(blob) >= HDR_SIZE and blob[:4] == MAGIC and \
-        struct.unpack_from("<I", blob, 0x0C)[0] == 0x00020000
+    if len(blob) < HDR_SIZE or blob[:4] != MAGIC:
+        return False
+    subtype = struct.unpack_from("<I", blob, 0x0C)[0]
+    if subtype == 0x00020000:
+        return True
+    count = struct.unpack_from("<H", blob, 4)[0]
+    pool = struct.unpack_from("<I", blob, 0x10)[0]
+    return (subtype == 0 and count > 0 and pool == 0x10 + count * ENTRY_SIZE
+            and pool <= len(blob) and blob[0x16] in BPP
+            and blob[0x17:0x1A] == b"PIC")
 
 
 def parse(blob: bytes) -> PicRes:
@@ -103,19 +113,22 @@ def parse(blob: bytes) -> PicRes:
         raise ValueError("not a picture RES file")
     count = struct.unpack_from("<I", blob, 4)[0] & 0xFFFF
     pool = struct.unpack_from("<I", blob, 0x10)[0]
-    if pool != 0x10 + count * ENTRY_SIZE:
+    if count == 0 or pool != 0x10 + count * ENTRY_SIZE or pool > len(blob):
         raise ValueError("unexpected pool offset 0x%x" % pool)
     start = pool
     pics: list[Pic] = []
     for i in range(count):
         o = HDR_SIZE + i * ENTRY_SIZE
         ln, ty = struct.unpack_from("<HB", blob, o)
-        name = blob[o + 3:o + 12].split(b"\0")[0].decode("ascii", "replace")
+        ln |= blob[o + 11] << 16
+        name = blob[o + 3:o + 11].split(b"\0")[0].decode("ascii", "replace")
         if i < count - 1:
             nxt = struct.unpack_from("<I", blob, o + 12)[0]
         else:
             nxt = None
         end = nxt if nxt is not None else len(blob)
+        if ln < 4 or end < start + ln or end > len(blob):
+            raise ValueError("entry %d invalid payload bounds" % (i + 1))
         pad = blob[start + ln:end]
         if align4(start + ln) != end:
             raise ValueError("entry %d not 4-byte aligned" % (i + 1))
@@ -130,9 +143,10 @@ def parse(blob: bytes) -> PicRes:
 
 def build(res: PicRes) -> bytes:
     n = len(res.pics)
+    if not 0 < n <= 0xFFFF:
+        raise ValueError("picture count must be between 1 and 65535")
     hdr = bytearray(res.header)
     struct.pack_into("<I", hdr, 4, (struct.unpack_from("<I", hdr, 4)[0] & 0xFFFF0000) | (n & 0xFFFF))
-    struct.pack_into("<I", hdr, 0x0C, 0x00020000)
     pool = 0x10 + n * ENTRY_SIZE
     struct.pack_into("<I", hdr, 0x10, pool)
 
@@ -141,13 +155,18 @@ def build(res: PicRes) -> bytes:
     cur = pool
     for i, p in enumerate(res.pics):
         ln = 4 + len(p.body)
-        table += struct.pack("<HB", ln, p.type)
-        table += p.name.encode("ascii")[:9].ljust(9, b"\0")
+        if ln > 0xFFFFFF:
+            raise ValueError("picture payload exceeds 24-bit length")
+        table += struct.pack("<HB", ln & 0xFFFF, p.type)
+        name = p.name.encode("ascii")
+        if len(name) > 8 or b"\0" in name:
+            raise ValueError("picture name must fit eight ASCII bytes without NUL")
+        table += name.ljust(8, b"\0") + bytes([ln >> 16])
         if i < n - 1:
             table += struct.pack("<I", align4(cur + ln))
         body += struct.pack("<HH", p.w, p.h) + p.body
         pad = align4(cur + ln) - (cur + ln)
-        body += b"\0" * pad
+        body += p.pad if len(p.pad) == pad else b"\0" * pad
         cur += ln + pad
     out = bytearray(hdr) + table
     if len(out) != pool:
@@ -184,6 +203,9 @@ def _pil():
 
 def decode(pic: Pic) -> bytes:
     """Return top-down RGB888 (``w*h*3``)."""
+    if pic.type == TYPE_LZ4_ARGB8888:
+        rgba = decode_rgba(pic)
+        return bytes(v for i, v in enumerate(rgba) if i % 4 != 3)
     if pic.type == TYPE_LZ4_888:
         return lz4.decompress(pic.body, pic.w * pic.h * 3)
     if pic.type == TYPE_LZ4_565:
@@ -207,6 +229,19 @@ def decode(pic: Pic) -> bytes:
     raise ValueError("cannot decode type 0x%02x (%s)" % (pic.type, pic.name))
 
 
+def decode_rgba(pic: Pic) -> bytes:
+    if pic.type == TYPE_LZ4_ARGB8888:
+        raw = lz4.decompress(pic.body, pic.w * pic.h * 4)
+        out = bytearray(len(raw))
+        out[0::4], out[1::4], out[2::4], out[3::4] = raw[2::4], raw[1::4], raw[0::4], raw[3::4]
+        return bytes(out)
+    rgb = decode(pic)
+    out = bytearray(pic.w * pic.h * 4)
+    out[0::4], out[1::4], out[2::4] = rgb[0::3], rgb[1::3], rgb[2::3]
+    out[3::4] = b"\xff" * (pic.w * pic.h)
+    return bytes(out)
+
+
 def encode_jpeg_body(width: int, height: int, rgb: bytes,
                      quality: int = 85) -> bytes:
     Image = _pil()
@@ -223,7 +258,17 @@ def encode_jpeg_body(width: int, height: int, rgb: bytes,
     return bytes(body)
 
 
-def encode_body(width: int, height: int, rgb: bytes, type: int) -> bytes:
+def encode_body(width: int, height: int, rgb: bytes, type: int, *, rgba: bool = False) -> bytes:
+    if type == TYPE_LZ4_ARGB8888:
+        channels = 4 if rgba else 3
+        if len(rgb) != width * height * channels:
+            raise ValueError("unexpected pixel buffer length")
+        raw = bytearray(width * height * 4)
+        raw[0::4], raw[1::4], raw[2::4] = rgb[2::channels], rgb[1::channels], rgb[0::channels]
+        raw[3::4] = rgb[3::4] if rgba else b"\xff" * (width * height)
+        return lz4.compress(bytes(raw))
+    if rgba:
+        raise ValueError("RGBA input requires an ARGB8888 picture")
     if type == TYPE_LZ4_888:
         if len(rgb) != width * height * 3:
             raise ValueError("expected %d bytes of RGB888" % (width * height * 3))
@@ -238,10 +283,10 @@ def encode_body(width: int, height: int, rgb: bytes, type: int) -> bytes:
     raise ValueError("cannot encode type 0x%02x" % type)
 
 
-def set_picture(blob: bytes, key, width: int, height: int, rgb: bytes) -> bytes:
+def set_picture(blob: bytes, key, width: int, height: int, rgb: bytes, *, rgba: bool = False) -> bytes:
     """Replace a picture's pixels (keeps type/name; updates w/h)."""
     res = parse(blob)
     p = res.get(key)
     p.w, p.h = width, height
-    p.body = encode_body(width, height, rgb, p.type)
+    p.body = encode_body(width, height, rgb, p.type, rgba=rgba)
     return build(res)

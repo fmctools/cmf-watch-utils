@@ -1,0 +1,135 @@
+[
+  {
+    "name": "accel-x-mg",
+    "label": "Acceleration X (mg)",
+    "min": -16000,
+    "max": 16000,
+    "default": 0
+  },
+  {
+    "name": "accel-y-mg",
+    "label": "Acceleration Y (mg)",
+    "min": -16000,
+    "max": 16000,
+    "default": 0
+  },
+  {
+    "name": "accel-z-mg",
+    "label": "Acceleration Z (mg)",
+    "min": -16000,
+    "max": 16000,
+    "default": 1000
+  },
+  {
+    "name": "battery-mv",
+    "label": "Battery (mV)",
+    "min": 2500,
+    "max": 4500,
+    "default": 4100
+  },
+  {
+    "name": "charger-present",
+    "label": "Charger connected (0/1)",
+    "min": 0,
+    "max": 1,
+    "default": 0
+  },
+  {
+    "name": "charge-current-ma",
+    "label": "Charge current (mA)",
+    "min": 0,
+    "max": 256,
+    "default": 0
+  },
+  {
+    "name": "ntc-adc",
+    "label": "NTC raw ADC",
+    "min": 0,
+    "max": 16383,
+    "default": 6000
+  },
+  {
+    "name": "soc-temperature-adc",
+    "label": "SoC temperature raw ADC",
+    "min": 0,
+    "max": 4095,
+    "default": 2504
+  },
+  {
+    "name": "mic-amplitude",
+    "label": "Synthetic microphone amplitude",
+    "min": 0,
+    "max": 32767,
+    "default": 0
+  },
+  {
+    "name": "optical-ppg0",
+    "label": "Optical PPG0 sample",
+    "min": 0,
+    "max": 4095,
+    "default": 0
+  },
+  {
+    "name": "optical-ppg1",
+    "label": "Optical PPG1 sample",
+    "min": 0,
+    "max": 4095,
+    "default": 0
+  },
+  {
+    "name": "optical-proximity",
+    "label": "Optical proximity",
+    "min": 0,
+    "max": 255,
+    "default": 0
+  },
+  {
+    "name": "optical-bio",
+    "label": "Optical BIO sample",
+    "min": 0,
+    "max": 65535,
+    "default": 0
+  },
+  {
+    "name": "optical-revision",
+    "label": "Experimental optical revision (-1 absent)",
+    "min": -1,
+    "max": 255,
+    "default": -1
+  },
+  {
+    "name": "optical-clear-events",
+    "label": "Experimental optical event clearing (0/1)",
+    "min": 0,
+    "max": 1,
+    "default": 0
+  },
+  {
+    "name": "gps-latitude-e7",
+    "label": "GPS latitude (degrees \u00d7 10000000)",
+    "min": -900000000,
+    "max": 900000000,
+    "default": 125666667
+  },
+  {
+    "name": "gps-longitude-e7",
+    "label": "GPS longitude (degrees \u00d7 10000000)",
+    "min": -1800000000,
+    "max": 1800000000,
+    "default": 452000000
+  },
+  {
+    "name": "gps-altitude-m",
+    "label": "GPS altitude (m)",
+    "min": -1000,
+    "max": 100000,
+    "default": 12
+  },
+  {
+    "name": "gps-fix",
+    "label": "GPS fix valid (0/1)",
+    "min": 0,
+    "max": 1,
+    "default": 1
+  }
+]

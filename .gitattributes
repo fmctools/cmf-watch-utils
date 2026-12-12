@@ -4,3 +4,4 @@
 *.sty filter=lfs diff=lfs merge=lfs -text
 *.res filter=lfs diff=lfs merge=lfs -text
 scripts/*.sh text eol=lf
+dumps/binaries/wp1/** filter=lfs diff=lfs merge=lfs -text

@@ -37,6 +37,10 @@ class Model:
     ram_start: int
     ram_end: int
 
+    @property
+    def has_nand(self):
+        return self.nand_bytes > 0
+
     def validate_app(self, app):
         if not self.vector_offset + 8 <= len(app) <= self.app.size:
             raise ValueError("Application size does not fit the selected model")
@@ -64,6 +68,12 @@ class Profile:
         return app
 
     def fixtures(self, directory):
+        if not self.model.has_nand:
+            nor = directory / "nor.bin"
+            if not nor.is_file() or nor.stat().st_size != self.model.nor_bytes:
+                raise ValueError(f"Expected {self.model.nor_bytes} bytes at {nor}")
+            self.stock_app(nor.read_bytes())
+            return nor, None, None
         nor, nand, nand_id = (directory / name for name in ("nor.bin", self.nand_filename, "nand-id.bin"))
         for path, size in ((nor, self.model.nor_bytes), (nand, self.model.nand_bytes),
                            (nand_id, self.model.nand_id_bytes)):
@@ -82,8 +92,15 @@ WP2 = Model("wp2", "CMF Watch Pro 2", "jx402_01_3089c", "ats3089c-wp2",
 WP3 = Model("wp3", "CMF Watch 3 Pro", "jx402_08", "ats3089c-wp2",
             "QEMU_WP2_", 0x400000, 2112 * 65536, 790,
             WP2.app, WP2.sdfs, WP2.temp, 0x200, 0x10000000, 0x2ff00000, 0x30000000)
+WP1 = Model("wp1", "CMF Watch Pro", "ats3085c_jx_watch_ext_nor_max", "wp1-startup-probe",
+            "QEMU_WP1_", 0x2000000, 0, 0,
+            Partition(4, 0x10000, 0x1a0000), Partition(5, 0x1b0000, 0x8000),
+            Partition(254, 0x1000000, 0x200000), 0x200, 0x10000000, 0x01000000, 0x0101b800)
 _STOCK = ("1.0.0.73", 2465920, "30e7978c39d8fb79b825c7ebf69b4377d214e9cc6739a52f06dbb5ff7f13b490")
 PROFILES = {
+    "wp1-stock": Profile("wp1-stock", WP1, "11.0.0.57", 1685632,
+                         "c1575158e9c741dffedbf7b4ecdf2372036f0616521d10a5433feb29f8a280f1",
+                         None, False, experimental=True),
     "wp2-stock": Profile("wp2-stock", WP2, *_STOCK, "nand-defaults.bin", True),
     "wp2-onboarding": Profile("wp2-onboarding", WP2, *_STOCK, "nand-onboarding.bin", True),
     "wp3-stock": Profile("wp3-stock", WP3, "1.0.1.77", 2871936,

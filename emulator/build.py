@@ -145,8 +145,24 @@ def texture_index(faces):
     return "".join(f'    {{{w}, {h}, "{sha}"}},\n' for w, h, sha in sorted(textures)).encode()
 
 
-def integrate(source, sdk, faces):
+def integrate(source, sdk, faces, experimental_wp1=False):
     integrate_wp2_clock(source)
+    trace_build = source / "trace/meson.build"
+    original = trace_build.read_bytes()
+    fixed = original.replace(b"item.full_path().split('/')[-1].underscorify()",
+                             b"fs.name(item.full_path()).underscorify()")
+    write_if_changed(trace_build, fixed)
+    tracetool = source / "scripts/tracetool/__init__.py"
+    original = tracetool.read_bytes()
+    fixed = original.replace(b"\r\n", b"\n").replace(b"out_filename = filename\n", b"out_filename = filename.replace(chr(92), '/')\n")
+    fixed = fixed.replace(b"self.filename = str(filename)\n", b"self.filename = str(filename).replace(chr(92), '/')\n")
+    write_if_changed(tracetool, fixed)
+    for name in ("log.py", "ftrace.py", "syslog.py"):
+        backend = source / "scripts/tracetool/backend" / name
+        original = backend.read_bytes()
+        fixed = original.replace(b"event_filename=os.path.relpath(event.filename),",
+                                 b"event_filename=os.path.relpath(event.filename).replace(chr(92), '/'),")
+        write_if_changed(backend, fixed)
     arm = source / "hw/arm"
     mkvenv = source / "python/scripts/mkvenv.py"
     original = mkvenv.read_bytes()
@@ -166,6 +182,16 @@ def integrate(source, sdk, faces):
                 "\nconfig ATS3089C\n    bool\n    default y\n"
                 "    depends on TCG && ARM\n    select ARM_V7M\n")
     write_if_changed(source / "configs/devices/arm-softmmu/wp2.mak", b"CONFIG_ATS3089C=y\n")
+
+    if experimental_wp1:
+        for name in ("wp1-startup-probe.c", *sorted(p.name for p in (ROOT / "wp1").glob("*.h"))):
+            write_if_changed(arm / name, (ROOT / "wp1" / name).read_bytes())
+        append_once(arm / "meson.build", "files('wp1-startup-probe.c'",
+                    "\narm_ss.add(when: 'CONFIG_WP1_RESEARCH', if_true: files('wp1-startup-probe.c'))\n")
+        append_once(arm / "Kconfig", "config WP1_RESEARCH",
+                    "\nconfig WP1_RESEARCH\n    bool\n    depends on TCG && ARM\n    select ARM_V7M\n")
+        write_if_changed(source / "configs/devices/arm-softmmu/wp1-research.mak",
+                         b"CONFIG_ATS3089C=y\nCONFIG_WP1_RESEARCH=y\n")
 
 
 def extract_qemu(archive, work):
@@ -190,6 +216,14 @@ def write_smoke_images(directory):
     (directory / "nor.bin").write_bytes(flash)
     (directory / "nand-id.bin").write_bytes(bytes(790))
     (directory / "rom.bin").write_bytes(bytes(0x10000))
+
+
+def write_wp1_smoke_images(directory):
+    flash = bytearray(b"\xff" * 0x2000000)
+    struct.pack_into("<II4HI", flash, 0x10200, 0x01006000, 0x10000209,
+                     0x202a, 0x4901, 0x6008, 0xe7fe, 0x40038008)
+    (directory / "nor.bin").write_bytes(flash)
+    (directory / "probe-rom.bin").write_bytes(bytes(0x10000))
 
 
 def smoke(binary, work):
@@ -259,7 +293,7 @@ def build_qemu(args, sdk, output):
         archive = fetch(f"https://download.qemu.org/{QEMU}.tar.xz",
                         work / f"{QEMU}.tar.xz", QEMU_SHA256)
     source = extract_qemu(archive, work)
-    integrate(source, sdk, args.wfc_dir)
+    integrate(source, sdk, args.wfc_dir, args.experimental_wp1)
     build = work / "qemu-build"
     build.mkdir(exist_ok=True)
     library_paths = []
@@ -269,7 +303,8 @@ def build_qemu(args, sdk, output):
             library_paths = [f"--extra-cflags=-I{dtc / 'include'}",
                              f"--extra-ldflags=-L{dtc / 'lib'}"]
     configure = [
-        "--target-list=arm-softmmu", "--with-devices-arm=wp2", "--enable-tcg",
+        "--target-list=arm-softmmu",
+        "--with-devices-arm=" + ("wp1-research" if args.experimental_wp1 else "wp2"), "--enable-tcg",
         "--without-default-features", "--without-default-devices",
         "--enable-fdt=system", "--disable-werror", "--disable-docs",
         "--disable-tools", "--disable-guest-agent", "--disable-plugins",
@@ -297,6 +332,8 @@ def build_qemu(args, sdk, output):
     machines = subprocess.check_output([str(output / binary), "-machine", "help"], text=True)
     if "ats3089c-wp2" not in machines:
         raise ValueError("Built QEMU is missing the Watch Pro 2 machine")
+    if args.experimental_wp1 and "wp1-startup-probe" not in machines:
+        raise ValueError("Built QEMU is missing the experimental WP1 machine")
     smoke(output / binary, work)
     for license_file in ("COPYING", "COPYING.LIB", "LICENSE"):
         shutil.copy2(source / license_file, output / f"qemu-{license_file}")
@@ -353,7 +390,11 @@ def main():
     parser.add_argument("--arm-prefix", default="arm-none-eabi-")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     parser.add_argument("--source-bundle", action="store_true")
+    parser.add_argument("--experimental-wp1", action="store_true",
+                        help="Include the incomplete WP1 research machine; QEMU component only")
     args = parser.parse_args()
+    if args.experimental_wp1 and args.component != "qemu":
+        parser.error("--experimental-wp1 requires --component qemu; build its ROM separately")
     for attr in ("work_dir", "output_dir", "sdk_root", "qemu_archive", "wfc_dir"):
         path = getattr(args, attr)
         if path is not None:
@@ -368,6 +409,8 @@ def main():
     host_os = {"darwin": "macos"}.get(platform.system().lower(), platform.system().lower())
     host = f"{host_os}-{arch}"
     name = f"cmf-emulator-{host}" if args.component != "rom" else "cmf-emulator-wp2-rom"
+    if args.experimental_wp1:
+        name += "-wp1-research"
     output = args.work_dir / f"{name}-{args.component}"
     output.mkdir(exist_ok=True)
     if args.component in ("all", "qemu"):
@@ -380,6 +423,7 @@ def main():
         "qemu": QEMU, "qemu_source_sha256": QEMU_SHA256,
         "sdk": SDK_COMMIT if not args.sdk_root else "local override",
         "audio": args.audio, "configure_overrides": args.configure_arg,
+        "experimental_wp1": args.experimental_wp1,
         "local_wfc_index": args.wfc_dir is not None,
     }, indent=2) + "\n", encoding="utf-8")
     archive = args.output_dir / (name + ".tar.gz")

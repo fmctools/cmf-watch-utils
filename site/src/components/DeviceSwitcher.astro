@@ -2,6 +2,7 @@
 const devices = [
   { slug: 'cmf-watch-pro-2', label: 'CMF Watch Pro 2', state: 'supported' },
   { slug: 'cmf-watch-pro-3', label: 'CMF Watch 3 Pro', state: 'supported' },
+  { slug: 'cmf-watch-pro', label: 'CMF Watch Pro', state: 'research' },
 ];
 
 const path = Astro.url.pathname;
@@ -24,7 +25,7 @@ const base = import.meta.env.BASE_URL;
       <ul class="device-list">
         {
           devices.map((device) =>
-            device.state === 'supported' ? (
+            device.state !== 'planned' ? (
               <li>
                 <a
                   href={`${base}devices/${device.slug}/`}
@@ -32,6 +33,7 @@ const base = import.meta.env.BASE_URL;
                   aria-current={device.slug === current.slug ? 'page' : undefined}
                 >
                   <span>{device.label}</span>
+                  {device.state === 'research' && <span class="device-badge">research</span>}
                   {device.slug === current.slug && (
                     <span class="device-check" aria-hidden="true">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">

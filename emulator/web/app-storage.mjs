@@ -1,6 +1,6 @@
 const view = bytes => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
-function crc32(bytes) {
+export function crc32(bytes) {
   let crc = 0xffffffff;
   for (const byte of bytes) {
     crc ^= byte;

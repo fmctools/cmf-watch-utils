@@ -5,7 +5,16 @@ on:
     branches: [wasm-watch-pro-2]
     paths: ['emulator/**', '.github/workflows/emulator-wasm.yml']
   workflow_dispatch:
+    inputs:
+      experimental_wp1:
+        description: Include experimental WP1 (build artifacts only)
+        type: boolean
+        default: false
   workflow_call:
+    inputs:
+      experimental_wp1:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +26,8 @@ jobs:
   wasm:
     runs-on: ubuntu-22.04
     timeout-minutes: 60
+    env:
+      EXPERIMENTAL_WP1: ${{ inputs.experimental_wp1 || false }}
     steps:
       - uses: actions/checkout@v4
       - name: Test vector path rendering
@@ -31,7 +42,10 @@ jobs:
           ref: 0ef7b4e2814b231705d8371dd7997f5b72e70baf
           path: wasm-source
       - name: Integrate existing watch model
-        run: python3 emulator/web/prepare.py wasm-source
+        run: |
+          flags=()
+          if [[ "$EXPERIMENTAL_WP1" == true ]]; then flags+=(--experimental-wp1); fi
+          python3 emulator/web/prepare.py wasm-source "${flags[@]}"
       - uses: docker/setup-buildx-action@v3
       - name: Build Emscripten dependencies
         uses: docker/build-push-action@v6
@@ -44,13 +58,15 @@ jobs:
       - name: Compile browser runtime
         run: |
           mkdir -p wasm-output
-          docker run --name wp2-wasm -v "$PWD/wasm-source:/qemu" -v "$PWD/emulator/web:/recipe:ro" wp2-wasm-builder:local bash /recipe/build.sh
+          flags=()
+          if [[ "$EXPERIMENTAL_WP1" == true ]]; then flags+=(--experimental-wp1); fi
+          docker run --name wp2-wasm -v "$PWD/wasm-source:/qemu" -v "$PWD/emulator/web:/recipe:ro" wp2-wasm-builder:local bash /recipe/build.sh "${flags[@]}"
       - name: Collect build output
         if: always()
         run: |
           docker cp wp2-wasm:/build/config.log wasm-output/ 2>/dev/null || true
           docker cp wp2-wasm:/build/meson-logs wasm-output/ 2>/dev/null || true
-          for file in qemu-system-arm qemu-system-arm.wasm qemu-system-arm.worker.js; do
+          for file in qemu-system-arm qemu-system-arm.wasm qemu-system-arm.worker.js build-profile.json; do
             docker cp "wp2-wasm:/build/$file" wasm-output/ 2>/dev/null || true
           done
       - uses: astral-sh/setup-uv@v5
@@ -59,9 +75,13 @@ jobs:
       - name: Boot the synthetic guest in Chrome
         timeout-minutes: 3
         run: uv run --locked --with playwright==1.55.0 python emulator/smoke_browser.py wasm-output
+      - name: Boot the synthetic WP1 guest in Chrome
+        if: inputs.experimental_wp1
+        timeout-minutes: 3
+        run: uv run --locked --with playwright==1.55.0 python emulator/smoke_browser.py wasm-output --experimental-wp1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: wp2-wasm-experimental
+          name: ${{ inputs.experimental_wp1 && 'wp1-wasm-experimental' || 'wp2-wasm-experimental' }}
           path: wasm-output/
           if-no-files-found: warn

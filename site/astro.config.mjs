@@ -81,6 +81,18 @@ export default defineConfig({
           ],
         },
         {
+          label: 'CMF Watch Pro',
+          items: [
+            { label: 'Overview', slug: 'devices/cmf-watch-pro' },
+            { label: 'Hardware and storage', slug: 'devices/cmf-watch-pro/hardware' },
+            { label: 'Firmware structure', slug: 'devices/cmf-watch-pro/firmware' },
+            { label: 'Resources and watch faces', slug: 'devices/cmf-watch-pro/resources' },
+            { label: 'Emulator setup and validation', slug: 'devices/cmf-watch-pro/emulator' },
+            { label: 'Experimental apps and loader', slug: 'devices/cmf-watch-pro/apps' },
+            { label: 'Troubleshooting', slug: 'devices/cmf-watch-pro/troubleshooting' },
+          ],
+        },
+        {
           label: 'CMF Watch Pro 2',
           items: [
             {

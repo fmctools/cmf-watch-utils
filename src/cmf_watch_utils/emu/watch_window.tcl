@@ -539,4 +539,8 @@ proc refresh {} {
     if {[incr tick] % 15 == 0} {poll_log}
     after 16 refresh
 }
+if {$watchModel eq "wp1"} {
+    source -encoding utf-8 [file join $run model-inputs.tcl]
+    source -encoding utf-8 [file join [file dirname [info script]] watch_window_wp1.tcl]
+}
 refresh

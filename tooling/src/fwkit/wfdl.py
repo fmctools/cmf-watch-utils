@@ -312,8 +312,8 @@ class Watchface:
     def name(self) -> str:
         return self.name_raw.split(b"\0")[0].decode("utf-8", "replace")
 
-    def save(self, path: str) -> int:
-        blob = self.build()
+    def save(self, path: str, *, max_dim: int = MAX_IMAGE_DIM) -> int:
+        blob = self.build(max_dim=max_dim)
         with open(path, "wb") as f:
             f.write(blob)
         return len(blob)
@@ -329,9 +329,9 @@ class Watchface:
         if size > max_bytes:
             raise ValueError("package is %d bytes; max %d" % (size, max_bytes))
 
-    def build(self, validate: bool = True) -> bytes:
+    def build(self, validate: bool = True, *, max_dim: int = MAX_IMAGE_DIM) -> bytes:
         if validate:
-            self.validate()
+            self.validate(max_dim=max_dim)
         tree_len = len(self.tree_sec)
         offs = []
         o = HDR + tree_len
