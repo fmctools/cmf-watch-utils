@@ -93,7 +93,7 @@ are re-derived rather than assumed, and are documented in their own section.
 
 ## Emulator and Actions OTA
 
-- The browser emulator has routes at `/emulator/watch-pro-2/` and `/emulator/watch-pro-3/`. Use it for stock or
+- The browser emulator has routes at `/emulator/watch-pro/`, `/emulator/watch-pro-2/` and `/emulator/watch-pro-3/`. Watch Pro is experimental; consult its device-specific scope. Use the browser for stock or
   custom firmware boot, watch faces, inputs, sensors and audio. Use desktop QEMU
   for Watch Pro 2 virtual Bluetooth OTA and modeled recovery. The bundled Bad Apple demo
   uses playback timing and is unsuitable as a guest timing reference.
@@ -167,7 +167,9 @@ inputs before commands, define model-specific terms, and keep historical run
 sizes in the evidence archive. Troubleshooting belongs under Getting started;
 do not describe emulator recovery as a physical recovery procedure.
 
-Current fixture preparation generates stock texture indexes for both models.
+Watch Pro 2 and Watch 3 Pro fixture preparation generates stock texture indexes.
+Watch Pro has a separate experimental ATS3085C runtime and NOR-only fixture layout;
+use its device-specific emulator guide rather than the WP2/WP3 NAND commands.
 Watch 3 Pro has a verified small app/SDFS virtual OTA transfer, guest reset and
 host-modeled install. Automatic extraction from arbitrary WP3 NAND snapshots,
 physical recovery and full factory-test parity remain unverified. See the

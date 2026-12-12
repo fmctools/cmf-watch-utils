@@ -29,7 +29,7 @@ import InteractiveTools from '../../components/InteractiveTools.astro';
 
 CMF Watch Utils is an unofficial interoperability project. It provides an offline toolkit for the
 firmware containers used by CMF Watch devices, a Python client for the watch's BLE services,
-QEMU emulators for Watch Pro 2 and Watch 3 Pro, and the research notes behind them.
+QEMU emulators for Watch Pro, Watch Pro 2 and Watch 3 Pro, and the research notes behind them.
 
 The project is device-scoped: each supported model has its own section with its own
 protocol details, format notes and verified results. Shared tooling and general documentation
@@ -43,11 +43,12 @@ owned and whose loss is acceptable. The device section documents the specific ri
 
 ## Browser emulator
 
-<InteractiveTools tools={["wp2", "wp3"]} />
+<InteractiveTools tools={["wp1", "wp2", "wp3"]} />
 
 Choose the experimental [Watch Pro](/emulator/watch-pro/), [Watch Pro 2](/emulator/watch-pro-2/) or [Watch 3 Pro](/emulator/watch-pro-3/)
-to boot stock firmware. Both open with prepared virtual storage and support
-touchscreen and crown inputs. See the [emulator overview](/emulator/) for custom
+to boot stock firmware. All three open with prepared virtual storage and support
+touch input. Watch Pro has a side button; Watch Pro 2 and Watch 3 Pro also have
+rotary crown controls. Watch Pro support remains experimental. See the [emulator overview](/emulator/) for custom
 firmware, watch faces and sensor controls.
 
 Use the [desktop emulator](/emulator/installation/) for model-specific virtual OTA and recovery tests without a watch, phone or Bluetooth adapter.
@@ -56,7 +57,7 @@ Use the [desktop emulator](/emulator/installation/) for model-specific virtual O
 
 | Device | Firmware | State | Section |
 |---|---|---|---|
-| CMF Watch Pro (`ATS3085C`) | 11.0.0.57 | Offline formats and experimental emulator bring-up | [Research status](/devices/cmf-watch-pro/) |
+| CMF Watch Pro (`ATS3085C`) | 11.0.0.57 | Offline formats and experimental desktop/browser emulation | [Research status](/devices/cmf-watch-pro/) |
 | CMF Watch Pro 2 (`JX402`, Actions ATS3089C) | 1.0.0.73 | Hardware-tested tooling and QEMU preview | [Device pages](/devices/cmf-watch-pro-2/) |
 | CMF Watch 3 Pro (`jx402_08`) | 1.0.1.77 | Browser and desktop emulation, offline firmware inspection | [Device pages](/devices/cmf-watch-pro-3/) |
 | Other CMF Watch models | — | No verified profile | [Roadmap](/about/roadmap/) |
@@ -69,7 +70,7 @@ Use the [desktop emulator](/emulator/installation/) for model-specific virtual O
 | [BLE tooling](/tooling/ble-tools/) | `cmf_watch.py`, `ota_client.py` — pairing, shell commands, watch-face upload, firmware OTA |
 | [Emulator](/emulator/) | Stock and custom firmware boot, virtual OTA and modeled recovery |
 | [Actions SDK OTA](/tooling/actions-ota/) | Separate BLE OTA client with offline validation and loopback testing |
-| Device research | [Watch Pro 2](/devices/cmf-watch-pro-2/) and [Watch 3 Pro](/devices/cmf-watch-pro-3/) |
+| Device research | [Watch Pro](/devices/cmf-watch-pro/), [Watch Pro 2](/devices/cmf-watch-pro-2/) and [Watch 3 Pro](/devices/cmf-watch-pro-3/) |
 | [Dumps](/dumps/) | Firmware manifests, hashes and downloadable images |
 | [Agent context](/ai/context/) | A compact briefing for AI coding agents |
 

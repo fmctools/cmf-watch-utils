@@ -20,6 +20,10 @@ account or command-line installation. Computer commands on this page require
 The examples below are for inspecting and editing files. They are not required
 to use the browser emulator.
 
+The browser walkthrough covers Watch Pro, Watch Pro 2 and Watch 3 Pro.
+Watch Pro desktop setup uses its [separate experimental guide](/devices/cmf-watch-pro/emulator/);
+the general desktop walkthrough uses Watch Pro 2 and Watch 3 Pro.
+
 ## Inspect an image offline
 
 Complete [Setup](/getting-started/setup/) and fetch the stock image first.

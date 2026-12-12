@@ -392,7 +392,11 @@ def main():
     parser.add_argument("--source-bundle", action="store_true")
     parser.add_argument("--experimental-wp1", action="store_true",
                         help="Include the incomplete WP1 research machine; QEMU component only")
+    parser.add_argument("--release-names", action="store_true",
+                        help="Keep standard runtime archive paths when including the experimental WP1 machine")
     args = parser.parse_args()
+    if args.release_names and not args.experimental_wp1:
+        parser.error("--release-names requires --experimental-wp1")
     if args.experimental_wp1 and args.component != "qemu":
         parser.error("--experimental-wp1 requires --component qemu; build its ROM separately")
     for attr in ("work_dir", "output_dir", "sdk_root", "qemu_archive", "wfc_dir"):
@@ -426,10 +430,11 @@ def main():
         "experimental_wp1": args.experimental_wp1,
         "local_wfc_index": args.wfc_dir is not None,
     }, indent=2) + "\n", encoding="utf-8")
-    archive = args.output_dir / (name + ".tar.gz")
+    archive_name = name.removesuffix("-wp1-research") if args.release_names else name
+    archive = args.output_dir / (archive_name + ".tar.gz")
     with tarfile.open(archive, "w:gz") as bundle:
         for path in sorted(output.iterdir()):
-            bundle.add(path, arcname=f"{name}/{path.name}")
+            bundle.add(path, arcname=f"{archive_name}/{path.name}")
     print(archive)
 
 

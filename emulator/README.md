@@ -1,6 +1,12 @@
 # Watch emulator builds
 
-These preview archives contain the ATS3089C QEMU machine or its
+For the experimental first-generation Watch Pro, use the separate
+[WP1 build and boot guide](https://cmf.arnv.dev/devices/cmf-watch-pro/emulator/).
+Its ATS3085C runtime and NOR fixtures differ from the WP2/WP3 setup below.
+
+Current host runtime archives include both the ATS3089C WP2/WP3 machine and the
+experimental WP1 machine. Use `cmf-emulator-wp1-rom.tar.gz` for WP1; the
+`cmf-emulator-wp2-rom.tar.gz` archive contains the WP2/WP3
 host-independent compatibility ROM, virtual NAND provisioner and staged OTA reader. Stock firmware,
 resources, virtual flash images, and the Android lab stay outside the archives.
 The checkout's firmware tools and local fixtures are still needed to run
@@ -54,7 +60,7 @@ source files from a pinned Actions SDK commit. Use `--qemu-archive` and
 `--arm-prefix` and repeatable `--configure-arg=...` are configurable. Select a
 fresh work directory when changing QEMU configure flags. The default audio
 configuration supports headless testing. Current fixture preparation generates `wfc-index.txt` from stock watch faces
-for both models. Keep it beside the flash files; it tells the renderer how to
+for Watch Pro 2 and Watch 3 Pro. Keep it beside the flash files; it tells the renderer how to
 decode packed textures. Older fixture folders may need to be regenerated.
 
 GitHub Actions builds Linux x64, Windows x64, macOS ARM64, and one shared ROM
@@ -94,6 +100,6 @@ watch face with local setup complete; omit it to examine first-time setup.
 
 The [Watch 3 Pro browser preview](https://cmf.arnv.dev/emulator/watch-pro-3/) boots stock firmware. See the [Watch 3 Pro device profile](https://cmf.arnv.dev/devices/cmf-watch-pro-3/) for verified workflows and limits.
 
-The optional `stock-audio.bin` sound bank works with both models’ verified stock builds. Place the bank in the model’s fixture directory. A desktop preview can record guest audio as WAV and use host microphone input through a supported backend. The Advanced panel can set GPS, ambient light, acceleration, gyroscope readings, and simulated values for the stock heart rate and blood oxygen screens.
+The optional `stock-audio.bin` sound bank works with the verified Watch Pro 2 and Watch 3 Pro stock builds. Place the bank in the model’s fixture directory. A desktop preview can record guest audio as WAV and use host microphone input through a supported backend. The Advanced panel can set GPS, ambient light, acceleration, gyroscope readings, and simulated values for the stock heart rate and blood oxygen screens.
 
 Use `emu faces --profile wp3-stock` to list published Watch 3 Pro faces from FMC. Start a stock run with `--fmc-face <id>` or `--watch-face <file>` to replace Duskscape in that session’s virtual NAND.

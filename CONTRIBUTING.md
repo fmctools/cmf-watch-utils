@@ -26,7 +26,7 @@ uv run --locked --with playwright==1.55.0 python emulator/smoke_browser.py wasm-
 
 Both smoke tests generate their own boot images. They need no stock firmware, phone, Bluetooth adapter, or physical watch. For changes to a stock screen, sensor, or watch face, follow [First boot](https://cmf.arnv.dev/emulator/first-boot/) and repeat the interaction with the affected stock profile. For an OTA change, use [virtual OTA and recovery](https://cmf.arnv.dev/emulator/ota-recovery/) and record which stage you verified.
 
-For browser storage changes, start with a fresh browser profile. Wait for an automatic save, close the tab, and reopen the same model and firmware in that profile. Check the reported restore and the stock UI. Repeat on both models when changing shared controls or storage code. See [Save data in the browser](https://cmf.arnv.dev/emulator/browser-guide/#save-data-in-the-browser).
+For browser storage changes, start with a fresh browser profile. Wait for an automatic save, close the tab, and reopen the same model and firmware in that profile. Check the reported restore and the stock UI. Repeat on Watch Pro, Watch Pro 2 and Watch 3 Pro when changing shared controls or storage code. Watch Pro uses a separate experimental runtime and NOR-only storage; follow its [model guide](https://cmf.arnv.dev/devices/cmf-watch-pro/emulator/) for setup. See [Save data in the browser](https://cmf.arnv.dev/emulator/browser-guide/#save-data-in-the-browser).
 
 ## Documentation changes
 

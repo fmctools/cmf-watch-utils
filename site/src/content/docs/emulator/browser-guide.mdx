@@ -5,7 +5,7 @@ description: Start a virtual watch, save its storage, load watch faces, firmware
 
 import InteractiveTools from '../../../components/InteractiveTools.astro';
 
-<InteractiveTools tools={["wp2", "wp3"]} />
+<InteractiveTools tools={["wp1", "wp2", "wp3"]} />
 
 The browser emulator runs a virtual watch. Its controls and uploaded files
 change that virtual watch, not a physical watch nearby. Stock firmware and the
@@ -13,16 +13,22 @@ files needed for the first boot are included.
 
 ## Start a watch
 
-1. Open [Watch Pro 2](/emulator/watch-pro-2/) or
-   [Watch 3 Pro](/emulator/watch-pro-3/) in a recent desktop Chrome or Edge.
+1. Open [Watch Pro](/emulator/watch-pro/), [Watch Pro 2](/emulator/watch-pro-2/)
+   or [Watch 3 Pro](/emulator/watch-pro-3/) in a recent desktop Chrome or Edge.
 2. Wait for the initial download and startup. **Watch log** shows progress.
    The stock watch face should appear without pairing with Nothing X.
-3. Click and drag on the display to tap and swipe. Use the round crown control
-   for a press and the adjacent scroll control for rotation.
+3. Click and drag on the display to tap and swipe. The round control presses
+   the side button on Watch Pro or the crown on Watch Pro 2 and Watch 3 Pro.
+   The latter two also have an adjacent control for crown rotation.
 
-The model name above the watch switches to the other model's page. Choose the
+The model name above the watch opens the list of available models. Choose the
 model your files were made for. If startup fails, follow
 [browser troubleshooting](/getting-started/troubleshooting/#the-browser-emulator-freezes-goes-black-or-has-broken-audio).
+
+Watch Pro is experimental. Its stock preview starts from storage initialized
+during the build, avoiding the first-start setup reboot. See
+[Watch Pro support boundaries](/devices/cmf-watch-pro/emulator/) for its app,
+sensor and audio differences.
 
 ## Save data in the browser
 
@@ -30,7 +36,7 @@ model your files were made for. If startup fails, follow
 
 - **Cache downloads** keeps downloaded firmware, app packages, watch faces and emulator files for reuse. It is enabled by default. Clearing the download cache does not erase saved watch data. The cache is limited to 256 MB; older entries are removed as needed.
 - **Remember settings** retains simulation controls, sound and appearance choices separately for each watch model. It is enabled by default. Uploaded files must be selected again.
-- **Automatically save watch storage** preserves the virtual watch’s NOR and NAND flash, including settings, installed apps and history that its firmware has written. It is enabled by default and can be turned off. Saves are separated by model and the contents of the selected firmware, resources and apps; a different selection starts with its own storage.
+- **Automatically save watch storage** preserves the virtual watch’s flash (NOR on Watch Pro; NOR and NAND on Watch Pro 2 and Watch 3 Pro), including settings, installed apps and history that its firmware has written. It is enabled by default and can be turned off. Saves are separated by model and the contents of the selected firmware, resources and apps; a different selection starts with its own storage.
 
 With automatic saving enabled, the emulator saves once stock is ready, after interactions settle and every 15 seconds while visible. It also attempts a save when the page becomes hidden, and finishes a save before **Stop**, model changes and firmware switches. Reopening the same firmware restores its saved storage automatically. **Save now** is an optional shortcut.
 
@@ -52,12 +58,17 @@ the simulated voltage and its own battery driver instead.
 
 ### Optical sensors
 
-Under **Optical sensors**, **Set measurement results** supplies the chosen
+On Watch Pro 2 and Watch 3 Pro, **Optical sensors → Set measurement results** supplies the chosen
 heart-rate and blood-oxygen values directly. On Watch 3 Pro, turn on **Simulate
 optical sensor signals** and **Watch is worn** to send a repeating test pulse to
 the stock sensor driver. Open Heart rate or Blood oxygen on the watch and let
 the firmware calculate the result. Turn off signal simulation to enter exact
 values again.
+
+Watch Pro exposes experimental raw optical samples rather than direct
+heart-rate/oxygen results. Changing a raw input does not establish that its
+stock measurement algorithm or history works; see
+[WP1 simulation boundaries](/devices/cmf-watch-pro/emulator/#simulation-boundaries).
 
 ### Orientation and rotation
 
@@ -80,14 +91,23 @@ which contains application code and possibly resources.
 2. Search by name or author, or change the sort order.
 3. Select a face and choose **Apply watch face**. The virtual watch restarts
    to load it; this restart is expected.
-4. Check the selected face after startup. If the previous face is still selected,
+4. Check the selected face after startup. On Watch Pro 2 or Watch 3 Pro, if the previous face is still selected,
    hold the watch display to open the stock face picker and inspect its choices.
+
+The Watch Pro preview adapts compatible faces into its first stock face slot.
+Its supported image/text layouts are described in the
+[WP1 browser guide](/devices/cmf-watch-pro/emulator/#browser-controls-and-downloads).
 
 For a downloaded face, choose the file under **Watch face**, then use
 **Apply and restart** (or **Boot selection** if the watch has not started). Use a face intended for the
 selected model. A successful preview does not guarantee installation on hardware.
 
 ## Load custom firmware
+
+Watch Pro accepts its own AOTA or raw ACTH application. Use the
+[WP1 file-input reference](/devices/cmf-watch-pro/emulator/#browser-controls-and-downloads)
+for its supported resources and experimental loader. The SDFS and virtual NAND
+inputs below describe the Watch Pro 2 and Watch 3 Pro workflows.
 
 First read the download's description. The `.bin` extension alone does not tell
 you what a file contains. If the author does not identify its model and file
@@ -145,7 +165,9 @@ last saved storage. Catalog apps can be reselected from the session URL.
 temporary browser storage. An ordinary reload or a new tab still requires
 selecting local uploads again.
 
-This profile currently supports Watch Pro 2. Watch 3 Pro shows an unavailable
+The automatic FMC apps preset currently supports Watch Pro 2. Watch Pro uses
+a separate experimental loader and requires compatible local files, as described
+in its [apps guide](/devices/cmf-watch-pro/apps/). Watch 3 Pro shows an unavailable
 message because no compatible patched firmware and loader are configured.
 The [CMF Watch SDK](https://github.com/fmctools/cmf-watch-sdk) describes app
 development. The [community apps repository](https://github.com/fmctools/apps)

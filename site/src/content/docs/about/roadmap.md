@@ -7,6 +7,7 @@ description: Where to document a device and how to establish the scope of suppor
 
 | Model | Documented scope |
 |---|---|
+| [Watch Pro](/devices/cmf-watch-pro/) | Offline firmware formats and experimental desktop/browser emulation |
 | [Watch Pro 2](/devices/cmf-watch-pro-2/) | Firmware and formats, stock BLE and OTA, desktop and browser emulation |
 | [Watch 3 Pro](/devices/cmf-watch-pro-3/) | Firmware and formats, desktop and browser emulation |
 | Other models | No device profile or verified workflow |
@@ -32,6 +33,7 @@ for repository tests and how to submit changes.
 
 For watch-face work, record the model, package type, codec and the view used
 for verification. An import, a render and a physical upload are separate
-checks. Use the [Watch Pro 2 WFDL reference](/devices/cmf-watch-pro-2/formats/watchface/)
+checks. Use the [Watch Pro 2 WFDL reference](/devices/cmf-watch-pro-2/formats/watchface/),
+the [Watch Pro resource notes](/devices/cmf-watch-pro/resources/),
 or the [Watch 3 Pro face notes](/devices/cmf-watch-pro-3/formats/#watch-face-resources)
 for the relevant format.

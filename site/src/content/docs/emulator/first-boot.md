@@ -8,6 +8,13 @@ use paths relative to the checkout. On Windows, use `runtime/qemu-system-arm.exe
 
 <span id="prepare-the-storage"></span>
 
+## Watch Pro storage
+
+Watch Pro uses the experimental ATS3085C runtime and NOR-only virtual storage.
+Follow the [WP1 preparation and boot commands](/devices/cmf-watch-pro/emulator/#desktop)
+rather than the WP2/WP3 NAND commands below. Browser users can open the
+[prepared Watch Pro preview](/emulator/watch-pro/) without these setup steps.
+
 ## Watch Pro 2 storage
 
 QEMU needs files that stand in for the watch's storage. They contain the app,

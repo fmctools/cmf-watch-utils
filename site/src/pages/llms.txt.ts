@@ -25,8 +25,8 @@ export const GET: APIRoute = async ({ site }) => {
   const lines: string[] = [
     '# CMF Watch Utils',
     '',
-    '> Tooling and documentation for the CMF Watch Pro 2: AOTA/SDFS/WFDL/AJS firmware container',
-    '> toolkit, BLE and Actions OTA tooling, a QEMU emulator preview, and reverse-engineering notes.',
+    '> Tooling and documentation for CMF Watch Pro, Watch Pro 2 and Watch 3 Pro.',
+    '> Firmware containers, BLE and Actions OTA tooling, QEMU previews and reverse-engineering notes.',
     '> Unofficial project. Independent of Nothing / CMF.',
     '',
     'The documentation is organised per device. Each device has its own path below.',
