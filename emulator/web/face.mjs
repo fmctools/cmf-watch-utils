@@ -96,7 +96,7 @@ function packSdfs(entries, capacity) {
   return packed;
 }
 
-function unpackLz4(source, length) {
+export function unpackLz4(source, length) {
   const output = new Uint8Array(length);
   let cursor = 0;
   let position = 0;

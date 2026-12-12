@@ -18,5 +18,5 @@ emconfigure /qemu/configure --static --target-list=arm-softmmu --with-devices-ar
 emmake make -j2 qemu-system-arm
 
 if [[ "$devices" == wp1-research ]]; then
-  printf '%s\n' '{"machine":"wp1-startup-probe","experimental":true}' > build-profile.json
+  printf '%s\n' '{"machine":"wp1-startup-probe","experimental":true,"browserControls":2}' > build-profile.json
 fi

@@ -135,7 +135,8 @@ export async function loadWatch(key) {
   if (!saved) return null;
   const decode = async blob => new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const nor = await decode(saved.nor), nand = await decode(saved.nand);
-  if (nor.length !== 0x400000 || nand.length !== 2112 * 65536) throw Error('Saved watch storage has an invalid size. Clear saved watch storage to start again.');
+  const validSize = key.startsWith('wp1:') ? nor.length === 32 * 1024 ** 2 && nand.length === 0 : nor.length === 0x400000 && nand.length === 2112 * 65536;
+  if (!validSize) throw Error('Saved watch storage has an invalid size. Clear saved watch storage to start again.');
   return {nor, nand, saved: saved.saved};
 }
 

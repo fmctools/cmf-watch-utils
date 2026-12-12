@@ -138,7 +138,11 @@ export function setupStorage(model, {getRuntime, input, report, isStopped}) {
         return;
       }
       if (!entry) { message('No save for this firmware and app selection. Starting with fresh storage.'); return; }
-      for (const [name, bytes] of [['nor.bin', entry.nor], ['nand-defaults.bin', entry.nand]]) files.find(file => file[0] === name)[1] = bytes;
+      for (const [name, bytes] of [['nor.bin', entry.nor], ['nand-defaults.bin', entry.nand]]) {
+        const file = files.find(file => file[0] === name);
+        if (file) file[1] = bytes;
+        else if (bytes.length) throw Error(`Saved storage contains an unexpected ${name}.`);
+      }
       saved = entry.saved;
       message(`Restored watch storage saved at ${new Date(saved).toLocaleString()}.`);
     },

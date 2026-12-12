@@ -38,13 +38,16 @@ class SharedWP1Page(unittest.TestCase):
     def test_unverified_controls_hidden_and_no_raw_form(self):
         html = page.render_page('wp1-stock')
         elements = Elements(html).elements
-        for item in ['health-controls', 'light-controls', 'gyro-controls', 'fmc-firmware-catalog', 'watch-face-upload', 'apps-profile', 'raw-applications']:
+        for item in ['light-controls', 'gyro-controls', 'apps-profile', 'raw-applications']:
             self.assertIn('hidden', elements[item][1])
         self.assertNotIn('sensor-fields', elements)
         self.assertNotIn('optical-clear-events', html)
+        self.assertIn('/devices/cmf-watch-pro/emulator/#browser-controls-and-downloads', html)
         self.assertNotIn('gpio', html.lower())
-        self.assertEqual(elements['battery'][1]['min'], '2500')
-        self.assertEqual(elements['battery'][1]['max'], '4500')
+        self.assertEqual(elements['battery'][1]['min'], '0')
+        self.assertEqual(elements['battery'][1]['max'], '100')
+        for item in ['fmc-firmware-catalog', 'face-catalog', 'watch-face-upload', 'cache-downloads', 'persist-watch', 'share-session']:
+            self.assertNotIn('hidden', elements[item][1])
 
     def test_frame_options_use_existing_selector(self):
         html = page.render_page('wp1-stock', ('data-frames-ready',))

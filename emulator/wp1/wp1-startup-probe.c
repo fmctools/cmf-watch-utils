@@ -80,6 +80,7 @@ struct WP1Probe {
     bool optical_irq_level;
     int64_t optical[6];
     int64_t accel_mg[3], battery_mv, ntc_adc, soc_temperature_adc;
+    uint32_t battery_percent;
     int64_t charger_present, charge_current_ma;
     unsigned i2cmt_position[2][4];
     uint16_t panel_x0, panel_x1, panel_y0, panel_y1;
@@ -92,6 +93,9 @@ struct WP1Probe {
     QEMUSoundCard dac_card;
     SWVoiceOut *dac_voice;
     GByteArray *dac_host_pcm;
+    GByteArray *web_audio;
+    uint32_t web_audio_rate, web_audio_end, web_audio_epoch;
+    bool web_audio_dirty;
     unsigned mic_phase;
     int64_t mic_amplitude;
     unsigned spi_command, spi_position, spi_address, spi_read_position;
@@ -588,8 +592,30 @@ static void wp1_dac_host_write(void *opaque, int available)
         AUD_set_active_out(s->dac_voice, 0);
 }
 
+static void wp1_web_audio_samples(WP1Probe *s, unsigned samples)
+{
+    if (!s->web_audio || !samples || !s->dac_rate) return;
+    if (s->web_audio_rate != s->dac_rate || UINT32_MAX - s->web_audio_end < samples) {
+        s->web_audio_rate = s->dac_rate;
+        s->web_audio_end = 0;
+        s->web_audio_epoch++;
+        g_byte_array_set_size(s->web_audio, 12);
+    }
+    uint8_t pcm[WP1_DAC_PCM_CAPACITY * 2];
+    for (unsigned i = 0; i < samples; i++) stw_le_p(pcm + i*2, s->dac_pcm[(s->dac_head+i)%WP1_DAC_PCM_CAPACITY]);
+    g_byte_array_append(s->web_audio, pcm, samples*2);
+    unsigned limit = MAX(s->dac_rate, WP1_DAC_PCM_CAPACITY) * 2;
+    if (s->web_audio->len > limit+12) g_byte_array_remove_range(s->web_audio,12,s->web_audio->len-limit-12);
+    s->web_audio_end += samples;
+    stl_le_p(s->web_audio->data,s->web_audio_rate);
+    stl_le_p(s->web_audio->data+4,s->web_audio_end);
+    stl_le_p(s->web_audio->data+8,s->web_audio_epoch);
+    s->web_audio_dirty = true;
+}
+
 static void wp1_dac_host_samples(WP1Probe *s, unsigned samples)
 {
+    wp1_web_audio_samples(s, samples);
     if (!s->dac_host_pcm)
         return;
     if (!s->dac_voice || s->dac_host_rate != s->dac_rate) {
@@ -964,6 +990,7 @@ static bool wp1_soc_accepts(void *opaque, hwaddr offset, unsigned size,
                             bool write, MemTxAttrs attrs)
 {
     if (size != 4 || (offset & 3)) return false;
+    if (offset == 0xfffe4) return !write;
     switch (offset) {
     case 0x0: case 0x4: case 0x1004: case 0x1008:
     case 0x10b0: case 0x110: case 0x3010: case 0x301c: case 0x2c000: case 0x2c004: case 0x2c008: case 0x2c020: case 0x2c024: case 0x2c028: case 0x2c02c: case 0x2c030: case 0x2c034: case 0x1cc00: case 0x1cc04: case 0x1cc08: case 0x64028: case 0x64038: case 0x64040: case 0x64008: case 0x64048: case 0x68304: case 0x68308: case 0x6830c: case 0x104: case 0x170: case 0x10b4: case 0x103c: case 0x20400: case 0x20404: case 0x20408: case 0x6c400: case 0x18004: case 0x18008: case 0x1800c: case 0x6c018: case 0x6c00c: case 0x1030: case 0x10000: case 0x64034: case 0x64020: case 0x64050: case 0x64054: case 0x64058: case 0x6405c: case 0x64060: case 0x64064: case 0x64068: case 0x1034: case 0x64000: case 0x6402c: case 0x1054: case 0x1058: case 0x105c: case 0x1060: case 0x1064: case 0x1068: case 0x106c: case 0x1070: case 0x1074: case 0x4118: case 0x411c: case 0xc1d0: case 0xc000: case 0xc004: case 0xc008: case 0xc00c: case 0xc010: case 0xc014: case 0xc018: case 0xc01c: case 0x4108: case 0x14004: case 0x28008: case 0x2800c: case 0x28010: case 0x28004: case 0x5c100: case 0x5c04c: case 0x5c050: case 0x5c034: case 0x5c038: case 0x5c054: case 0x5c008: case 0x5c03c: case 0x5c040: case 0x5c044: case 0x5c024: case 0x5c028: case 0x5c02c: case 0x5c030: case 0x5c200: case 0x5c254: case 0x5c014: case 0x5c018: case 0x5c01c: case 0x5c020: case 0x5c000: case 0x5c004: case 0x1098: case 0x109c: case 0x128: case 0x12c: case 0x5c148: case 0x5c14c: case 0x88000: case 0x1110: case 0x8c000: case 0x1114: case 0x48004: case 0x4c004: case 0xc020: case 0xc030: case 0xc034: case 0xc038: case 0xc03c: case 0xc040: case 0xc044: case 0x10304: case 0x1040: case 0x1044: case 0x1048: case 0x104c: case 0x1050:
@@ -1137,6 +1164,7 @@ static void wp1_adc_complete(void *opaque)
 static uint64_t wp1_soc_read(void *opaque, hwaddr offset, unsigned size)
 {
     WP1Probe *s = opaque;
+    if (offset == 0xfffe4) return s->battery_percent;
     if (offset == 0x48020 || offset == 0x4c020) {
         unsigned b = offset == 0x48020 ? 0 : 1;
         unsigned n = s->i2c[b].nr - s->i2c[b].rp;
@@ -1626,6 +1654,7 @@ static void wp1_probe_reset(void *opaque)
     uint32_t retention[6];
     memcpy(retention, &s->regs[0xc030/4], sizeof(retention));
     memset(s->regs, 0, sizeof(s->regs));
+    if (s->web_audio) {g_byte_array_set_size(s->web_audio,12);s->web_audio_end=0;s->web_audio_rate=0;s->web_audio_epoch++;s->web_audio_dirty=false;}
     wp1_gps_power(&s->gps, false);
     wp1_gps_reset_uart(&s->gps);
     wp1_gps_update(s);
@@ -1928,6 +1957,27 @@ static void wp1_probe_init(MachineState *machine)
         }
         memcpy((uint8_t *)memory_region_get_ram_ptr(&s->nor)+0x10000, app_data, app_size);
         g_free(app_data);
+    }
+    s->battery_percent = UINT32_MAX;
+    uint8_t *app = (uint8_t *)memory_region_get_ram_ptr(&s->nor) + 0x10000;
+    const uint8_t capacity_entry[] = {0x2d,0xe9,0xf3,0x41,0x29,0x4d,0xb5,0xf8,0x42,0x71};
+    g_autofree char *power_rom = NULL;
+    gsize power_rom_size = 0;
+    uint32_t hook = 0;
+    if (g_file_get_contents(rom_path,&power_rom,&power_rom_size,NULL) && power_rom_size == 65536)
+        hook = ldl_le_p((uint8_t *)power_rom + 0x68b0);
+    uint32_t app_bytes = ldl_le_p(app + 24);
+    if ((hook & 1) && hook >= 0x8001 && hook < 0x10000 && app_bytes <= 0x1a0000 - 512 &&
+        app_bytes >= 0xb40da && !memcmp(app + 0xb40d0, capacity_entry, sizeof(capacity_entry))) {
+        memcpy(app + 0xb40d0, "\xdf\xf8\x00\xf0", 4);
+        stl_le_p(app + 0xb40d4, hook);
+        uint32_t sum = 0;
+        for (uint32_t i = 512; i + 4 <= app_bytes + 512; i += 4) sum += ldl_le_p(app + i);
+        stl_le_p(app + 28, ~sum);
+        stl_le_p(app + 32, 0);
+        sum = 0;
+        for (unsigned i = 0; i < 512; i += 4) sum += ldl_le_p(app + i);
+        stl_le_p(app + 32, ~sum);
     }
     /* Register CPU reset without reloading the initial application over virtual OTA writes. */
     armv7m_load_kernel(ARM_CPU(first_cpu), NULL, 0x10000000, 0x200000);

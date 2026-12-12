@@ -2,13 +2,17 @@ from pathlib import Path
 import argparse,sys,struct,zlib,json,hashlib,xml.etree.ElementTree as ET,tempfile
 repo=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(repo/'tooling/src'))
+sys.path.insert(0,str(repo/'src'))
+from cmf_watch_utils.emu.prepare import empty_app_volume
 from fwkit import image as image_module, aota
 parser=argparse.ArgumentParser(description="Prepare a synthetic WP1 NOR fixture; not a physical storage image")
 parser.add_argument('--image',type=Path,required=True)
 parser.add_argument('--output',type=Path,required=True)
 parser.add_argument('--writable-mib',type=int,choices=range(1,15),metavar='MIB',
                     help='Add an erased 1 to 14 MiB synthetic writable FAT partition')
+parser.add_argument('--format-writable',action='store_true',help='Initialize the synthetic writable volume for app and browser tests')
 opts=parser.parse_args()
+if opts.format_writable and opts.writable_mib is None:parser.error('--format-writable requires --writable-mib')
 output=opts.output.resolve()
 if output.exists():parser.error('--output must be a new directory; existing fixtures are never overwritten')
 try:
@@ -42,6 +46,9 @@ with tempfile.TemporaryDirectory(prefix='wp1-fixture-',dir=output.parent) as tem
    if len(data)>size:raise ValueError(f'Payload exceeds synthetic partition: {name}')
    image[offset:offset+len(data)]=data
    record.update(payloadBytes=len(data),sha256=hashlib.sha256(data).hexdigest())
+  if name=='udisk' and opts.format_writable:
+   data=empty_app_volume(size);image[offset:offset+size]=data
+   record.update(initializedFilesystem=True,payloadBytes=len(data),sha256=hashlib.sha256(data).hexdigest())
   records.append(record)
  table=struct.pack('<4sBBHHH4x',b'ACPT',1,1,744,len(parts),24)
  table+=b''.join(struct.pack('<8sBBBBIII',n.encode(),k,f,0,0,o,s,o) for n,k,f,o,s,_ in parts)

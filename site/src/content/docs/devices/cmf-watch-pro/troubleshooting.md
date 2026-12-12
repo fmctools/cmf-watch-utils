@@ -32,11 +32,21 @@ file or using a server without isolation headers will not provide the runtime's
 required shared memory. Reload after replacing a staged runtime; keep its JS,
 WASM, worker and build profile from the same build.
 
-## Apps preset is missing
+## Apps firmware does not start
 
-The staged page needs both `--apps-app` and `--apps-loader`. A stock-only page
-intentionally omits that preset. Supply WP1-specific files; selecting a WP2/WP3
-loader is not a supported substitute.
+Select matching Watch Pro firmware and a W1LD loader in the Apps firmware preset.
+The page can include these files when staged with `--apps-app` and
+`--apps-loader`, or accept compatible local uploads. WP2/WP3 firmware and loaders
+are not interchangeable with these experimental Watch Pro files.
+
+## Startup pauses at a reboot message
+
+The published image is initialized during preparation and checked for a boot
+without the setup reboot. Manually staged blank storage and a stock factory reset
+can still request that reboot. Keep the page open while its restart message is
+shown. If you are preparing a page for others, follow
+[prepared storage](../emulator/#prepared-storage-and-restart) so each user does
+not have to repeat initialization.
 
 ## Custom Apps entry is missing
 
@@ -54,7 +64,8 @@ an unsupported service as an emulator crash.
 
 ## Battery, heart rate or oxygen does not match a control
 
-Battery voltage passes through stock filtering and retained estimates. Raw
+The browser percentage control uses a checked stock capacity hook. Desktop raw
+voltage inputs still pass through stock filtering and retained estimates. Raw
 optical values feed a driver path, not a direct result setter. Changing those
 inputs does not prove or prescribe a particular heart-rate or oxygen reading.
 See [simulation boundaries](../emulator/#simulation-boundaries).

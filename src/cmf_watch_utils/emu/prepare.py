@@ -83,15 +83,19 @@ def build_nor(stock, profile):
     return nor, files["app.bin"]
 
 
-def empty_app_volume():
-    volume = bytearray(b"\xff" * (10 * 1024 * 1024))
+def empty_app_volume(size_bytes=10 * 1024 * 1024):
+    if size_bytes % 512 or not 1024 * 1024 <= size_bytes <= 14 * 1024 * 1024:
+        raise ValueError("Expected a 1 to 14 MiB sector-aligned virtual volume")
+    volume = bytearray(b"\xff" * size_bytes)
     volume[:512 * 512] = bytes(512 * 512)
     volume[:11] = b"\xeb\xfe\x90MSDOS5.0"
     struct.pack_into("<HBHBHHBHHHII", volume, 11,
-                     512, 4, 1, 1, 512, 20480, 0xf8, 479, 63, 255, 0, 0)
+                     512, 4, 1, 1, 512, size_bytes // 512, 0xf8, 479, 63, 255, 0, 0)
     volume[36:62] = b"\x80\x00\x29\x00\x00\x21\x48NO NAME    FAT     "
     volume[510:512] = b"\x55\xaa"
     volume[512:516] = b"\xf8\xff\xff\xff"
+    if (size_bytes // 512 - 512) // 4 < 4085:
+        volume[515] = 0
     return volume
 
 
