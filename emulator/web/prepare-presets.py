@@ -1,6 +1,9 @@
 import argparse
 from pathlib import Path
 import subprocess
+import struct
+
+from fwkit.aota import sum32
 
 from cmf_watch_utils.emu.image import verify_package
 from cmf_watch_utils.emu.profiles import WP2
@@ -22,7 +25,12 @@ subprocess.run([
     str(web / "display-demo.c"), "-o", str(elf),
 ], check=True)
 subprocess.run([args.arm_prefix + "objcopy", "-O", "binary", str(elf), str(demo)], check=True)
-app = b"ACTHHTCA".ljust(0x200, b"\0") + demo.read_bytes()
+payload = demo.read_bytes()
+payload += bytes(-len(payload) % 4)
+app = bytearray(b"ACTHHTCA".ljust(0x200, b"\0") + payload)
+struct.pack_into("<IIIIH", app, 0x14, struct.unpack_from("<I", payload, 4)[0],
+                 len(payload), 0xffffffff - sum32(payload), 0, 0x200)
+struct.pack_into("<I", app, 0x20, 0xffffffff - sum32(app[:0x200]))
 WP2.validate_app(app)
 demo.write_bytes(app)
 if args.bad_apple:
