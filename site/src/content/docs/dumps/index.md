@@ -12,6 +12,30 @@ The repository stores the images with Git LFS. Follow [Setup](/getting-started/s
 to fetch a specific file, or use a direct download below. A tools-only checkout can
 leave the LFS files as pointers.
 
+### Watch Pro stock firmware 11.0.0.57
+
+- Size: 13,449,288 bytes
+- SHA-256: `0ae464afecb3aa125724b2dfa37fa4a93aa8fc54c06b7be313024d713523362f`
+- Board: `ats3085c_jx_watch_ext_nor_max`, as recorded in the OTA XML
+- [Download original OTA](https://media.githubusercontent.com/media/fmctools/cmf-watch-utils/main/dumps/binaries/wp1/11.0.0.57/stock-ota.bin) · [Manifest and hashes](https://github.com/fmctools/cmf-watch-utils/blob/main/dumps/manifests/firmware-wp1-11.0.0.57.json) · [Firmware structure](/devices/cmf-watch-pro/firmware/)
+
+The [WP1 artifact folder](https://github.com/fmctools/cmf-watch-utils/tree/main/dumps/binaries/wp1/11.0.0.57)
+also contains the unchanged application, five SDFS filesystem payloads and four
+stock watch faces. The [resource inventory](https://github.com/fmctools/cmf-watch-utils/blob/main/dumps/analysis/wp1/11.0.0.57/resource-inventory.json)
+lists all 84 filesystem entries with offsets, sizes and hashes. Offsets are
+relative to the named image, not physical flash addresses.
+
+```sh
+git lfs pull --include="dumps/binaries/wp1/11.0.0.57/**" --exclude=""
+uv run fwkit verify dumps/binaries/wp1/11.0.0.57/stock-ota.bin
+```
+
+This is an original update package, not a complete device flash dump. It includes
+the original AGPS trailer but no bootloader or personal device capture. Passing
+checksums does not establish safe installation on physical hardware. Watch Pro
+**11.0.0.57** and Watch Pro 2 **1.0.0.57** are different firmware versions for
+different models.
+
 ### `JX402_V1.0.0.73.bin` (stock factory firmware)
 
 - Size: 56,903,752 bytes

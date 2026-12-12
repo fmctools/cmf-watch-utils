@@ -69,3 +69,10 @@ Use the [fwkit reference](/tooling/fwkit/) for container, filesystem, resource
 and WFDL inspection. Keep originals unchanged and write rebuilt files to a new
 output location. Check unchanged round trips before changing a format parser;
 WP1's picture-header and extended-length differences must not regress WP2/WP3.
+
+## Reference downloads
+
+The [Data index](/dumps/#watch-pro-stock-firmware-110057) provides the original
+stock OTA, extracted application and filesystems, four stock watch faces, and
+a manifest with hashes. The resource inventory records file offsets within
+each image; it does not describe physical flash addresses.

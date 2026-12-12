@@ -107,3 +107,10 @@ contents, reserved areas, factory data, pairing records or a recovery route.
 The emulator compatibility ROM supplies selected ROM functions; it is not a
 dump of the watch's ROM. See [hardware and storage](../hardware/) and
 [experimental apps](../apps/) before interpreting emulator results.
+
+## Reference downloads
+
+The [Data index](/dumps/#watch-pro-stock-firmware-110057) provides the original
+stock OTA, extracted application and filesystems, four stock watch faces, and
+a manifest with hashes. The resource inventory records file offsets within
+each image; it does not describe physical flash addresses.
