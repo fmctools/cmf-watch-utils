@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import socket
 import subprocess
+import struct
 import tempfile
 import time
 import unittest
@@ -241,6 +242,37 @@ class WebBridge(unittest.TestCase):
         finally:
             process.terminate()
             process.communicate(timeout=5)
+
+    def test_pcm_export_matches_guest_dac_samples(self):
+        peripherals.Peripherals.dac_setup(self)
+        for offset in range(0,1024,4): self.write(0x18004000+offset,0x00010001)
+        peripherals.Peripherals.dac_submit(self,512)
+        self.cmd("clock_step 20000000")
+        path=self.frame.parent/"speaker.pcm"
+        self.wait(lambda:path.exists() and path.stat().st_size>12)
+        data=path.read_bytes()
+        rate,end,epoch=struct.unpack_from("<III",data)
+        self.assertEqual(rate,32000)
+        self.assertGreater(end,0)
+        self.assertGreater(epoch,0)
+        self.assertTrue(all(value==1 for value in struct.unpack("<%dh"%((len(data)-12)//2),data[12:])))
+        self.write(0x4005c004,0)
+
+    def test_percentage_input_and_snapshot_resume_bytes(self):
+        self.send("power 37 0\n")
+        self.assertEqual(self.read(0x400fffe4),37)
+        self.send("power 101 1\n")
+        self.assertEqual(self.read(0x400fffe4),37)
+        self.send("power 82 1\n")
+        self.assertEqual(self.read(0x400fffe4),82)
+        self.write(0x20f00000,0x12345678)
+        self.send("snapshot 42\n")
+        folder=self.input.parent
+        self.wait(lambda:(folder/"storage.ack").read_text()=="42 ok")
+        data=(folder/"storage.nor").read_bytes()
+        self.assertEqual(len(data),32*1024**2)
+        self.assertEqual(data[0xf00000:0xf00004],bytes.fromhex("78563412"))
+        self.assertEqual((folder/"storage.nand").read_bytes(),b"")
 
     def test_bridge(self):
         self.wait(self.frame.is_file)

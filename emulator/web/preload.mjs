@@ -1,5 +1,5 @@
 const identifier = /^[a-z0-9]{15}$/;
-const devices = {wp2: 'watch_pro_2', wp3: 'watch_3_pro'};
+const devices = {wp1: 'watch_pro', wp2: 'watch_pro_2', wp3: 'watch_3_pro'};
 const origin = 'https://fmc.tools';
 const appPresets = {
   wp2: {firmware: 'kqbnulphohzw2wb', loader: 'bfe60t13x4bgbgc'},

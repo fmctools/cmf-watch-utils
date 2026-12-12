@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix='wp1-rom-',dir=target.parent) as tempora
     out=Path(temporary)/'rom'
     out.mkdir()
     names=['strcpy','strncpy','strchr','strrchr','strlen','strnlen','strcmp','strncmp','strtok_r','strcat','strncat','strstr','strspn','strcspn','memcmp','memmove','probe_memcpy','probe_memset','memchr','compat_cbvprintf','compat_vsnprintf']
-    args=[str(cc),'-nostdlib','-Os','-fno-builtin','-mcpu=cortex-m4','-mthumb','-Wl,-Ttext=0x8000','-Wl,-e,probe_memcpy','-o',str(out/'probe-rom.elf'),str(r/'probe-rom.S'),str(r/'probe-libc.c'),str(r/'probe-nor.c'),str(r/'probe-graphics.c'),str(fmt),str(r/'probe-rotate.c')]
+    args=[str(cc),'-nostdlib','-Os','-fno-builtin','-mcpu=cortex-m4','-mthumb','-Wl,-Ttext=0x8000','-Wl,-e,probe_memcpy','-o',str(out/'probe-rom.elf'),str(r/'probe-rom.S'),str(r/'probe-libc.c'),str(r/'probe-nor.c'),str(r/'probe-graphics.c'),str(fmt),str(r/'probe-rotate.c'),str(r/'probe-power.S')]
     args += ['-DNDEBUG','-I'+str(math_root/'include'),str(math_source)]
     args += ['-Wl,-u,'+n for n in names]
     subprocess.run(args+['-lc','-lgcc'],check=True)
@@ -41,7 +41,8 @@ with tempfile.TemporaryDirectory(prefix='wp1-rom-',dir=target.parent) as tempora
     for slot in range(11):struct.pack_into('<I',rom,0x6820+slot*4,symbols[graphics.get(slot,'wp1_rom_unsupported')]|1)
     rom[0x3758:0x375c] = bytes.fromhex('dff800f0')
     struct.pack_into('<I',rom,0x375c,symbols['wp1_nor_direct_command']|1)
+    struct.pack_into('<I',rom,0x68b0,symbols['wp1_battery_capacity']|1)
     (out/'probe-rom.bin').write_bytes(rom)
-    (out/'probe-rom-manifest.json').write_text(json.dumps({'formatSourceSha256':hashlib.sha256(fmt.read_bytes()).hexdigest(),'mathSourceSha256':hashlib.sha256(math_source.read_bytes()).hexdigest(),'drawHeaderSha256':hashlib.sha256((math_source.parent.parent/'include/display/sw_draw.h').read_bytes()).hexdigest(),'sources':{name:hashlib.sha256((r/name).read_bytes()).hexdigest() for name in ('probe-rom.S','probe-libc.c','probe-nor.c','probe-graphics.c','probe-rotate.c')},'generatorSha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'syntheticAudioAbi':{'id':f'0x{audio_abi:08x}','words':['0x144','0x148']},'graphicsSlots':graphics,'tableBase':'0x684c','slots':names,'codeBytes':len(code),'romSha256':hashlib.sha256(rom).hexdigest()},indent=2))
+    (out/'probe-rom-manifest.json').write_text(json.dumps({'formatSourceSha256':hashlib.sha256(fmt.read_bytes()).hexdigest(),'mathSourceSha256':hashlib.sha256(math_source.read_bytes()).hexdigest(),'drawHeaderSha256':hashlib.sha256((math_source.parent.parent/'include/display/sw_draw.h').read_bytes()).hexdigest(),'sources':{name:hashlib.sha256((r/name).read_bytes()).hexdigest() for name in ('probe-rom.S','probe-libc.c','probe-nor.c','probe-graphics.c','probe-rotate.c','probe-power.S')},'generatorSha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'syntheticAudioAbi':{'id':f'0x{audio_abi:08x}','words':['0x144','0x148']},'graphicsSlots':graphics,'tableBase':'0x684c','slots':names,'codeBytes':len(code),'romSha256':hashlib.sha256(rom).hexdigest()},indent=2))
     print('Research ROM bytes',len(code))
     out.rename(target)

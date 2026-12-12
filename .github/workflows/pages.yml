@@ -98,7 +98,7 @@ jobs:
           bash emulator/web/prepare-stock.sh "$wp3_stock"
           wp1_stock=dumps/binaries/wp1/11.0.0.57/stock-ota.bin
           git lfs pull --include="$wp1_stock" --exclude=""
-          uv run --locked python emulator/web/prepare-wp1.py --image "$wp1_stock" --runtime wp1-wasm-output --work browser-wp1 --output wp1-site
+          uv run --locked --with playwright==1.55.0 python emulator/web/prepare-wp1.py --image "$wp1_stock" --runtime wp1-wasm-output --work browser-wp1 --output wp1-site
 
       - name: Prepare firmware presets
         env:

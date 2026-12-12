@@ -13,7 +13,7 @@ def generate():
         curves.append(curve)
     exported={'basis':spec['basis'],'artworkSize':spec['artworkSize'],'bounds':spec['bounds'],'polygon':polygon}
     web=ROOT/'emulator/web'
-    (web/'wp1-geometry.mjs').write_text('export const geometry = '+json.dumps(exported,separators=(',',':'))+';\nexport function screenPath(context,x,y,width,height) {\n  context.beginPath();\n  geometry.polygon.forEach(([px,py],i) => context[i ? "lineTo" : "moveTo"](x+px*width,y+py*height));\n  context.closePath();\n}\n')
+    (web/'wp1-geometry.mjs').write_text('export const geometry = '+json.dumps(exported,separators=(',',':'))+';\nexport function screenPath(context,x,y,width,height) {\n  context.beginPath();\n  geometry.polygon.forEach(([px,py],i) => context[i ? "lineTo" : "moveTo"](x+px*width,y+py*height));\n  context.closePath();\n}\n',encoding='utf-8',newline='\n')
     clip='polygon('+','.join(f'{px*100:.6f}% {py*100:.6f}%' for px,py in polygon)+')'
     css='''body[data-model="wp1"] .case,
 body[data-model="wp1"] .bezel { aspect-ratio: 410 / 502; border-radius: 32% / 26%; }
@@ -23,7 +23,7 @@ body[data-model="wp1"] .case[data-frame]:not(.frameless) { aspect-ratio: 1; }
 body[data-model="wp1"] .case[data-frame]:not(.frameless) .bezel { left: LEFT%; aspect-ratio: W / H; border-radius: 0; clip-path: CLIP; }
 body[data-model="wp1"] .case[data-frame]:not(.frameless) #panel { height: 100%; }
 '''.replace('CLIP',clip).replace('WIDTH',str(w/1144*100)).replace('CENTER',str((y+h/2)/1144*100)).replace('LEFT',str((x+w/2)/1144*100)).replace('W / H',f'{w} / {h}')
-    (web/'wp1.css').write_text(css)
+    (web/'wp1.css').write_text(css,encoding='utf-8',newline='\n')
     rows=[]
     for row in range(502):
         cy=(row+.5)/502;crossings=[]
@@ -51,6 +51,6 @@ body[data-model="wp1"] .case[data-frame]:not(.frameless) #panel { height: 100%; 
         points=[corner]+curve+[corner]
         coords=' '.join(f'{px*410+inset_x:.4f} {py*502+inset_y:.4f}' for px,py in points)
         tcl+=f'.panel create polygon {coords} -fill #050505 -outline {{}} -tags wp1-mask\n'
-    (ROOT/'src/cmf_watch_utils/emu/wp1-mask.tcl').write_text(tcl)
+    (ROOT/'src/cmf_watch_utils/emu/wp1-mask.tcl').write_text(tcl,encoding='utf-8',newline='\n')
     return exported,rows
 if __name__=='__main__':generate()
