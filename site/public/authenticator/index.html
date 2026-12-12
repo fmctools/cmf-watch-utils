@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Authenticator for CMF Watch Pro 2</title>
+  <meta name="description" content="Import and manage verification accounts on your CMF Watch Pro 2.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-qr" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/><path d="M8 8h3v3H8zm5 0h3v3h-3zm-5 5h3v3H8zm5 0h1m2 1v2h-3"/></symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H6V3h1zm7 0v5h4m-9 5h6m-6 4h6"/></symbol>
+    <symbol id="icon-paste" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 5H6v16h12V5h-3m-6 7h6m-6 4h6"/></symbol>
+    <symbol id="icon-key" viewBox="0 0 24 24"><path d="M14 4a5 5 0 0 0-4.5 7.2L4 16.7V20h3.3l1.8-1.8V16h2.2l1.8-1.8A5 5 0 1 0 14 4Z"/><circle cx="15.5" cy="8.5" r=".6"/></symbol>
+    <symbol id="icon-bluetooth" viewBox="0 0 24 24"><path d="m6 6 12 12-6 4V2l6 4L6 18"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="service-microsoft" viewBox="0 0 24 24"><path d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></symbol>
+  </svg>
+  <main>
+    <header class="intro">
+      <h1>Authenticator</h1>
+      <button id="security" type="button" class="quiet" aria-label="Security" title="Security"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 7 3v5c0 4.5-2.7 7.7-7 10-4.3-2.3-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Security</span></button>
+    </header>
+    <div class="layout">
+      <aside class="watch panel" aria-labelledby="watch-title">
+        <div class="panel-heading"><h2 id="watch-title">Your watch</h2><div class="watch-heading-actions"><span class="watch-state" id="watch-link" role="status"></span><button id="connection-help" type="button" class="connection-help" aria-label="Connection help" title="Connection help"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.4 2.4 0 1 1 3.67 2.04C12.5 11.54 12 12 12 13m0 3h.01"/></svg></button></div></div>
+        <p id="watch-target" class="description" hidden></p>
+        <p id="watch-instructions" class="description">Open Authenticator on your watch, then select Connect watch.</p>
+        <div class="watch-connection-actions">
+          <button id="connect" type="button" class="primary watch-action"><svg class="icon" aria-hidden="true"><use href="#icon-bluetooth"/></svg><span id="connect-label">Connect watch</span></button>
+          <button id="disconnect" type="button" class="quiet icon-action" aria-label="Disconnect watch" title="Disconnect watch" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6H5v12h5m4-10 4 4-4 4m-5-4h9"/></svg></button>
+        </div>
+        <button id="watch-setup" type="button" class="quiet watch-action" hidden>Link browser</button>
+        <button id="change-pin" type="button" class="quiet watch-action" hidden><svg class="icon" aria-hidden="true"><use href="#icon-key"/></svg><span>Change PIN</span></button>
+        <button id="reset-app" type="button" class="quiet watch-action danger" hidden>Reset Authenticator</button>
+        <p id="watch-status" role="status"></p>
+      </aside>
+      <div class="account-workspace">
+      <section class="panel" aria-labelledby="import-title">
+        <h2 id="import-title">Import accounts</h2>
+        <div class="import-actions">
+          <button id="qr-import" type="button" class="import-option"><svg class="icon" aria-hidden="true"><use href="#icon-qr"/></svg><span>Import QR codes</span></button>
+          <button id="backup-import" type="button" class="import-option"><svg class="icon" aria-hidden="true"><use href="#icon-file"/></svg><span>Import a backup</span></button>
+          <button id="paste" type="button" class="import-option"><svg class="icon" aria-hidden="true"><use href="#icon-paste"/></svg><span>Paste setup links</span></button>
+          <button id="enter-key" type="button" class="import-option"><svg class="icon" aria-hidden="true"><use href="#icon-key"/></svg><span>Enter a setup key</span></button>
+        </div>
+        <p id="import-message" class="description" role="status"></p>
+        <section id="review" hidden aria-labelledby="review-title">
+          <div class="panel-heading"><h2 id="review-title" tabindex="-1">Ready to send</h2><output id="count"></output></div>
+          <p class="description" id="staging-note">These accounts are in this tab. Select which ones to send.</p>
+          <div id="split-labels" class="label-suggestion" hidden>
+            <p>Some names include an email address, like Google (you@example.com).</p>
+            <button id="apply-split-labels" class="quiet" type="button">Separate names and emails</button>
+          </div>
+          <search><label class="sr-only" for="filter">Find an account</label><input id="filter" type="search" placeholder="Find an account" autocomplete="off"></search>
+          <ul id="entries"></ul>
+          <button id="send" type="button" class="primary watch-action"><svg class="icon" aria-hidden="true"><use href="#icon-send"/></svg><span>Send selected to watch</span></button>
+          <p id="capacity" class="description" role="status"></p>
+          <div class="panel-heading"><p id="selection-message" class="description" role="status"></p><button type="button" id="clear" class="quiet">Clear import</button></div>
+        </section>
+      </section>
+      <section class="panel" aria-labelledby="saved-title">
+        <h2 id="saved-title" tabindex="-1">On your watch</h2>
+        <p id="saved-state" class="description">Connect your watch to see its accounts.</p>
+        <ul id="installed" aria-label="Accounts on watch" hidden></ul>
+      </section>
+      </div>
+    </div>
+  </main>
+  <dialog id="backup-dialog" aria-labelledby="backup-title">
+    <h2 id="backup-title">Import a backup</h2>
+    <label for="backup-source">Which app did you export from?</label>
+    <select id="backup-source">
+      <option value="">Select an authenticator</option>
+      <option value="ente">Ente Auth</option>
+      <option value="other">Another authenticator</option>
+    </select>
+    <div id="backup-ente" class="import-guide" hidden>
+      <ol>
+        <li>In Ente Auth, open <strong>Settings → Data → Export codes</strong>.</li>
+        <li>Choose <strong>Encrypted</strong> or <strong>Plain text</strong> and save the file.</li>
+      </ol>
+      <figure><button id="enlarge-guide" type="button" class="guide-image" aria-label="Enlarge Ente export guide"><img src="ente-export.webp" alt="Data, Export codes, and export format screens in Ente Auth" loading="lazy"></button></figure>
+    </div>
+    <div id="backup-other" class="import-guide" hidden>
+      <p>Open your authenticator’s export settings and save a plain-text file containing setup links.</p>
+      <button id="backup-use-qr" type="button" class="link-button">Import QR codes instead</button>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="quiet" data-close>Cancel</button>
+      <button id="choose-backup" type="button" class="primary" hidden>Choose backup file</button>
+    </div>
+    <input id="backup" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+  </dialog>
+  <dialog id="qr-dialog" aria-labelledby="qr-title">
+    <h2 id="qr-title">Import QR codes</h2>
+    <p class="description">Scan a code or select all the QR images from your export.</p>
+    <button id="google-guide" type="button" class="link-button">How to export from Google Authenticator</button>
+    <div class="import-actions">
+      <button id="scan" type="button" class="import-option"><svg class="icon" aria-hidden="true"><use href="#icon-qr"/></svg><span>Use camera</span></button>
+      <button id="choose-qr" type="button" class="import-option"><svg class="icon" aria-hidden="true"><use href="#icon-file"/></svg><span>QR images</span></button>
+    </div>
+    <div class="dialog-actions"><button type="button" class="quiet" data-close>Cancel</button></div>
+    <input id="qr-files" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  </dialog>
+  <dialog id="google-guide-dialog" aria-labelledby="google-guide-title">
+    <h2 id="google-guide-title">Export from Google Authenticator</h2>
+    <div class="import-guide">
+      <ol>
+        <li>On your phone, open Google Authenticator and tap the menu.</li>
+        <li>Choose <strong>Transfer codes → Export codes</strong>. On iPhone, these options say <strong>Transfer accounts → Export accounts</strong>.</li>
+        <li>Select your accounts, tap <strong>Next</strong>, then scan each QR code here.</li>
+      </ol>
+      <figure><button id="enlarge-google" type="button" class="guide-image" aria-label="Enlarge Google Authenticator export guide"><img src="google-export.webp" alt="Export accounts on iPhone and Export codes on Android" loading="lazy"></button></figure>
+    </div>
+    <div class="dialog-actions"><button type="button" class="quiet" data-close autofocus>Done</button></div>
+  </dialog>
+  <dialog id="guide-viewer" aria-labelledby="guide-title">
+    <h2 id="guide-title">Ente export guide</h2>
+    <img src="ente-export.webp" alt="Data, Export codes, and export format screens in Ente Auth" loading="lazy">
+    <div class="dialog-actions"><button type="button" class="quiet" data-close autofocus>Close</button></div>
+  </dialog>
+  <dialog id="connection-dialog" aria-labelledby="connection-title">
+    <h2 id="connection-title">Connect your watch</h2>
+    <ol><li>Turn on Bluetooth and select <strong>Connect watch</strong>.</li><li>Choose your watch in the browser picker.</li><li>Open Authenticator on the watch. If asked to set it up, follow the steps here.</li></ol>
+    <p class="description">Use Chrome or Edge on an HTTPS page. The watch needs patched firmware and the FMC app loader.</p>
+    <div class="dialog-actions"><button type="button" class="quiet" data-close autofocus>Close</button></div>
+  </dialog>
+  <dialog id="watch-setup-dialog" aria-labelledby="watch-setup-title">
+    <h2 id="watch-setup-title">Link this browser</h2>
+    <p class="description">Open Authenticator on your watch. Match the code shown here, then enter your PIN on the watch.</p>
+    <output id="watch-pair-code" class="pair-code" hidden></output>
+    <p id="watch-setup-status" role="status"></p>
+    <div class="dialog-actions">
+      <button type="button" class="quiet" data-close>Cancel</button>
+      <button id="approve-authenticator" type="button" class="primary">Show pairing code</button>
+    </div>
+  </dialog>
+  <dialog id="disconnect-dialog" aria-labelledby="disconnect-title">
+    <h2 id="disconnect-title">Disconnect this watch?</h2>
+    <div class="dialog-actions">
+      <button type="button" class="quiet" data-close autofocus>Cancel</button>
+      <button id="confirm-disconnect" type="button" class="quiet danger">Disconnect</button>
+    </div>
+  </dialog>
+  <dialog id="security-dialog" aria-labelledby="security-title">
+    <h2 id="security-title">Security</h2>
+    <dl class="security-details">
+      <div><dt>In your browser</dt><dd>Imports are processed in this tab and sent directly to your watch over Bluetooth. This site saves a browser link key after approval. Disconnecting ends the session. Clearing this site’s data removes the saved key from this browser.</dd></div>
+      <div><dt>Over Bluetooth</dt><dd>The browser and watch use <a href="https://www.rfc-editor.org/rfc/rfc7748.html#section-6.1" target="_blank" rel="noreferrer">X25519</a> and <a href="https://www.rfc-editor.org/rfc/rfc5869.html" target="_blank" rel="noreferrer">HKDF</a> to establish a shared key. Compare the six-digit code on both screens before entering your PIN on the watch. After approval, <a href="https://www.rfc-editor.org/rfc/rfc5297.html" target="_blank" rel="noreferrer">AES-SIV</a> encrypts and authenticates account transfers.</dd></div>
+      <div><dt>On your watch</dt><dd>The watch encrypts its vault and generates <a href="https://www.rfc-editor.org/rfc/rfc6238.html" target="_blank" rel="noreferrer">time-based codes (TOTP)</a> offline. The vault key comes from your four-digit PIN, so someone who copies the vault could guess the PIN offline. A compromised browser or watch can expose keys it has access to.</dd></div>
+    </dl>
+    <div class="dialog-actions"><button type="button" class="quiet" data-close autofocus>Close</button></div>
+  </dialog>
+  <dialog id="vault-action" aria-labelledby="vault-action-title">
+    <form id="vault-action-form">
+      <h2 id="vault-action-title"></h2>
+      <p id="reset-description" class="description" hidden>This permanently deletes the accounts and PIN saved in Authenticator on this watch.</p>
+      <label for="vault-action-pin">Watch PIN</label>
+      <input id="vault-action-pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required autofocus>
+      <label id="reset-confirm-label" class="check-row" hidden><input id="reset-confirm" type="checkbox"> Delete all Authenticator accounts on this watch</label>
+      <p id="vault-action-status" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="quiet" data-close>Cancel</button>
+        <button id="vault-action-submit" type="submit" class="primary"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="paste-dialog" aria-labelledby="paste-heading">
+    <form id="import" method="post">
+      <h2 id="paste-heading">Paste setup links</h2>
+      <label for="links">Setup links or plain-text export</label>
+      <textarea id="links" rows="4" spellcheck="false" autocapitalize="none" autocomplete="off" aria-describedby="paste-status" required autofocus></textarea>
+      <p id="paste-status" class="description" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="quiet" data-close>Cancel</button>
+        <button type="submit" class="primary">Review accounts</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="manual-dialog" aria-labelledby="manual-heading">
+    <form id="manual-entry" method="post">
+      <h2 id="manual-heading">Enter a setup key</h2>
+      <label for="manual-issuer">Service</label>
+      <input id="manual-issuer" required maxlength="46" autocomplete="off" autofocus>
+      <label for="manual-name">Account (optional)</label>
+      <input id="manual-name" maxlength="64" autocomplete="off">
+      <label for="manual-key">Setup key</label>
+      <input id="manual-key" type="password" required maxlength="200" autocomplete="off" spellcheck="false">
+      <p id="manual-error" class="description" role="status" hidden></p>
+      <label for="manual-digits">Code length</label>
+      <select id="manual-digits"><option value="6">6 digits</option><option value="8">8 digits</option></select>
+      <label for="manual-period">Refresh interval in seconds</label>
+      <input id="manual-period" type="number" required min="15" max="120" value="30">
+      <div class="dialog-actions">
+        <button type="button" class="quiet" data-close>Cancel</button>
+        <button type="submit" class="primary">Review account</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="camera" aria-labelledby="camera-heading">
+    <h2 id="camera-heading">Scan QR code</h2>
+    <video id="qr-video" autoplay muted playsinline hidden></video>
+    <p id="camera-status" role="status"></p>
+    <div class="dialog-actions">
+      <button type="button" class="quiet" data-close autofocus>Close</button>
+      <button id="camera-file" type="button" class="primary" hidden>Choose QR images</button>
+    </div>
+  </dialog>
+  <dialog id="pin-change" aria-labelledby="pin-heading">
+    <form id="pin-form">
+      <h2 id="pin-heading">Change watch PIN</h2>
+      <label for="current-pin">Current PIN</label>
+      <input id="current-pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required autofocus>
+      <label for="new-pin">New PIN (four digits)</label>
+      <input id="new-pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4}" maxlength="4" required>
+      <label for="new-pin-confirm">Confirm new PIN</label>
+      <input id="new-pin-confirm" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4}" maxlength="4" required>
+      <p id="pin-status" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="quiet" data-close>Cancel</button>
+        <button type="submit" class="primary">Change PIN</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="recovery" aria-labelledby="recovery-heading">
+    <form id="recovery-form" method="post">
+      <h2 id="recovery-heading">Set watch PIN</h2>
+      <label for="watch-pin">PIN (four digits)</label>
+      <input id="watch-pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4}" maxlength="4" required>
+      <label for="watch-pin-confirm">Confirm PIN</label>
+      <input id="watch-pin-confirm" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4}" maxlength="4" required>
+      <div class="dialog-actions">
+        <button type="button" class="quiet" data-close>Cancel</button>
+        <button type="submit" class="primary">Send to watch</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="unlock" aria-labelledby="unlock-heading">
+    <form id="unlock-form" method="post">
+      <h2 id="unlock-heading">Unlock Ente export</h2>
+      <label for="password">Export password</label>
+      <input id="password" type="password" autocomplete="off" required autofocus>
+      <p id="password-status" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="quiet" data-close>Cancel</button>
+        <button type="submit" class="primary">Unlock</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="edit" aria-labelledby="edit-heading">
+    <form id="edit-form" method="post">
+      <h2 id="edit-heading">Edit account</h2>
+      <label for="issuer">Name</label><input id="issuer" required maxlength="46" autofocus>
+      <label for="name">Account (optional)</label><input id="name" maxlength="64">
+      <div id="edit-settings" hidden>
+        <label for="edit-key">New setup key (optional)</label><input id="edit-key" type="password" maxlength="200" autocomplete="off" spellcheck="false">
+        <button id="show-key" class="link-button" type="button">Show current setup key</button>
+        <output id="shown-key" class="shown-key" hidden></output>
+        <label for="edit-digits">Code length</label><select id="edit-digits"><option value="6">6 digits</option><option value="8">8 digits</option></select>
+        <label for="edit-period">Refresh interval in seconds</label><input id="edit-period" type="number" min="15" max="120">
+      </div>
+      <p id="edit-status" role="status"></p>
+      <div class="dialog-actions">
+        <button id="move-up" type="button" class="quiet">Move up</button>
+        <button id="move-down" type="button" class="quiet">Move down</button>
+        <button id="delete" type="button" class="quiet danger">Delete…</button>
+        <button id="remove-staged" type="button" class="quiet danger" hidden>Remove from this tab</button>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="quiet" data-close>Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-heading">
+    <form id="confirm-form" method="post">
+      <h2 id="confirm-heading">Delete account?</h2>
+      <p id="confirm-name"></p>
+      <div class="dialog-actions">
+        <button type="button" class="quiet" data-close autofocus>Cancel</button>
+        <button type="submit" class="primary">Delete</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="row">
+    <li class="staged-row"><label class="account"><span class="avatar" aria-hidden="true"></span><span class="account-text"><strong></strong><small></small><span class="account-mark" hidden></span></span><input type="checkbox"></label><button class="quiet staged-edit" type="button">Edit</button></li>
+  </template>
+</body>
+</html>
