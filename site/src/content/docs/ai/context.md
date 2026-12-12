@@ -8,10 +8,14 @@ For documentation changes, follow [Documentation guidelines](/ai/documentation/)
 
 ## Mission
 
-The scope of the project is open tooling and documentation for the **CMF Watch Pro 2**
-(`JX402`, Actions ATS3089C, firmware `1.0.0.73`). The project parses and rebuilds
+The project provides open tooling and documentation for CMF Watch Pro, Watch Pro 2
+and Watch 3 Pro. Hardware BLE and OTA evidence is model-specific; the main
+reference is Watch Pro 2 (`JX402`, Actions ATS3089C, firmware `1.0.0.73`).
+The project parses and rebuilds
 AOTA/SDFS/RES/STY/WFDL/AJS containers and talks to the watch over BLE (auth, shell/AT,
-watch faces, firmware OTA). It also runs Watch Pro 2 and Watch 3 Pro firmware in desktop and browser QEMU.
+watch faces, firmware OTA). It also runs Watch Pro, Watch Pro 2 and Watch 3 Pro firmware in desktop and browser QEMU.
+Watch Pro uses a separate experimental ATS3085C target; support on another model
+does not establish WP1 sensor, app ABI or physical-update compatibility.
 
 ## Hard rules
 
@@ -148,7 +152,9 @@ inputs before commands, define model-specific terms, and keep historical run
 sizes in the evidence archive. Troubleshooting belongs under Getting started;
 do not describe emulator recovery as a physical recovery procedure.
 
-Current fixture preparation generates stock texture indexes for both models.
+Watch Pro 2 and Watch 3 Pro fixture preparation generates stock texture indexes.
+Watch Pro has a separate experimental ATS3085C runtime and NOR-only fixture layout;
+use its device-specific emulator guide rather than the WP2/WP3 NAND commands.
 Watch 3 Pro has a verified small app/SDFS virtual OTA transfer, guest reset and
 host-modeled install. Automatic extraction from arbitrary WP3 NAND snapshots,
 physical recovery and full factory-test parity remain unverified. See the
@@ -157,7 +163,7 @@ site's OTA and recovery page for the precise boundary.
 ## Documentation structure
 
 Setup and troubleshooting are shared under Getting started. Emulator guides
-cover both model profiles. Device sections separate task guides, format and
+cover all three models, with a separate experimental Watch Pro setup. Device sections separate task guides, format and
 hardware references, and verification status. Shared Ghidra instructions live
 in [Firmware analysis](/contributing/firmware-analysis/). Preserve existing
 page URLs and section anchors when consolidating material.

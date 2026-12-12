@@ -3,6 +3,13 @@ title: Installation
 description: Install the CMF Watch Utils CLI, the QEMU runtime, and the host libraries.
 ---
 
+For the first-generation Watch Pro, follow its separate
+[build and boot guide](/devices/cmf-watch-pro/emulator/). It needs a WP1-enabled
+runtime and its own NOR/ROM files. Releases that include WP1 provide
+`cmf-emulator-wp1-rom.tar.gz`; the WP2 ROM archive cannot replace it.
+The shared ROM archive and commands below are
+for Watch Pro 2 and Watch 3 Pro.
+
 QEMU runs the watch on your computer. The compatibility ROM in the shared
 archive starts the firmware. Both are required before you can create the
 watch's storage or boot the emulator.

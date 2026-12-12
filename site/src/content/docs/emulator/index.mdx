@@ -7,8 +7,10 @@ import InteractiveTools from '../../../components/InteractiveTools.astro';
 
 <InteractiveTools tools={["wp1", "wp2", "wp3"]} />
 
-The emulator runs stock CMF Watch Pro 2 and Watch 3 Pro firmware on your
-computer. Both profiles support custom application boots. Desktop virtual OTA
+The emulator runs stock CMF Watch Pro, Watch Pro 2 and Watch 3 Pro firmware on
+your computer. Watch Pro uses a separate experimental runtime and has
+[model-specific limits](/devices/cmf-watch-pro/emulator/). Custom application
+boots require files built for the selected model. Desktop virtual OTA
 has model-specific test coverage described in [OTA and recovery](/emulator/ota-recovery/).
 
 <span id="start-here"></span>
@@ -17,10 +19,10 @@ has model-specific test coverage described in [OTA and recovery](/emulator/ota-r
 
 For step-by-step instructions, start with [Use the browser emulator](/emulator/browser-guide/).
 
-Open either model in a recent desktop version of Chrome or Edge. Stock firmware
+Open any of the three models in a recent desktop version of Chrome or Edge. Stock firmware
 starts automatically. Select the model name above the virtual watch to switch.
 
-- [Watch Pro](/emulator/watch-pro/) is an experimental first-generation preview on firmware `11.0.0.57`. It supports the stock watch face, side-button/touch input, frame colors and modeled battery, motion and GPS controls. See [WP1 support boundaries](/devices/cmf-watch-pro/emulator/) before loading custom builds.
+- [Watch Pro](/emulator/watch-pro/) is an experimental first-generation preview on firmware `11.0.0.57`. It supports the stock watch face, side-button/touch input, frame colors, percentage battery, motion and GPS controls, download caching, automatic storage saving and compatible FMC watch faces. Raw optical inputs are experimental; stock heart-rate/oxygen measurements and history remain unverified. See [WP1 support boundaries](/devices/cmf-watch-pro/emulator/) before loading custom builds.
 - [Watch Pro 2](/emulator/watch-pro-2/) supports stock firmware, custom builds, the Bad Apple preset, and the FMC watch-face catalog.
 - [Watch 3 Pro](/emulator/watch-pro-3/) opens the stock watch face on firmware `1.0.1.77`, with the charger disconnected and the display kept awake. Use **Watch color** to switch cases or **Custom firmware** to load an AOTA with application and SDFS images or raw Watch 3 Pro files. Desktop QEMU can boot to first-time setup for QR testing. End-to-end Nothing X pairing remains unverified on Watch 3 Pro.
 
@@ -30,7 +32,7 @@ shows the guest's progress. **Motor log** shows when the virtual watch vibrates,
 including its duty cycle and frequency. On browsers that support vibration,
 **Watch vibration** replays the pulse timing on your phone after you interact
 with the page. Your phone controls the strength and feel of each pulse.
-Use the touchscreen and crown, change brightness,
+Use the touchscreen and side button or crown, change brightness,
 or simulate battery, motion, GPS and optical sensor readings.
 Stock starts at the highest manual brightness in the watch's own settings.
 The browser brightness slider adjusts the rendered display separately.
@@ -38,7 +40,8 @@ The virtual speaker is on by default. If your browser blocks autoplay, tap or
 click the emulator to start audio. Use **Watch sound** under **Simulation →
 Config** to mute it. If the virtual watch runs slowly, audio stretches to
 keep pace while preserving pitch.
-The stock preview plays the built-in ACT sounds through the virtual speaker.
+The Watch Pro 2 and Watch 3 Pro previews play built-in ACT sounds through the
+virtual speaker. Watch Pro has [separate audio limits](/devices/cmf-watch-pro/emulator/#audio).
 You can preview a ringtone by changing the volume in the watch’s **Sounds**
 settings. Bluetooth call audio requires additional DSP support.
 **Battery level** sets the reported percentage in stock firmware. With a
@@ -52,12 +55,12 @@ watch's storage by default. Reopen the same setup to restore its last save.
 See [browser storage controls](/emulator/browser-guide/#save-data-in-the-browser)
 for the separate cache, settings and watch storage options.
 
-Choose **Display test** from **Boot preset** to run a bundled custom firmware.
-Press the crown to change the pattern’s color. **Hard reset to stock** discards
+On Watch Pro 2 and Watch 3 Pro, choose **Display test** from **Boot preset** to
+run a bundled custom firmware. Press the crown to change the pattern’s color. **Hard reset to stock** discards
 the running session and boots stock again. Under **Custom firmware**, **Advanced
 boot files** lets you supply a different virtual NAND image or override the
 prepared base files.
-Use the camera button to save the circular display as a transparent PNG.
+Use the camera button to save the watch display as a transparent PNG.
 Turn on **Include frame in screenshots** under **Display** to include the case.
 
 Open **FMC watch faces** to browse the [FMC](https://fmc.tools) catalog for the selected model. Search by
@@ -66,8 +69,10 @@ face, then select **Apply watch face** to install it at boot. Applying restarts
 a running watch. To use a local face file, stop the watch, select the file
 under **Watch face**, and start it again. To try your own build, select **Custom
 firmware**, then select an AOTA for the active model
-under **Firmware package**, or select the application and companion SDFS
-separately under **Raw application files**.
+under **Firmware package**. Watch Pro 2 and Watch 3 Pro also accept an application
+and companion SDFS separately under **Raw application files**; follow the
+[WP1 file-input guide](/devices/cmf-watch-pro/emulator/#browser-controls-and-downloads)
+for Watch Pro resources.
 
 On Watch Pro 2, select **Bad Apple** from **Boot preset** to run the bundled demo.
 For an example of a custom Zephyr application, see the
@@ -75,7 +80,8 @@ For an example of a custom Zephyr application, see the
 [case study](/devices/cmf-watch-pro-2/guides/bad-apple/).
 For Bluetooth OTA and recovery tests, use desktop QEMU.
 
-Both browser models offer the FMC firmware and watch-face catalogs. Watch Pro 2
+All three browser pages offer model-filtered FMC firmware and watch-face catalogs.
+Available entries depend on what has been published for that model. Watch Pro 2
 also supports compatible FMC apps through **Apps firmware**. Use the share
 button to copy the catalog selections. Follow the [app and share guide](/emulator/browser-guide/#installable-apps-from-fmc).
 
@@ -99,6 +105,10 @@ Enter the test passcode to unlock. Both flows are verified on the hosted
 preview. Use a disposable test code. Retention across a browser reload is unverified.
 
 ### Base firmware files
+
+The table below covers Watch Pro 2 and Watch 3 Pro. Watch Pro uses NOR-only
+virtual storage and a separate compatibility ROM; see its
+[browser file inputs](/devices/cmf-watch-pro/emulator/#browser-controls-and-downloads).
 
 The browser includes the stock files needed to boot. Use **Advanced boot
 files** when your test needs a different starting image. The emulator uses
@@ -131,6 +141,7 @@ use `--watch-face FILE`. These replace Activity Mood on Watch Pro 2 or Duskscape
 
 | Profile | Where the watch starts |
 |---|---|
+| `wp1-stock` | Experimental Watch Pro `11.0.0.57`; follow the [WP1 setup](/devices/cmf-watch-pro/emulator/) for its runtime, fixtures and stock UI preview. |
 | `wp2-stock` | Stock firmware `1.0.0.73`, after language selection. Start here. |
 | `wp2-onboarding` | The same firmware, at first-time setup. |
 | `wp3-stock` | Watch 3 Pro stock `1.0.1.77`. Native fixtures can boot to first-time setup. |

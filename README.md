@@ -9,7 +9,7 @@
 <h1 align="center">CMF Watch Utils</h1>
 
 <p align="center">
-  Tooling and documentation for <b>CMF Watch Pro 2 and Watch 3 Pro</b> — firmware container
+  Tooling and documentation for <b>CMF Watch Pro, Watch Pro 2 and Watch 3 Pro</b> — firmware container
   toolkit, BLE tooling, a QEMU emulator preview and reverse-engineering notes.
 </p>
 
@@ -44,9 +44,10 @@
 | Area | Result |
 |---|---|
 | AOTA / SDFS / RES / STY / WFDL / AJS parse and rebuild | verified offline, byte-identical round-trips |
-| BLE authentication, shell/AT, watch-face upload | verified on hardware |
-| Stock CMF firmware OTA | verified on hardware and over virtual BLE |
+| BLE authentication, shell/AT, watch-face upload | verified on Watch Pro 2 hardware |
+| Stock CMF firmware OTA | verified on Watch Pro 2 hardware and over virtual BLE |
 | Actions SDK OTA | offline validation and full virtual transfer through image acceptance |
+| Watch Pro QEMU | Experimental desktop/browser stock preview on 11.0.0.57, with touch, side-button and modeled sensor inputs. See [WP1 scope](https://cmf.arnv.dev/devices/cmf-watch-pro/emulator/). |
 | Watch Pro 2 QEMU | stock, onboarding, Bad Apple and Tilt Mouse booted to the panel on Windows |
 | Watch 3 Pro QEMU | stock 1.0.1.77 boots in the browser and on desktop. See the [device profile](https://cmf.arnv.dev/devices/cmf-watch-pro-3/). |
 | Watch Pro 2 virtual recovery | stock OTA reset and staged install booted Bad Apple. Modeled crown + charger restored stock after app corruption |
@@ -157,7 +158,7 @@ Linux and macOS are build targets whose runtime integration remains unverified.
 
 ## Downloads
 
-Open the browser emulator for [Watch Pro 2](https://cmf.arnv.dev/emulator/watch-pro-2/) or [Watch 3 Pro](https://cmf.arnv.dev/emulator/watch-pro-3/). Both cache downloads and restore saved watch storage by default. The [browser guide](https://cmf.arnv.dev/emulator/browser-guide/) covers FMC catalogs, supported apps, share links and reset controls. For native builds, see the [emulator build guide](emulator/README.md).
+Open the browser emulator for [Watch Pro](https://cmf.arnv.dev/emulator/watch-pro/), [Watch Pro 2](https://cmf.arnv.dev/emulator/watch-pro-2/) or [Watch 3 Pro](https://cmf.arnv.dev/emulator/watch-pro-3/). All three cache downloads and restore saved watch storage by default. The [browser guide](https://cmf.arnv.dev/emulator/browser-guide/) covers FMC catalogs, supported apps, share links and reset controls. For native builds, see the [emulator build guide](emulator/README.md).
 
 The repository stores images with Git LFS. Use Git LFS to fetch them from a checkout or download
 individual files below.

@@ -78,13 +78,29 @@ jobs:
         run: |
           source_args=()
           if [[ "$RUNNER_OS" == Linux ]]; then source_args+=(--source-bundle); fi
-          python emulator/build.py --component qemu --audio "$AUDIO_BACKEND" "${source_args[@]}"
+          python emulator/build.py --component qemu --experimental-wp1 --audio "$AUDIO_BACKEND" "${source_args[@]}"
+          for archive in emulator/dist/*-wp1-research.tar.gz; do mv "$archive" "${archive/-wp1-research/}"; done
       - name: Build QEMU on Windows
         if: runner.os == 'Windows'
         shell: msys2 {0}
         run: |
           export WP2_BUILD_BASH="$(cygpath -aw /usr/bin/bash)"
-          python emulator/build.py --component qemu --audio "$AUDIO_BACKEND"
+          python emulator/build.py --component qemu --experimental-wp1 --audio "$AUDIO_BACKEND"
+          for archive in emulator/dist/*-wp1-research.tar.gz; do mv "$archive" "${archive/-wp1-research/}"; done
+      - name: Verify WP1 integration on Linux and macOS
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          export CMF_WP1_QEMU="$(find emulator/build -path "*-wp1-research-qemu/qemu-system-arm*" -type f | head -n 1)"
+          test -n "$CMF_WP1_QEMU"
+          uv run --locked python -m unittest discover -s tests -p "test_wp1*.py" -v
+      - name: Verify WP1 integration on Windows
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          export CMF_WP1_QEMU="$(find emulator/build -path "*-wp1-research-qemu/qemu-system-arm*" -type f | head -n 1)"
+          test -n "$CMF_WP1_QEMU"
+          uv run --locked python -m unittest discover -s tests -p "test_wp1*.py" -v
       - uses: actions/upload-artifact@v4
         with:
           name: emulator-${{ matrix.host }}
@@ -106,6 +122,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
       - run: python emulator/build.py --component rom --source-bundle
+      - run: python emulator/release_wp1_rom.py
       - uses: actions/upload-artifact@v4
         with:
           name: emulator-rom
@@ -132,8 +149,10 @@ jobs:
         run: |
           sha256sum -- *.tar.gz > SHA256SUMS
           cat > "$RUNNER_TEMP/emulator-preview.md" <<'EOF'
-          Desktop preview for CMF Watch Pro 2 and Watch 3 Pro. Use the archive for your host plus the
-          shared ROM and NAND tools archive. See the [setup guide](https://cmf.arnv.dev/emulator/)
+          Desktop preview for CMF Watch Pro, Watch Pro 2 and Watch 3 Pro. The host runtimes
+          include the experimental WP1 machine alongside the existing WP2/WP3 machine.
+          For WP2/WP3 use the shared ROM and NAND tools archive; for WP1 use
+          `cmf-emulator-wp1-rom.tar.gz` and its [separate guide](https://cmf.arnv.dev/devices/cmf-watch-pro/emulator/). See the [setup guide](https://cmf.arnv.dev/emulator/)
           for runtime libraries, fixture preparation, and headless boot.
 
           Windows x64, Linux x64, and macOS ARM64 passed clean CLI setup, protocol
@@ -152,5 +171,5 @@ jobs:
           Nothing X integration uses a separate lab setup.
           EOF
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --prerelease --latest=false --title "CMF Watch emulator ${GITHUB_REF_NAME#emulator-}" \
+            --verify-tag --draft --prerelease --latest=false --title "CMF Watch emulator ${GITHUB_REF_NAME#emulator-}" \
             --notes-file "$RUNNER_TEMP/emulator-preview.md" -- *.tar.gz SHA256SUMS

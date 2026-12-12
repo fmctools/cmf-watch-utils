@@ -10,7 +10,7 @@ from page import FRAME_FILES, OG_IMAGES, ROUTES, render_page
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--profile", choices=ROUTES, default="wp2-stock")
-parser.add_argument("--model-selector", action="store_true", help="Link both staged emulator pages")
+parser.add_argument("--model-selector", action="store_true", help="Link the available watch model pages")
 parser.add_argument("--runtime", type=Path, required=True)
 parser.add_argument("--output", type=Path, required=True)
 parser.add_argument("--stock", type=Path, help="Staged browser stock image and watch frames")
