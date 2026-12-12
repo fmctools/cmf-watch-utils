@@ -36,6 +36,11 @@ if args.runtime:
     profile = json.loads((args.runtime / "build-profile.json").read_text())
     if profile.get("machine") != "wp1-startup-probe":
         parser.error("--runtime must be a fresh --experimental-wp1 Wasm build")
+    if profile.get("browserControls") != 2:
+        parser.error("WP1 controls require a fresh runtime with browserControls version 2")
+    hook = int.from_bytes(args.rom.read_bytes()[0x68b0:0x68b4], "little")
+    if not hook & 1 or not 0x8001 <= hook < 0x10000:
+        parser.error("WP1 controls require the current compatibility ROM")
     for name in ("qemu-system-arm", "qemu-system-arm.wasm", "qemu-system-arm.worker.js"):
         if not (args.runtime / name).is_file():
             parser.error(f"Missing runtime file: {name}")
@@ -80,7 +85,7 @@ attributes = (("data-hosted",) if args.hosted else ()) + (("data-frames-ready",)
 if args.hosted:
     shutil.copyfile(web / "isolation-worker.js", page / "isolation-worker.js")
 (page / "index.html").write_text(render_page("wp1-stock", attributes, model_selector=True), encoding="utf-8")
-for name in ("wp1.mjs", "hosted-isolation.mjs", "wp1.css", "wp1-geometry.mjs", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs", "app-storage.mjs", "wp1-app-storage.mjs", "wp1-app-picker.mjs"):
+for name in ("wp1.mjs", "face.mjs", "speaker.mjs", "pcm-playback.mjs", "boot-controls.mjs", "simulation-controls.mjs", "storage-controls.mjs", "catalog.mjs", "preload.mjs", "download.mjs", "wp1-firmware.mjs", "hosted-isolation.mjs", "wp1.css", "wp1-geometry.mjs", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs", "app-storage.mjs", "wp1-app-storage.mjs", "wp1-app-picker.mjs"):
     shutil.copyfile(web / name, page / name)
 if frame_sources:
     frames = page / "frames"

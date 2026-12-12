@@ -76,3 +76,19 @@ The [Data index](/dumps/#watch-pro-stock-firmware-110057) provides the original
 stock OTA, extracted application and filesystems, four stock watch faces, and
 a manifest with hashes. The resource inventory records file offsets within
 each image; it does not describe physical flash addresses.
+
+## Custom face scenes in the emulator
+
+The stock built-in face files place drawing nodes directly below the WFDL root
+(`0x20`). Custom files can place a normal scene inside `0x21`, with a separate
+`0x22` always-on scene. These wrappers matter when replacing a built-in slot.
+
+The browser adapter extracts the normal scene for that slot, relocates its
+absolute image references and updates the container checksums. Compressed image
+bytes remain unchanged. The adapter output was checked against `fwkit` and both
+published Watch Pro FMC faces were rendered in QEMU. This slot preview does not
+establish always-on-scene compatibility.
+
+Resource dimensions are not necessarily display dimensions: a face can use an
+oversized image and clip or rotate it. The browser validates resource bounds
+and decompressed sizes separately from the 410 × 502 viewport.

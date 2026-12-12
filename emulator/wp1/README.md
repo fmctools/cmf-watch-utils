@@ -262,3 +262,22 @@ released after their objects are deleted and before app execution begins.
 See the WP1 device documentation for hardware, package formats, setup, app limits
 and troubleshooting. Experimental app success does not establish physical OTA
 or general WP2/WP3 SDK compatibility.
+
+## Shared browser controls
+
+The hosted browser uses shared range styling, 3D orientation geometry, download
+cache and watch-storage controls. `power PERCENT CHARGER` selects an exact stock
+percentage through a guarded capacity trampoline. Its original instructions
+and context literal were checked in stock 11.0.0.57; the override is emulator
+only. Unmatched application code keeps its original battery getter.
+
+`snapshot TOKEN` writes the virtual NOR, an empty NAND payload and an acknowledgement
+beside the input file. Shared IndexedDB storage accepts the WP1 32 MiB NOR/zero
+NAND shape separately from WP2/WP3, preserving their existing save format.
+The PCM bridge exports the actual DAC samples with the shared sample-rate,
+sequence and epoch header. It does not imply complete stock ACT decoding.
+
+FMC entries are filtered by `device="watch_pro"`. Firmware and face inputs are
+validated before changing a copy of virtual storage. Face installation preserves
+all files except the chosen first face, and can move the synthetic `res_a` region
+into a free range. It does not alter the physical-device storage evidence.

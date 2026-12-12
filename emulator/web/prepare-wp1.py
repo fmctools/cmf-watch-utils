@@ -20,5 +20,5 @@ sdk = build.prepare_sdk(args.work, "rom")
 header = "zephyr/framework/include/display/sw_draw.h"
 build.fetch(f"https://raw.githubusercontent.com/lvgl/lv_port_actions_technology/{build.SDK_COMMIT}/action_technology_sdk/{header}", sdk / header)
 subprocess.run([sys.executable, str(ROOT / "emulator/wp1/build-rom.py"), "--sdk-root", str(sdk), "--output", str(args.work / "rom")], check=True)
-subprocess.run([sys.executable, str(ROOT / "emulator/wp1/prepare.py"), "--image", str(args.image), "--output", str(args.work / "fixtures")], check=True)
+subprocess.run([sys.executable, str(ROOT / "emulator/wp1/prepare.py"), "--image", str(args.image), "--writable-mib", "4", "--output", str(args.work / "fixtures")], check=True)
 subprocess.run([sys.executable, str(ROOT / "emulator/web/stage-wp1.py"), "--nor", str(args.work / "fixtures/nor.bin"), "--app", str(args.work / "fixtures/app.bin"), "--rom", str(args.work / "rom/probe-rom.bin"), "--runtime", str(args.runtime), "--output", str(args.output), "--watch-face-preview", "--hosted"], check=True)

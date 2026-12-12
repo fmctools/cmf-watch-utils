@@ -1,6 +1,7 @@
 import {cachedFetch} from './persistence.mjs';
 const origin = 'https://fmc.tools';
 const compatible = {
+  wp1: 'published=true && device="watch_pro"',
   wp2: 'published=true && (device="watch_pro_2" || device="")',
   wp3: 'published=true && device="watch_3_pro"',
 };
@@ -121,7 +122,7 @@ export function setupFaceCatalog(picker, initial, onApply, model = 'wp2', onSele
     choices.scrollTop = 0;
     message.textContent = results.length
       ? `${count.format(results.length)} ${results.length === 1 ? 'watch face' : 'watch faces'}`
-      : (terms.length ? 'No watch faces match your search.' : 'FMC has no Watch Pro 2 faces to show.');
+      : (terms.length ? 'No watch faces match your search.' : `FMC has no ${{wp1:'Watch Pro',wp2:'Watch Pro 2',wp3:'Watch 3 Pro'}[model]} faces to show.`);
   }
   search.addEventListener('input', showResults);
   sort.addEventListener('change', showResults);

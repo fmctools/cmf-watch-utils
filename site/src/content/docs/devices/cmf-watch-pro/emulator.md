@@ -71,13 +71,13 @@ The staging flag prepares the pinned stock application and its checksums automat
 Omit it to preserve the supplied setup flow; do not use it on an already patched
 application.
 
-The browser uses the existing WP2/WP3 control layout. Its Stock and Custom
-firmware choices are model-specific. The optional Apps preset appears only
-when staging also receives matching `--apps-app` and `--apps-loader` files.
-Custom firmware expects an extracted ACTH application, not an entire OTA file.
-Selected files remain visible; **Apply and restart** carries those selections
-through a one-use boot draft. This is not proof of automatic persistent virtual
-watch-storage support on WP1.
+The browser uses the shared WP2/WP3 control layout. Stock, Custom firmware and
+Apps firmware use model-specific inputs. Custom firmware accepts a Watch Pro
+AOTA package or an extracted ACTH application. Apps firmware requires matching
+Watch Pro firmware and loader files, either staged with the page or uploaded
+locally. Selected files remain visible; **Apply and restart** carries those
+selections through a one-use boot draft. Config provides persistent virtual
+watch storage as described below.
 
 ## Input timing
 
@@ -92,7 +92,7 @@ fixed number of browser frames does not provide that guarantee.
 | Input | Stock path exercised | Limit |
 |---|---|---|
 | Acceleration | STK8321 range/configuration and repeating DMA | Acceleration, not a separate gyroscope |
-| Battery and charger | Battery ADC, filtering and charge control | Displayed percentage can lag voltage changes |
+| Battery and charger | Percentage selection uses a checked stock capacity hook; raw ADC inputs remain available to desktop tests | A custom application may use its own voltage calculation |
 | Optical samples | VC9202 configuration, FIFO and interrupts | Raw samples are not prescribed HR/SpO2 values |
 | Proximity/BIO | Factory optical readouts | Synthetic revision/event-clear policy |
 | GPS | Checksummed NMEA through stock UART and power control | Rapid re-enable during pending shutdown remains unreliable |
@@ -137,3 +137,42 @@ libraries on PATH; otherwise emulator-dependent tests skip. Read the reported
 skip reasons rather than counting skipped tests as passes. See
 [troubleshooting](../troubleshooting/) for useful logs and recovery within the
 emulator.
+
+## Browser controls and downloads
+
+The browser uses the same Config, Display, Power and Orientation controls as
+Watch Pro 2 and Watch 3 Pro. Battery level is a percentage. Drag the 3D model
+or use its arrow keys to change acceleration; use the exact axis inputs when
+needed. Watch Pro has no emulated gyroscope or ambient-light device.
+
+Config controls download caching, remembered settings and automatic watch
+storage. Saves contain this emulator's NOR; there is no emulated NAND. A save
+belongs to the same firmware, apps and face selection. Reopening starts the
+watch again and restores its flash contents. It does not resume a running app.
+Use Save now for an immediate checkpoint and Clear saved data to remove a
+selected category. Browser clearing can still remove local data.
+
+The FMC pickers request entries published for Watch Pro. An empty firmware or
+app catalog does not mean packages for another watch are compatible. Load a
+local Watch Pro AOTA package under Custom firmware, or choose its extracted
+application image. The original stock package enters the same UI preview when
+loaded this way. Other custom applications retain their own startup behavior.
+Apps firmware accepts compatible local Watch Pro firmware, its matching loader
+and removable app packages; full WP2/WP3 SDK compatibility is not implied.
+
+FMC faces and local face files replace the first stock face in virtual storage.
+Resources can extend beyond the display when the face clips or transforms them.
+The installer checks resource sizes, compression, checksums and available
+virtual space. If needed, it relocates the synthetic resource partition into a
+free range without changing fonts or other partitions. This is an emulator
+operation, not a supported physical-watch storage layout or flashing method.
+
+A share link can select a compatible FMC face with `?watchface=ID` and firmware
+with `?firmware=ID`. Selections appear in the corresponding controls. Local
+uploads stay on the computer and are not included in a share link.
+
+Watch sound plays PCM produced by the guest DAC; complete stock ACT decoding
+remains unverified. Optical sensor signals provide a repeating test pulse and
+simulated contact. Successful stock heart-rate and oxygen measurements and
+history are not established by that mode. Direct result injection is not
+available in this profile.

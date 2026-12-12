@@ -59,10 +59,7 @@ def render_wp1_page(html, attributes, model_selector):
     html = html.replace('<body>', '<body ' + ' '.join((*attributes, 'data-model="wp1"')) + '>')
     html = html.replace('aria-label="Press crown" title="Press crown (Space)"',
                         'aria-label="Press side button" title="Press side button (Space)"')
-    for identifier in ("watch-sound", "storage-status", "protect-storage", "protect-storage-help", "storage-usage", "clear-downloads", "clear-watch-storage", "vibration-control", "health-controls", "light-controls",
-                       "gyro-controls", "share-session", "apply-boot", "fmc-firmware-catalog", "apps-profile",
-                       "firmware-package", "raw-applications", "face-catalog", "watch-face-upload",
-                       "advanced-boot-files", "display-demo-guide", "bad-apple-guide"):
+    for identifier in ("light-controls", "gyro-controls", "advanced-boot-files", "display-demo-guide", "bad-apple-guide"):
         html = re.sub(r'(<[a-z][^>]*\bid="' + identifier + r'"[^>]*)(>)',
                       lambda m: m[0] if re.search(r'\bhidden\b', m[1]) else m[1] + ' hidden>', html)
     html = html.replace('<div class="roller">', '<div class="roller" hidden>')
@@ -70,24 +67,14 @@ def render_wp1_page(html, attributes, model_selector):
                   r'\1<option value="dark-grey">Dark Grey</option><option value="ash-grey">Ash Grey</option><option value="silver">Silver</option><option value="orange">Orange</option>\2', html, flags=re.S)
     if 'data-frames-ready' not in attributes:
         html = html.replace('<label class="frame-color">', '<label class="frame-color" hidden>')
-    for identifier in ("watch-sound", "cache-downloads", "persist-watch"):
-        html = re.sub(r'(<label[^>]*)(>\s*<input[^>]*\bid="' + identifier + r'"[^>]*>.*?</label>)',
-                      r'\1 hidden\2', html, flags=re.S)
-    html = re.sub(r'(<div class="panel-actions")(><button id="save-watch-storage".*?</div>)',
-                  r'\1 hidden\2', html, flags=re.S)
-    html = re.sub(r'\s*<small>Saves this watch.*?</small>', '', html, flags=re.S)
-    html = re.sub(r'\s*<small>Clearing watch storage.*?</small>', '', html, flags=re.S)
-    html = html.replace('id="battery-label">Battery level', 'id="battery-label">Battery voltage')
-    html = html.replace('for="battery">69%', 'for="battery">4.10 V')
-    html = html.replace('id="battery" type="range" min="0" max="100" value="69"',
-                        'id="battery" type="range" min="2500" max="4500" step="10" value="4100"')
     html = html.replace('id="boot-presets" class="field" hidden', 'id="boot-presets" class="field"')
     html = re.sub(r'(<select id="boot-preset">).*?(</select>)',
                   r'\1<option value="stock">Stock firmware · 11.0.0.57</option>\2', html, flags=re.S)
     html = html.replace('<option value="stock">Stock firmware · 11.0.0.57</option>',
                         '<option value="stock">Stock firmware · 11.0.0.57</option>'
-                        + ('<option value="apps">Apps firmware · experimental</option>' if 'data-apps-ready' in attributes else '')
+                        + '<option value="apps">Apps firmware</option>'
                         + '<option value="custom">Custom firmware</option>')
+    html = html.replace('Replaces Activity Mood', 'Replaces the first stock face')
     html = html.replace('id="apply-boot" type="button" hidden', 'id="apply-boot" type="button"')
     html = html.replace('accept=".wp2app" multiple aria-label="Add app packages"',
                         'accept=".wp2app" multiple aria-label="Add Watch Pro canvas packages"')

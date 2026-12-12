@@ -27,7 +27,7 @@ if args.stock:
 
 web = Path(__file__).resolve().parent
 target = args.output / "emulator" / ROUTES[args.profile]
-scripts = ("watch.js", "style.css", "frame.mjs", "face.mjs", "catalog.mjs", "firmware-worker.js", "speaker.mjs", "fixtures.mjs", "persistence.mjs", "storage-controls.mjs", "preload.mjs", "app-picker.mjs", "app-storage.mjs", "boot-controls.mjs", "download.mjs")
+scripts = ("simulation-controls.mjs", "watch.js", "style.css", "frame.mjs", "face.mjs", "catalog.mjs", "firmware-worker.js", "speaker.mjs", "fixtures.mjs", "persistence.mjs", "storage-controls.mjs", "preload.mjs", "app-picker.mjs", "app-storage.mjs", "boot-controls.mjs", "download.mjs")
 root = web.parents[1]
 tools = (
     ("src", ("cmf_watch_utils/emu/image.py", "cmf_watch_utils/emu/profiles.py")),
