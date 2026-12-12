@@ -127,8 +127,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
 
 
-def initialize(site, channel='chrome', timeout=240000):
-    from playwright.sync_api import sync_playwright
+def initialize(site, channel='chrome', timeout=600000):
+    from playwright.sync_api import sync_playwright, TimeoutError as BrowserTimeout
     site = Path(site).resolve()
     fixtures = site / 'emulator/watch-pro/fixtures'
     manifest_path = fixtures / 'manifest.json'
@@ -166,14 +166,30 @@ def initialize(site, channel='chrome', timeout=240000):
                     page.goto(f'http://127.0.0.1:{server.server_port}/__initialize.html')
                     started = time.monotonic()
                     page.evaluate(f'() => {{ ({BOOT})({str(warmed).lower()}).catch(e => globalThis.initializerError = String(e)); }}')
-                    page.wait_for_function("""() => {
-                        if (globalThis.initializerError) throw Error(globalThis.initializerError);
-                        const f = globalThis.initializerRuntime?.FS;
-                        if (!f) return false;
-                        let log; try { log = f.readFile('/watch/uart.log', {encoding:'utf8'}); } catch { return false; }
-                        if (/ZEPHYR FATAL|ASSERTION FAIL|HARD FAULT/.test(log)) throw Error('Stock initialization failed');
-                        return log.includes('default_app: launcher') && log.includes('capacity st:69');
-                    }""", timeout=timeout)
+                    deadline = time.monotonic() + timeout / 1000
+                    while True:
+                        try:
+                            page.wait_for_function(r"""() => {
+                                if (globalThis.initializerError) throw Error(globalThis.initializerError);
+                                const f = globalThis.initializerRuntime?.FS;
+                                if (!f) return false;
+                                let log; try { log = f.readFile('/watch/uart.log', {encoding:'utf8'}); } catch { return false; }
+                                if (/ZEPHYR FATAL|ASSERTION FAIL|HARD FAULT/.test(log)) throw Error('Stock initialization failed');
+                                globalThis.initializerProgress = {
+                                    uartBytes: log.length,
+                                    boots: (log.match(/Booting Zephyr/g) || []).length,
+                                    reboots: (log.match(/system reboot, type/g) || []).length,
+                                    launcher: log.includes('default_app: launcher'),
+                                    capacities: [...log.matchAll(/capacity st:(\d+)/g)].map(m => Number(m[1]))
+                                };
+                                return initializerProgress.launcher && initializerProgress.capacities.includes(69);
+                            }""", polling=1000, timeout=min(15000, max(1, (deadline - time.monotonic()) * 1000)))
+                            break
+                        except BrowserTimeout:
+                            progress = page.evaluate('globalThis.initializerProgress || {}')
+                            print('Stock initialization progress: ' + json.dumps(progress), flush=True)
+                            if time.monotonic() >= deadline:
+                                raise RuntimeError('Stock initialization exceeded its build timeout: ' + json.dumps(progress))
                     log = page.evaluate("initializerRuntime.FS.readFile('/watch/uart.log', {encoding:'utf8'})")
                     reboots = log.count('system reboot, type')
                     if warmed and reboots:
