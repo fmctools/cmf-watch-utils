@@ -76,6 +76,12 @@ def render_wp1_page(html, attributes, model_selector):
                         + '<option value="custom">Custom firmware</option>')
     html = html.replace('Replaces Activity Mood', 'Replaces the first stock face')
     html = html.replace('id="apply-boot" type="button" hidden', 'id="apply-boot" type="button"')
+    html = html.replace('id="face-catalog" hidden', 'id="face-catalog"')
+    for fragment in ('load-custom-firmware', 'try-a-watch-face'):
+        html = html.replace('https://cmf.arnv.dev/emulator/browser-guide/#' + fragment,
+                            'https://cmf.arnv.dev/devices/cmf-watch-pro/emulator/#browser-controls-and-downloads')
+    html = html.replace('https://cmf.arnv.dev/emulator/browser-guide/"',
+                        'https://cmf.arnv.dev/devices/cmf-watch-pro/emulator/"')
     html = html.replace('accept=".wp2app" multiple aria-label="Add app packages"',
                         'accept=".wp2app" multiple aria-label="Add Watch Pro canvas packages"')
     if model_selector:

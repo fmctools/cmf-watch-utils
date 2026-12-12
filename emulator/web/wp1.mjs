@@ -1,3 +1,4 @@
+import { createWp1Lifecycle } from './wp1-lifecycle.mjs';
 import { setupPcmPlayback } from './pcm-playback.mjs';
 import { syncSliderFill, buildCylinder } from './simulation-controls.mjs';
 import { setupStorage } from './storage-controls.mjs';
@@ -28,6 +29,7 @@ let runtime,
   poll,
   started = false,
   booting = false,
+  guestReady = false,
   pointer,
   touchPoint = [0, 0];
 const settings = document.querySelector('.advanced');
@@ -81,7 +83,13 @@ function selectionChanged() {
   bootOptions();
   if (runtime) status('Selection changed. Choose Apply and restart to use it.');
 }
-bootPreset.onchange = selectionChanged;
+bootPreset.onchange = () => {
+  if (bootPreset.value !== 'custom') {
+    firmwareRecord = undefined;
+    updateLink({ firmware: null });
+  }
+  selectionChanged();
+};
 function showAppFile() {
   const file = appFile.files[0],
     row = appFile.closest('.file-row');
@@ -213,6 +221,11 @@ function bindUpload(id) {
     selectionChanged();
   };
   el.onchange = () => {
+    if (id === 'firmware-file') {
+      firmwareRecord = undefined;
+      $('fmc-firmware-selection').value = '';
+      updateLink({ firmware: null });
+    }
     if (id === 'face-file') {
       faceRecord = undefined;
       selectingLocalFace = true;
@@ -229,6 +242,10 @@ function bindUpload(id) {
   return show;
 }
 const showFirmware = bindUpload('firmware-file');
+$('fmc-firmware-use').disabled = true;
+$('fmc-firmware-selection').onchange = () => {
+  $('fmc-firmware-use').disabled = !firmwareRecords.has($('fmc-firmware-selection').value);
+};
 bindUpload('face-file');
 bindUpload('apps-firmware-file');
 $('fmc-firmware-catalog').addEventListener('toggle', async () => {
@@ -283,6 +300,7 @@ async function selectFirmware(record) {
   if (![...$('fmc-firmware-selection').options].some((o) => o.value === record.id))
     $('fmc-firmware-selection').add(new Option(`${record.name} · ${record.version}`, record.id));
   $('fmc-firmware-selection').value = record.id;
+  $('fmc-firmware-use').disabled = false;
   updateLink({ firmware: record.id, preset: null });
   status(`Selected ${record.name} · ${record.version}.`);
 }
@@ -368,7 +386,7 @@ function point(event) {
   ];
 }
 panel.onpointerdown = (event) => {
-  if (!started || pointer !== undefined) return;
+  if (!started || !guestReady || pointer !== undefined) return;
   pointer = event.pointerId;
   panel.setPointerCapture(pointer);
   panel.focus();
@@ -390,7 +408,7 @@ panel.onpointerup = release;
 panel.onpointercancel = release;
 panel.onlostpointercapture = release;
 $('crown').onpointerdown = (event) => {
-  if (!started) return;
+  if (!started || !guestReady) return;
   $('crown').setPointerCapture(event.pointerId);
   input('button 1');
 };
@@ -400,13 +418,13 @@ $('crown').onpointerup =
     () => input('button 0');
 for (const element of [panel, $('crown')]) {
   element.onkeydown = (event) => {
-    if (event.code === 'Space') {
+    if (event.code === 'Space' && guestReady) {
       event.preventDefault();
       if (!event.repeat) input('button 1');
     }
   };
   element.onkeyup = (event) => {
-    if (event.code === 'Space') {
+    if (event.code === 'Space' && guestReady) {
       event.preventDefault();
       input('button 0');
     }
@@ -419,6 +437,8 @@ window.addEventListener('blur', () => {
 });
 function stopped(message) {
   started = false;
+  guestReady = false;
+  panel.setAttribute('aria-busy', 'false');
   clearInterval(poll);
   for (const id of ['crown', 'capture']) $(id).disabled = true;
   $('start').disabled = false;
@@ -430,6 +450,24 @@ function stopped(message) {
   status(message, true);
 }
 let lastMotorEvent = '';
+let clockSynced = false;
+const lifecycle = createWp1Lifecycle();
+function guestPhase(phase) {
+  const ready = phase === 'ready';
+  if (!ready && guestReady) {
+    input('button 0');
+    if (pointer !== undefined) input(`touch ${touchPoint.join(' ')} 0`);
+    pointer = undefined;
+  }
+  guestReady = ready;
+  panel.setAttribute('aria-busy', String(!ready));
+  for (const id of ['crown', 'capture']) $(id).disabled = !ready;
+  if (!ready) clockSynced = false;
+  else storage.ready();
+  status(ready ? '' : phase === 'restarting'
+    ? 'Watch Pro is restarting. This can take about a minute in the browser.'
+    : 'Starting Watch Pro…');
+}
 function update() {
   if (!runtime) return;
   sound.tick();
@@ -460,6 +498,12 @@ function update() {
       fs.close(stream);
     }
     $('log').textContent = new TextDecoder().decode(bytes);
+    const phase = lifecycle.read($('log').textContent);
+    if (phase) guestPhase(phase);
+    if (!clockSynced && lifecycle.phase === 'ready') {
+      input(`time ${Math.floor(Date.now() / 1000)} ${-new Date().getTimezoneOffset() * 60}`);
+      clockSynced = true;
+    }
     $('log').scrollTop = $('log').scrollHeight;
   } catch {}
   try {
@@ -701,18 +745,13 @@ $('start').onclick = async () => {
     });
     started = true;
     bootOptions();
-    for (const id of ['crown', 'capture']) $(id).disabled = false;
-    status('');
+    guestPhase('starting');
     sendPower();
     sendGps();
     showOrientation();
     sendOptical();
     faceCatalog.markApplied(faceRecord);
-    storage.ready();
     poll = setInterval(update, 66);
-    setTimeout(() => {
-      if (started) input(`time ${Math.floor(Date.now() / 1000)} ${-new Date().getTimezoneOffset() * 60}`);
-    }, 8000);
   } catch (error) {
     if (runtime) stopped(error.message);
     else {
@@ -914,6 +953,14 @@ showOrientation();
     if (draft.files) restoreBootFiles(draft.files, $);
     faceRecord = draft.faceRecord;
     firmwareRecord = draft.firmwareRecord;
+    if (firmwareRecord) {
+      firmwareRecords.set(firmwareRecord.id, firmwareRecord);
+      if (![...$('fmc-firmware-selection').options].some((o) => o.value === firmwareRecord.id))
+        $('fmc-firmware-selection').add(new Option(firmwareRecord.name, firmwareRecord.id));
+      $('fmc-firmware-selection').value = firmwareRecord.id;
+      $('fmc-firmware-use').disabled = false;
+      updateLink({ firmware: firmwareRecord.id });
+    }
     if (faceRecord) faceCatalog.select(faceRecord);
     bootOptions();
     if (draft.autoStart) await $('start').onclick();

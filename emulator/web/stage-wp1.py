@@ -85,7 +85,7 @@ attributes = (("data-hosted",) if args.hosted else ()) + (("data-frames-ready",)
 if args.hosted:
     shutil.copyfile(web / "isolation-worker.js", page / "isolation-worker.js")
 (page / "index.html").write_text(render_page("wp1-stock", attributes, model_selector=True), encoding="utf-8")
-for name in ("wp1.mjs", "face.mjs", "speaker.mjs", "pcm-playback.mjs", "boot-controls.mjs", "simulation-controls.mjs", "storage-controls.mjs", "catalog.mjs", "preload.mjs", "download.mjs", "wp1-firmware.mjs", "hosted-isolation.mjs", "wp1.css", "wp1-geometry.mjs", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs", "app-storage.mjs", "wp1-app-storage.mjs", "wp1-app-picker.mjs"):
+for name in ("wp1.mjs", "wp1-lifecycle.mjs", "face.mjs", "speaker.mjs", "pcm-playback.mjs", "boot-controls.mjs", "simulation-controls.mjs", "storage-controls.mjs", "catalog.mjs", "preload.mjs", "download.mjs", "wp1-firmware.mjs", "hosted-isolation.mjs", "wp1.css", "wp1-geometry.mjs", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs", "app-storage.mjs", "wp1-app-storage.mjs", "wp1-app-picker.mjs"):
     shutil.copyfile(web / name, page / name)
 if frame_sources:
     frames = page / "frames"

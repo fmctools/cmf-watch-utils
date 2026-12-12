@@ -26,14 +26,17 @@ own files; use a fresh output directory for each preparation or run.
 ```sh
 python emulator/build.py --component qemu --experimental-wp1 --work-dir build/wp1 --output-dir dist/wp1 --sdk-root /path/to/action_technology_sdk
 python emulator/wp1/build-rom.py --sdk-root /path/to/action_technology_sdk --output build/wp1-rom
-python emulator/wp1/prepare.py --image /path/to/stock-wp1.bin --output build/wp1-fixture
+python emulator/wp1/prepare.py --image /path/to/stock-wp1.bin --writable-mib 4 --format-writable --output build/wp1-fixture
 ```
 
 The fixture builder checks the reference package hash, extracts the supplied
 resources unchanged and creates a synthetic 32 MiB NOR layout. It does not
 supply a physical bootloader or reconstruct a measured physical flash map.
-`--writable-mib 4` adds a synthetic writable volume when app or recording tests
-need it. Without that option, do not assume writable app storage exists.
+`--writable-mib 4 --format-writable` adds an empty, formatted synthetic writable
+volume for app or recording tests. Stock settings are initialized separately by
+the browser preparation step. Without `--writable-mib`, do not assume
+writable app storage exists. Omit `--format-writable` to exercise the stock
+format path instead of initializing the filesystem on the host.
 
 ## Desktop
 
@@ -78,6 +81,37 @@ Watch Pro firmware and loader files, either staged with the page or uploaded
 locally. Selected files remain visible; **Apply and restart** carries those
 selections through a one-use boot draft. Config provides persistent virtual
 watch storage as described below.
+
+## Prepared storage and restart
+
+The published browser image contains storage initialized by stock firmware during
+preparation. Preparation boots a fresh synthetic watch, retains its settings and
+history-store initialization, and verifies a second clean boot without the setup
+reboot. The firmware, fonts, resource files and partition map stay unchanged.
+No personal watch capture is used.
+
+A new browser session, another face selection or a reset to the bundled image
+starts from that initialized baseline. Users do not each repeat the initialization
+reboot. Automatic saving then preserves their own emulator settings and history.
+A factory reset requested inside stock firmware can still initialize storage and
+restart normally.
+
+If staging fresh files manually, initialize them before sharing the browser page:
+
+```sh
+uv run --locked --with playwright==1.55.0 python emulator/web/initialize_wp1.py build/wp1-web --channel chrome
+```
+
+Use an installed Chromium channel; `msedge` selects Edge on Windows. The command
+accepts only the pinned fresh stock fixture and writes a value-free verification
+report beside its manifest. It rejects existing saves, captures and changes to
+protected firmware/resource regions. The publication preparation command runs
+this step automatically.
+
+When deliberately testing blank storage or factory reset, the watch can pause at
+`system reboot, type 0x0!` while waiting for its watchdog reset. The page keeps its
+restart message visible until stock startup finishes. A fatal exception or runtime
+error needs its own diagnosis; that log line alone is not a fault report.
 
 ## Input timing
 
@@ -176,3 +210,7 @@ remains unverified. Optical sensor signals provide a repeating test pulse and
 simulated contact. Successful stock heart-rate and oxygen measurements and
 history are not established by that mode. Direct result injection is not
 available in this profile.
+
+The browser fixture uses the shared empty-volume formatter before its first
+boot. Preparation requires a new directory and never formats an existing user
+volume.

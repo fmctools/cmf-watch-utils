@@ -42,10 +42,11 @@ class SharedWP1Page(unittest.TestCase):
             self.assertIn('hidden', elements[item][1])
         self.assertNotIn('sensor-fields', elements)
         self.assertNotIn('optical-clear-events', html)
+        self.assertIn('/devices/cmf-watch-pro/emulator/#browser-controls-and-downloads', html)
         self.assertNotIn('gpio', html.lower())
         self.assertEqual(elements['battery'][1]['min'], '0')
         self.assertEqual(elements['battery'][1]['max'], '100')
-        for item in ['fmc-firmware-catalog', 'watch-face-upload', 'cache-downloads', 'persist-watch', 'share-session']:
+        for item in ['fmc-firmware-catalog', 'face-catalog', 'watch-face-upload', 'cache-downloads', 'persist-watch', 'share-session']:
             self.assertNotIn('hidden', elements[item][1])
 
     def test_frame_options_use_existing_selector(self):

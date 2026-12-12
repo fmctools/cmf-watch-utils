@@ -306,8 +306,8 @@ stock browser boot.
 ### Experimental Watch Pro app installation
 
 The Watch Pro profile uses the same boot controls and file selection layout as
-Watch Pro 2 and Watch 3 Pro. Its Apps preset is included only when staging supplies
-both `--apps-app` and `--apps-loader`. Those files must be a matching Watch Pro
+Watch Pro 2 and Watch 3 Pro. Its Apps preset accepts local firmware and loader files; staging can also bundle
+both with `--apps-app` and `--apps-loader`. Those files must be a matching Watch Pro
 11.0.0.57 application image and W1LD loader package. They are not WP2/WP3 binaries.
 
 Select compatible local app packages, remove any unwanted selections, then choose
@@ -327,7 +327,7 @@ overlapping allocation and package checksums before replacing app files. It
 preserves unrelated files and leaves its input unchanged on failure. This layout
 belongs to the synthetic fixture and is not a physical WP1 partition map.
 
-Custom firmware accepts an extracted ACTH `app.bin`, not a complete OTA package.
+Custom firmware accepts a verified Watch Pro AOTA package or an extracted ACTH `app.bin`.
 The emulator checks header/body checksums and reset vectors before starting it.
 Checksum validation cannot establish that arbitrary firmware code is safe.
 
@@ -353,10 +353,23 @@ reloads once on its first visit and then starts the stock UI preview.
 For a local publication check, run from the repository root with ARM GCC on PATH:
 
 ```sh
-uv run --locked python emulator/web/prepare-wp1.py --image dumps/binaries/wp1/11.0.0.57/stock-ota.bin --runtime path/to/wp1-wasm --work build/wp1-browser --output build/wp1-site
+uv run --locked --with playwright==1.55.0 python emulator/web/prepare-wp1.py --image dumps/binaries/wp1/11.0.0.57/stock-ota.bin --runtime path/to/wp1-wasm --work build/wp1-browser --output build/wp1-site
 ```
 
 Both output directories must be new. The stock package is available through
 Git LFS. To check the same isolation bootstrap used by Pages, serve the output
 with a plain localhost HTTP server; the normal emulator development server
 already supplies isolation headers. No physical watch is used.
+
+The WP1 publication preparer runs stock initialization once in an isolated
+browser and checks a second boot without the setup reboot. Only initialized
+settings/history/filesystem regions are retained. Firmware, fonts, resources and
+partition metadata are checked against the original staged inputs; transient
+application hooks and OTA scratch changes are restored to those inputs. The
+result includes `fixtures/initialization.json` with hashes and validation results.
+No physical watch, user capture or account pairing is involved.
+
+To initialize a manually staged fresh stock WP1 site, run
+`uv run --locked --with playwright==1.55.0 python emulator/web/initialize_wp1.py build/wp1-site --channel chrome`.
+Use `--channel msedge` for an installed Edge browser on Windows. Existing saves
+and initialized fixtures are rejected; do not use this on a private capture.
