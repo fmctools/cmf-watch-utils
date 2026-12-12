@@ -1,13 +1,14 @@
 ---
 import { LinkButton } from '@astrojs/starlight/components';
 
-type Tool = 'wp2' | 'wp3' | 'storage' | 'storage-wp3' | 'artwork';
+type Tool = 'wp1' | 'wp2' | 'wp3' | 'storage' | 'storage-wp3' | 'artwork';
 interface Props {
   tools: Tool[];
 }
 
 const links = {
   artwork: { href: '/reference/artwork/index.html', label: 'Browse gallery' },
+  wp1: { href: '/emulator/watch-pro/', label: 'Open Watch Pro' },
   wp2: { href: '/emulator/watch-pro-2/', label: 'Open Watch Pro 2' },
   wp3: { href: '/emulator/watch-pro-3/', label: 'Open Watch 3 Pro' },
   'storage-wp3': { href: '/storage-explorer/watch-pro-3/', label: 'Open Storage Explorer' },

@@ -7,6 +7,14 @@ WP1 is an opt-in experimental target. Use a WP1-enabled runtime and the pinned
 11.0.0.57 package. A normal WP2/WP3 runtime does not include this machine.
 These steps operate on virtual files and do not connect to a physical watch.
 
+## Browser preview
+
+[Open Watch Pro](/emulator/watch-pro/) in a recent desktop Chrome or Edge. The
+stock watch face starts automatically. The first visit prepares the browser
+worker and reloads once; virtual files stay in the browser. Use the model menu
+to switch between watches. This preview has the experimental boundaries listed
+below; it does not pair with or update a physical watch.
+
 ## Prepare a local session
 
 Follow the [repository setup](/getting-started/setup/) first. You also need an

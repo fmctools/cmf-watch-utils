@@ -7,6 +7,7 @@ import sys
 from page import render_page
 
 parser = argparse.ArgumentParser(description="Stage a local experimental WP1 browser session")
+parser.add_argument("--hosted", action="store_true", help="Enable isolation setup for static HTTPS hosting")
 parser.add_argument("--nor", type=Path, required=True)
 parser.add_argument("--app", type=Path, required=True)
 parser.add_argument("--watch-face-preview", action="store_true", help="Prepare the verified stock app to enter the watch face without setup")
@@ -75,9 +76,11 @@ if frame_sources and len(frame_sources) != len(frame_colors):
 args.output.mkdir(parents=True, exist_ok=False)
 page = args.output / "emulator/watch-pro"
 page.mkdir(parents=True)
-attributes = (("data-frames-ready",) if frame_sources else ()) + (("data-apps-ready",) if args.apps_app else ())
+attributes = (("data-hosted",) if args.hosted else ()) + (("data-frames-ready",) if frame_sources else ()) + (("data-apps-ready",) if args.apps_app else ())
+if args.hosted:
+    shutil.copyfile(web / "isolation-worker.js", page / "isolation-worker.js")
 (page / "index.html").write_text(render_page("wp1-stock", attributes, model_selector=True), encoding="utf-8")
-for name in ("wp1.mjs", "wp1.css", "wp1-geometry.mjs", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs", "app-storage.mjs", "wp1-app-storage.mjs", "wp1-app-picker.mjs"):
+for name in ("wp1.mjs", "hosted-isolation.mjs", "wp1.css", "wp1-geometry.mjs", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs", "app-storage.mjs", "wp1-app-storage.mjs", "wp1-app-picker.mjs"):
     shutil.copyfile(web / name, page / name)
 if frame_sources:
     frames = page / "frames"
