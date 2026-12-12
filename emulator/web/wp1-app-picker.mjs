@@ -22,7 +22,7 @@ export function setupWp1Apps(report, changed) {
   };
   async function add(selected) {
     const pending = await Promise.all(selected.map(async file => {
-      if (file.size > 32832 || file.size < 64) throw Error(file.name + ': choose a Watch Pro canvas API 1.0 package up to 16 KiB.');
+      if (file.size > 88160 || file.size < 64) throw Error(file.name + ': choose a Watch Pro canvas API 1.0 package up to 16 KiB of code plus an optional standard app icon.');
       const bytes = validateWp1App(new Uint8Array(await file.arrayBuffer()));
       const name = new TextDecoder().decode(bytes.subarray(8, 32)).replace(/\0.*$/, '');
       names.set(file, name);

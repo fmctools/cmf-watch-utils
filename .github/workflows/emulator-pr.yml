@@ -21,6 +21,7 @@ jobs:
     outputs:
       native: ${{ steps.paths.outputs.native }}
       wasm: ${{ steps.paths.outputs.wasm }}
+      wp1: ${{ steps.paths.outputs.wp1 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +32,7 @@ jobs:
         run: |
           native=true
           wasm=true
+          wp1=true
           if [[ -n "$BASE_SHA" ]]; then
             if ! git cat-file -e "$BASE_SHA^{commit}"; then
               git fetch --no-tags --depth=1 origin "$BASE_SHA"
@@ -38,11 +40,14 @@ jobs:
             common=(emulator/build.py emulator/hw emulator/wp1 tests/test_wp1_build_integration.py .github/workflows/emulator-pr.yml)
             native_paths=$(git diff --name-only "$BASE_SHA" HEAD -- "${common[@]}" emulator/rom .github/workflows/emulator.yml)
             wasm_paths=$(git diff --name-only "$BASE_SHA" HEAD -- "${common[@]}" emulator/web emulator/tests emulator/smoke_browser.py .github/workflows/emulator-wasm.yml)
+            wp1_paths=$(git diff --name-only "$BASE_SHA" HEAD -- emulator/wp1 'emulator/web/wp1*' emulator/web/stage-wp1.py 'src/cmf_watch_utils/emu/*wp1*' 'tests/test_wp1*' emulator/build.py emulator/web/build.sh emulator/web/prepare.py .github/workflows/emulator-pr.yml .github/workflows/emulator-wasm.yml)
+            if [[ -z "$wp1_paths" ]]; then wp1=false; fi
             if [[ -z "$native_paths" ]]; then native=false; fi
             if [[ -z "$wasm_paths" ]]; then wasm=false; fi
           fi
           echo "native=$native" >> "$GITHUB_OUTPUT"
           echo "wasm=$wasm" >> "$GITHUB_OUTPUT"
+          echo "wp1=$wp1" >> "$GITHUB_OUTPUT"
 
   native:
     name: Native QEMU boot
@@ -60,13 +65,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential ninja-build pkg-config libglib2.0-dev libpixman-1-dev libfdt-dev
       - name: Build QEMU and boot the synthetic guest
-        run: python emulator/build.py --component qemu
+        env:
+          EXPERIMENTAL_WP1: ${{ needs.scope.outputs.wp1 }}
+        run: |
+          flags=()
+          if [[ "$EXPERIMENTAL_WP1" == true ]]; then flags+=(--experimental-wp1); fi
+          python emulator/build.py --component qemu --work-dir build/emulator-pr "${flags[@]}"
+      - name: Test experimental WP1 peripherals and bridge
+        if: needs.scope.outputs.wp1 == 'true'
+        env:
+          PYTHONPATH: src:tooling/src
+          CMF_WP1_QEMU: ${{ github.workspace }}/build/emulator-pr/cmf-emulator-linux-x64-wp1-research-qemu/qemu-system-arm
+        run: python -m unittest discover -s tests -p 'test_wp1*.py' -v
 
   wasm:
     name: Browser WASM boot
     needs: scope
     if: needs.scope.outputs.wasm == 'true'
     uses: ./.github/workflows/emulator-wasm.yml
+    with:
+      experimental_wp1: ${{ needs.scope.outputs.wp1 == 'true' }}
 
   gate:
     name: Emulator smoke

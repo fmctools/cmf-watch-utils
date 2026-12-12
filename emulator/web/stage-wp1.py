@@ -3,11 +3,13 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import sys
 from page import render_page
 
 parser = argparse.ArgumentParser(description="Stage a local experimental WP1 browser session")
 parser.add_argument("--nor", type=Path, required=True)
 parser.add_argument("--app", type=Path, required=True)
+parser.add_argument("--watch-face-preview", action="store_true", help="Prepare the verified stock app to enter the watch face without setup")
 parser.add_argument("--apps-app", type=Path, help="Verified experimental WP1 Apps application image")
 parser.add_argument("--apps-loader", type=Path, help="WP1 loader package matching --apps-app")
 parser.add_argument("--rom", type=Path, required=True)
@@ -15,6 +17,14 @@ parser.add_argument("--runtime", type=Path, help="Fresh WP1-enabled Wasm build o
 parser.add_argument("--output", type=Path, required=True)
 parser.add_argument("--frames-dir", type=Path, help="WP1 dark-grey.png, ash-grey.png, silver.png and orange.png frame artwork")
 args = parser.parse_args()
+preview = None
+if args.watch_face_preview:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+    from cmf_watch_utils.emu.preview import wp1_ui_preview
+    try:
+        preview = wp1_ui_preview(args.app.read_bytes())
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
 files = {"nor.bin": args.nor, "app.bin": args.app, "probe-rom.bin": args.rom}
 if args.nor.stat().st_size != 32 * 1024**2 or args.rom.stat().st_size != 65536:
     parser.error("Expected synthetic 32 MiB NOR and 64 KiB WP1 compatibility ROM")
@@ -67,7 +77,7 @@ page = args.output / "emulator/watch-pro"
 page.mkdir(parents=True)
 attributes = (("data-frames-ready",) if frame_sources else ()) + (("data-apps-ready",) if args.apps_app else ())
 (page / "index.html").write_text(render_page("wp1-stock", attributes, model_selector=True), encoding="utf-8")
-for name in ("wp1.mjs", "wp1.css", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs", "app-storage.mjs", "wp1-app-storage.mjs", "wp1-app-picker.mjs"):
+for name in ("wp1.mjs", "wp1.css", "wp1-geometry.mjs", "style.css", "favicon.svg", "persistence.mjs", "frame.mjs", "app-storage.mjs", "wp1-app-storage.mjs", "wp1-app-picker.mjs"):
     shutil.copyfile(web / name, page / name)
 if frame_sources:
     frames = page / "frames"
@@ -78,8 +88,13 @@ fixtures = page / "fixtures"
 fixtures.mkdir()
 manifest = {"profile": "wp1-experimental-onboarding", "machine": "wp1-startup-probe", "files": {}}
 for name, source in files.items():
-    shutil.copyfile(source, fixtures / name)
-    manifest["files"][name] = {"bytes": source.stat().st_size, "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
+    target = fixtures / name
+    if name == "app.bin" and preview is not None:
+        target.write_bytes(preview)
+    else:
+        shutil.copyfile(source, target)
+    payload = target.read_bytes()
+    manifest["files"][name] = {"bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
 (fixtures / "manifest.json").write_text(json.dumps(manifest, indent=2))
 if args.runtime:
     runtime = page / "runtime"

@@ -142,9 +142,9 @@ The current compatibility ROM fixes the earlier stream-allocation null fault.
 DSP instruction execution remains unimplemented. An opt-in, bounded verified-clip
 service supports the observed ACT path described below.
 
-The stock launcher, complete factory tests, virtual OTA installation/rollback,
-full app-loader compatibility and physical recovery are not
-verified. The reference OTA does not contain a physical bootloader. Do not use
+The initialized stock launcher and all four bundled faces have local desktop
+and browser checks. Complete factory coverage, virtual OTA installation/rollback,
+full app-loader compatibility and physical recovery remain unverified. The reference OTA does not contain a physical bootloader. Do not use
 the synthetic fixture as an image to flash to a watch.
 
 To run the firmware-free graphics guest, set `CMF_WP1_ROM` to the generated
@@ -242,3 +242,23 @@ of guest time. A 50 ms pulse can end before all three samples, particularly
 while an app is rendering. Touch transitions retain their separate 50 ms guard.
 These are emulator input timings for the pinned firmware, not hardware latency
 measurements.
+
+## Frame geometry and app menu
+
+The desktop and browser share artwork-derived screen and case measurements in
+`frame-geometry.json`. Run `python emulator/wp1/generate_frame_geometry.py` after
+updating them; the regression test checks that generated masks stay synchronized.
+This geometry is not a physical panel measurement. Use a bright grid when checking
+corners, including exported PNGs and all frame colors.
+
+The experimental app entry uses the stock normal/selected font resources and its
+text-cache refresh path. Merely setting a different font property does not refresh
+the stock text cache. The appended row has its own bounded focus update so stock
+20-element resource arrays are not indexed as though they contain 21 elements.
+Image and label backing memory is released on a subsequent GUI timer iteration,
+after synchronous object-tree deletion completes. Native menu thumbnails are
+released after their objects are deleted and before app execution begins.
+
+See the WP1 device documentation for hardware, package formats, setup, app limits
+and troubleshooting. Experimental app success does not establish physical OTA
+or general WP2/WP3 SDK compatibility.

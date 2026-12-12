@@ -8,9 +8,17 @@ const owned = /^W1A(?:0[0-9]|1[0-5]) {3}BIN$/;
 export function validateWp1App(bytes) {
   validateAppPackage(bytes);
   const data = view(bytes);
-  if (bytes[7] !== 0 || data.getUint32(36, true) > 16384 || data.getUint32(40, true) % 2 ||
+  const size=data.getUint32(36,true), entry=data.getUint32(40,true), image=bytes.subarray(64,64+size);
+  const hasIcon=decoder.decode(image.subarray(0,4))==='WP2I';
+  const prefix=16+96*96*3;
+  const iconValid=hasIcon && image.length>=prefix && image[4]===1 && image[5]===5 &&
+    data.getUint16(70,true)===96 && data.getUint16(72,true)===96 && data.getUint16(74,true)===0 && data.getUint32(76,true)===96*96*3;
+  if ((hasIcon && (!iconValid || entry<prefix)) || size>(hasIcon ? prefix+16384 : 16384)) {
+    throw Error('Watch Pro apps support up to 16 KiB of code plus a standard 96-pixel app icon.');
+  }
+  if (bytes[7] !== 0 || data.getUint32(40, true) % 2 ||
       bytes.length !== 64 + data.getUint32(36, true) + data.getUint32(44, true) * 4) {
-    throw Error('This Watch Pro loader accepts canvas API 1.0 packages up to 16 KiB without widget or icon trailers.');
+    throw Error('This Watch Pro loader accepts canvas API 1.0 packages up to 16 KiB of code with an optional standard app icon, without widget trailers.');
   }
   return bytes;
 }

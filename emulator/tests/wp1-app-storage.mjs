@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {crc32} from '../web/app-storage.mjs';
-import {populateWp1AppVolume, installWp1Apps, wp1AppVolume, validateWp1Loader, validateWp1Image} from '../web/wp1-app-storage.mjs';
+import {populateWp1AppVolume, installWp1Apps, wp1AppVolume, validateWp1Loader, validateWp1Image, validateWp1App} from '../web/wp1-app-storage.mjs';
 
 const dv = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
 function packageBytes(size = 700) {
@@ -180,4 +180,17 @@ test('WP1 application validation follows the declared ACTH span and rejects wron
     assert.throws(() => validateWp1Image(bad));
   }
   assert.throws(() => validateWp1Image(new Uint8Array(10)));
+});
+
+test('WP1 standard icons retain the 16 KiB code bound and require a valid code entry', () => {
+  const prefix=16+96*96*3;
+  const bytes=packageBytes(prefix+16384),v=dv(bytes);
+  bytes.set(new TextEncoder().encode('WP2I'),64);bytes[68]=1;bytes[69]=5;
+  v.setUint16(70,96,true);v.setUint16(72,96,true);v.setUint16(74,0,true);v.setUint32(76,96*96*3,true);
+  v.setUint32(40,prefix,true);
+  const seal=()=>{v.setUint32(48,crc32(bytes.subarray(64)),true);v.setUint32(52,crc32(bytes.subarray(0,52)),true);};
+  seal();assert.equal(validateWp1App(bytes),bytes);
+  v.setUint32(40,0,true);seal();assert.throws(()=>validateWp1App(bytes),/app icon/);
+  v.setUint32(40,prefix,true);v.setUint16(70,95,true);seal();assert.throws(()=>validateWp1App(bytes),/app icon/);
+  assert.throws(()=>validateWp1App(packageBytes(16385)),/app icon/);
 });

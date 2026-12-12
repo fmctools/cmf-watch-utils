@@ -317,8 +317,8 @@ virtual NOR filesystem; this does not install anything on a physical watch.
 A loader override can be cleared to use the bundled loader again.
 
 The current experimental runner accepts the canvas API 1.0 subset, at most sixteen
-app files, and up to 16 KiB of code per app. It does not implement the complete
-WP2/WP3 SDK, widgets, app icon trailers, native LVGL command batches, or the FMC
+app files, and up to 16 KiB of code per app plus an optional standard 96-pixel app icon. It does not implement the complete
+WP2/WP3 SDK, widgets, widget icon trailers, native LVGL command batches, or the FMC
 app catalog. Tic Tac Toe and Snake have explicit canvas ports; their success does
 not establish compatibility with other store apps.
 
@@ -335,3 +335,9 @@ Touch transitions remain visible for at least 50 ms of guest time. Side-button
 transitions use 80 ms, covering the pinned stock driver’s three samples at 20 ms
 plus one polling interval before the next queued state change. This prevents short browser taps from disappearing
 between guest input polls when WebAssembly runs slower than real time.
+
+For a stock WP1 application extracted by `emulator/wp1/prepare.py`, add
+`--watch-face-preview` to `stage-wp1.py` to prepare the initialized launcher
+preview automatically. The flag verifies the pinned stock hash and repairs the
+ACTH checksums; it rejects patched or other-version inputs before creating output.
+It does not change an Apps application supplied separately with `--apps-app`.

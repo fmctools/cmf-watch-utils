@@ -1,8 +1,5 @@
+source -encoding utf-8 [file join [file dirname [info script]] wp1-mask.tcl]
 
-.panel configure -width 442 -height 534
-.panel delete case
-round_rect .panel 5 5 437 529 36 -fill {} -outline #5e5e5e -width 2 -tags case
-round_rect .panel 11 11 431 523 30 -fill {} -outline #303030 -width 6 -tags case
 .controls.label configure -text {SIDE BUTTON}
 pack forget .controls.wheel
 set logFile(uart) uart0.log
@@ -18,10 +15,15 @@ proc send_event {event} {
  puts $events $event
 }
 proc touch {state x y} {
- global touching screenInset motion motionTimer
- set x [expr {max(0,min(409,$x-$screenInset))}]
- set y [expr {max(0,min(501,$y-$screenInset))}]
- if {$state eq "start"} {focus .panel;set touching 1}
+ global touching wp1InsetX wp1InsetY motion motionTimer wp1MaskRows
+ if {$state eq "start" && ($x<$wp1InsetX || $y<$wp1InsetY || $x>=$wp1InsetX+410 || $y>=$wp1InsetY+502)} {return}
+ set x [expr {max(0,min(409,$x-int($wp1InsetX)))}]
+ set y [expr {max(0,min(501,$y-int($wp1InsetY)))}]
+ if {$state eq "start"} {
+  lassign [lindex $wp1MaskRows $y] left right
+  if {$x<$left || $x>=$right} {return}
+  focus .panel;set touching 1
+ }
  if {!$touching} {return}
  if {$state eq "end"} {flush_motion;set touching 0}
  if {$state eq "move"} {
@@ -30,9 +32,18 @@ proc touch {state x y} {
  } else {send_event "t $touching $x $y"}
 }
 proc save_snapshot {} {
- global run
+ global run wp1MaskRows
  set path [tk_getSaveFile -initialdir $run -initialfile watch-pro.png -defaultextension .png]
- if {$path ne {}} {watch_frame write $path -format png}
+ if {$path ne {}} {
+  set image [image create photo -width 410 -height 502]
+  try {
+   for {set y 0} {$y<502} {incr y} {
+    lassign [lindex $wp1MaskRows $y] left right
+    if {$right>$left} {$image copy watch_frame -from $left $y $right [expr {$y+1}] -to $left $y}
+   }
+   $image write $path -format png
+  } finally {image delete $image}
+ }
 }
 pack forget .controls.captureFrame
 proc open_sensors {} {

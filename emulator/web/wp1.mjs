@@ -1,3 +1,4 @@
+import {geometry, screenPath} from './wp1-geometry.mjs';
 import {setupFrame} from './frame.mjs';
 import {preferences, restoreSettings, saveSettings, setPreference, saveBootDraft, takeBootDraft} from './persistence.mjs';
 import {setupWp1Apps} from './wp1-app-picker.mjs';
@@ -195,25 +196,29 @@ function saveBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 $('capture').onclick = () => {
-  if (!$('capture-frame').checked) { panel.toBlob(blob => { if (blob) saveBlob(blob, 'watch-pro.png'); }); return; }
+  if (!$('capture-frame').checked) {
+    const shot = document.createElement('canvas');
+    shot.width = 410; shot.height = 502;
+    const image = shot.getContext('2d');
+    screenPath(image, 0, 0, 410, 502);
+    image.clip(); image.drawImage(panel, 0, 0);
+    shot.toBlob(blob => { if (blob) saveBlob(blob, 'watch-pro.png'); });
+    return;
+  }
   const artwork = frame.image;
   const snapshot = document.createElement('canvas');
   const image = snapshot.getContext('2d');
   if (artwork) {
     snapshot.width = artwork.naturalWidth; snapshot.height = artwork.naturalHeight;
-    const style = getComputedStyle($('case'));
-    const bezelWidth = snapshot.width * parseFloat(style.getPropertyValue('--bezel-width')) / 100;
-    const width = bezelWidth * parseFloat(style.getPropertyValue('--screen-width')) / 100;
-    const height = width * panel.height / panel.width;
-    const x = snapshot.width * .50175, y = snapshot.height * parseFloat(style.getPropertyValue('--bezel-center')) / 100;
+    const [left,top,width,height] = geometry.bounds;
+    const sx = snapshot.width / geometry.artworkSize[0], sy = snapshot.height / geometry.artworkSize[1];
     image.drawImage(artwork, 0, 0);
-    image.beginPath(); image.roundRect(x-bezelWidth/2, y-bezelWidth*panel.height/panel.width/2, bezelWidth, bezelWidth*panel.height/panel.width, bezelWidth*.25); image.fillStyle = '#000'; image.fill();
-    image.beginPath(); image.roundRect(x-width/2, y-height/2, width, height, width*.25); image.clip();
-    image.imageSmoothingEnabled = false; image.drawImage(panel, x-width/2, y-height/2, width, height);
+    screenPath(image,left*sx,top*sy,width*sx,height*sy); image.clip();
+    image.imageSmoothingEnabled = false; image.drawImage(panel,left*sx,top*sy,width*sx,height*sy);
   } else {
     snapshot.width = 426; snapshot.height = 518;
-    image.fillStyle = '#383838'; image.beginPath(); image.roundRect(0, 0, 426, 518, 30); image.fill();
-    image.drawImage(panel, 8, 8);
+    image.fillStyle = '#383838'; image.beginPath(); image.roundRect(0, 0, 426, 518, 128); image.fill();
+    screenPath(image,8,8,410,502); image.clip(); image.drawImage(panel, 8, 8);
   }
   snapshot.toBlob(blob => { if (blob) saveBlob(blob, 'watch-pro-framed.png'); });
 };
