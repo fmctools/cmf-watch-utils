@@ -21,3 +21,15 @@ original authenticator.
 The website processes imports in the browser. Its **Security** dialog describes the
 connection and storage protections. The four-digit PIN has a small search space, so a
 copy of the encrypted vault can be attacked offline.
+
+The browser link is saved inside the watch’s encrypted vault. After reopening the app,
+enter its PIN to reconnect from the same browser. Clearing browser data requires
+approving a new link; accounts already on the watch remain there. Resetting
+Authenticator deletes its accounts, PIN and browser link.
+
+During initial linking, the browser sends its new link key over the existing
+Bluetooth connection. This step relies on a trusted setup environment. Later
+account transfers use AES-SIV. The app rejects repeated request counters while
+it is running; counters are not retained across app restarts. This is not a
+hardware-backed security boundary. Website service icons are selected locally
+and do not change the watch’s account monograms.

@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import * as icons from "simple-icons";
 
 // Keep the browser payload bounded. Match additional issuer aliases in app.js.
@@ -24,3 +24,21 @@ const paths = Object.fromEntries(supported.map((name) => {
 }));
 const out = new URL("./brand-icons.js", import.meta.url);
 await writeFile(out, `// Generated from Simple Icons by build-brand-icons.mjs.\nexport default ${JSON.stringify(paths)};\n`);
+
+
+const all = Object.values(icons).filter((icon) => icon && typeof icon === "object" &&
+  typeof icon.slug === "string" && /^[a-z0-9-]+$/u.test(icon.slug) && typeof icon.path === "string");
+const catalogue = [...new Map(all.map((icon) => [icon.slug, icon])).values()]
+  .sort((a, b) => a.title.localeCompare(b.title, "en"));
+await mkdir(new URL("./icons/", import.meta.url), {recursive:true});
+const groups = new Map();
+for (const icon of catalogue) {
+  const group = icon.slug[0];
+  if (!groups.has(group)) groups.set(group, {});
+  groups.get(group)[icon.slug] = icon.path;
+}
+await Promise.all([...groups].map(([group, paths]) =>
+  writeFile(new URL(`./icons/${group}.json`, import.meta.url), JSON.stringify(paths))));
+await writeFile(new URL("./icons/index.json", import.meta.url),
+  JSON.stringify(catalogue.map(({slug, title}) => ({slug, title}))));
+console.log(`Generated local catalogue of ${catalogue.length} brand icons in ${groups.size} shards.`);

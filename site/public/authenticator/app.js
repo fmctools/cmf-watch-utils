@@ -1,6 +1,7 @@
 import { parseExport } from "./formats.js";
 import { WatchAccounts, WatchError } from "./watch-accounts.bundle.js";
 import brandIcons from "./brand-icons.js";
+import {brandPath, matchBrand, serviceKey} from "./brand-catalogue.js";
 
 const get = (id) => document.getElementById(id);
 const sizeLimit = 2 * 1024 * 1024;
@@ -35,32 +36,33 @@ const issuerIcons = new Map([
   ["wordpresscom","wordpress"], ["hass","homeassistant"], ["anthropicconsole","anthropic"],
 ]);
 
+const avatarVersions = new WeakMap();
 function setAvatar(badge, title) {
+  const version = Symbol();
+  avatarVersions.set(badge, version);
+  delete badge.dataset.brand;
   const service = splitAccountLabel({issuer:"", name:title})?.issuer || title;
   badge.textContent = (service.match(/[\p{L}\p{N}]+/gu) || [service]).slice(0, 2)
     .map((word) => [...word][0]).join("").toLocaleUpperCase();
-  const normalized = service.toLowerCase().replace(/^https?:\/\//u, "").replace(/^www\./u, "").replace(/\/.*$/u, "");
-  const parts = normalized.replace(/\.(?:com|org|net|me|io|app|dev|tools|gg|(?:co|com)\.[a-z]{2})$/u, "").split(".");
-  const name = parts.at(-1).replace(/[^a-z0-9]/gu, "");
-  const brand = issuerIcons.get(name) || name;
-  const path = Object.hasOwn(brandIcons, brand) ? brandIcons[brand] : null;
-  const fallback = brand === "microsoft" ? document.getElementById("service-microsoft") : null;
-  if (path || fallback) {
+  badge.dataset.tone = String([...title].reduce((sum, ch) => sum + ch.codePointAt(0), 0) % 4);
+  const paint = (slug, path) => {
+    if (avatarVersions.get(badge) !== version) return;
+    const fallback = slug === "microsoft" ? document.getElementById("service-microsoft") : null;
+    if (!path && !fallback) return;
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
-    if (path) {
-      const shape = document.createElementNS(svg.namespaceURI, "path");
-      shape.setAttribute("d", path);
-      svg.append(shape);
-    } else {
-      const use = document.createElementNS(svg.namespaceURI, "use");
-      use.setAttribute("href", `#${fallback.id}`);
-      svg.append(use);
-    }
-    badge.dataset.brand = brand;
+    const shape = document.createElementNS(svg.namespaceURI, path ? "path" : "use");
+    shape.setAttribute(path ? "d" : "href", path || `#${fallback.id}`);
+    svg.append(shape);
+    badge.dataset.brand = slug;
     badge.replaceChildren(svg);
-  }
-  badge.dataset.tone = String([...title].reduce((sum, ch) => sum + ch.codePointAt(0), 0) % 4);
+  };
+  const direct = issuerIcons.get(serviceKey(service)) || serviceKey(service);
+  if (Object.hasOwn(brandIcons, direct) || direct === "microsoft") paint(direct, brandIcons[direct]);
+  const resolved = matchBrand(service);
+  resolved.then(async (slug) => {
+    if (slug) paint(slug, Object.hasOwn(brandIcons, slug) ? brandIcons[slug] : await brandPath(slug));
+  }).catch(() => {});
 }
 
 function splitAccountLabel({issuer, name}) {
@@ -748,7 +750,7 @@ get("approve-authenticator").addEventListener("click", async ({currentTarget:but
   button.disabled = true;
   const controller = new AbortController();
   pairing = controller;
-  setupStatus.textContent = "Getting a code from your watch…";
+  setupStatus.textContent = "Starting setup…";
   try {
     await watch.approve((code) => {
       pairCode.textContent = code;
@@ -856,7 +858,6 @@ const editDialog = get("edit");
 const editForm = get("edit-form");
 const editKey = get("edit-key");
 const editStatus = get("edit-status");
-
 function editAccount(index, staged = false) {
   if (busy() || (!staged && !watchReady())) return;
   editing = index;
@@ -932,6 +933,7 @@ editForm.addEventListener("submit", async (event) => {
   button.disabled = true;
   try {
     if (await device("edit", fields, editStatus)) {
+      refreshWatch();
       editDialog.close();
       get("saved-title").focus();
     } else if (!watchReady()) {

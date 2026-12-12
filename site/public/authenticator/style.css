@@ -153,3 +153,6 @@ dialog .check-row input{width:1rem;min-height:1rem;flex:none}
 #google-guide{margin-block:.55rem .25rem;text-align:start}
 
 .pair-code{display:block;margin:1rem 0;font-size:2.1rem;font-variant-numeric:tabular-nums;letter-spacing:.15em;font-weight:700}
+
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{overflow:hidden;overscroll-behavior:contain}

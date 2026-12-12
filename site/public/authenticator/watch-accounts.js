@@ -71,7 +71,7 @@ function base32(data) {
 }
 
 export class SecureChannel {
-  constructor(watch, slot, key, marker = 83) {
+  constructor(watch, slot, key, marker = 66) {
     this.watch = watch;
     this.slot = slot;
     this.key = key;
@@ -150,12 +150,21 @@ export class WatchAccounts {
     if ((await this.watch.info(app.slot))?.name.toLowerCase() !== APP) {
       throw new WatchError("Open Authenticator on the watch, then check again.", "app_closed", true);
     }
-    const saved = localStorage.getItem(this.storageKey) || localStorage.getItem(this.storageKey + "/pending");
-    if (!saved) throw new WatchError("Link this browser to see the accounts on your watch.", "setup");
+    await this.watch.send(app.slot, bytes(72));
+    const status = await this.watch.receive(app.slot, (reply) => reply[0] === 72);
+    if (status.length !== 2 || status[1] > 1) throw new WatchError("Update Authenticator on your watch.", "old_app");
+    if (status[1] === 1) throw new WatchError("Unlock Authenticator on your watch, then try again.", "locked", true);
+    const saved = localStorage.getItem(this.storageKey);
+    if (!saved?.startsWith("T:")) throw new WatchError("Link this browser to see the accounts on your watch.", "setup");
     if (this.channel?.slot === app.slot) return;
-    const browser = saved.startsWith("B:");
-    const key = Uint8Array.from(atob(browser ? saved.slice(2) : saved), (c) => c.charCodeAt(0));
-    this.channel = new SecureChannel(this.watch, app.slot, key, browser ? 66 : 83);
+    let key;
+    try { key = Uint8Array.from(atob(saved.slice(2)), (c) => c.charCodeAt(0)); }
+    catch { key = new Uint8Array(); }
+    if (key.length !== 64) {
+      localStorage.removeItem(this.storageKey);
+      throw new WatchError("Link this browser again.", "setup");
+    }
+    this.channel = new SecureChannel(this.watch, app.slot, key, 66);
   }
 
   async approve(showCode, signal) {
@@ -165,69 +174,41 @@ export class WatchAccounts {
     if (app.slot >= this.watch.slots || app.paused || (await this.watch.info(app.slot))?.name.toLowerCase() !== APP) {
       throw new WatchError("Open Authenticator on your watch first.", "app_closed", true);
     }
-    let pair;
-    try {
-      pair = await crypto.subtle.generateKey("X25519", false, ["deriveBits"]);
-    } catch {
-      throw new WatchError("Update Chrome or Edge to approve the browser connection.");
-    }
-    const publicKey = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
-    const commitment = new Uint8Array(await crypto.subtle.digest("SHA-256", publicKey));
+    const key = crypto.getRandomValues(new Uint8Array(64));
+    const commitment = new Uint8Array(await crypto.subtle.digest("SHA-256", key));
+    const code = view(commitment).getUint32(0, true) % 1_000_000;
     const exchange = async (opcode, data) => {
       signal.throwIfAborted();
       await this.watch.send(app.slot, join(bytes(opcode), data));
       return this.watch.receive(app.slot, (reply) => reply[0] === opcode);
     };
-    let answer;
     try {
-      answer = await exchange(74, commitment);
-    } catch (error) {
-      if (error.code === "app_timeout") throw new WatchError("Update Authenticator so it can approve browser access.", "old_app");
-      throw error;
-    }
-    if (answer[1] !== 0 || answer.length !== 34) {
-      throw new WatchError(answer[1] === 3 ? "Install Authenticator through FMC before approving access." : "There is already a pairing request on the watch. Try again after it closes.");
-    }
-    const publicWatch = await crypto.subtle.importKey("raw", answer.subarray(2), "X25519", false, []);
-    const shared = new Uint8Array(await crypto.subtle.deriveBits({name:"X25519", public:publicWatch}, pair.privateKey, 256));
-    try {
-      const key = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveBits"]);
-      const derive = async (info, length) => new Uint8Array(await crypto.subtle.deriveBits({
-        name:"HKDF", hash:"SHA-256", salt:commitment, info:utf8(info),
-      }, key, length));
-      const code = view(await derive("FMC pairing display v1",32)).getUint32(0,true) % 1_000_000;
-      answer = await exchange(86, publicKey);
-      if (answer[1] !== 0) throw new WatchError("The watch couldn’t display the pairing code.");
-      showCode(String(code).padStart(6,"0"));
-      const handoff = await derive("FMC pairing exchange v1",512);
-      try {
-        const until = performance.now() + 88_000;
-        while (performance.now() < until) {
-          signal.throwIfAborted();
-          let grant;
-          try {
-            grant = await exchange(79, commitment);
-          } catch (error) {
-            if (!["timeout", "app_timeout"].includes(error.code)) throw error;
-            if (!this.watch.device?.gatt?.connected) throw error;
-            await delay(500);
-            continue;
-          }
-          if (grant[1] === 2) break;
-          if (grant[1] === 0 && grant.length === 82) {
-            const browserKey = aessiv(handoff, utf8("FMC browser grant v1"), commitment).decrypt(grant.subarray(2));
-            try {
-              localStorage.setItem(this.storageKey, "B:" + btoa(String.fromCharCode(...browserKey)));
-              localStorage.removeItem(this.storageKey + "/pending");
-              this.channel = null;
-              return;
-            } finally { browserKey.fill(0); }
-          }
+      const answer = await exchange(74, key);
+      if (answer.length !== 2 || answer[1] !== 0) {
+        throw new WatchError("The watch couldn’t start setup. Return to the account list and try again.");
+      }
+      showCode(String(code).padStart(6, "0"));
+      const until = performance.now() + 88_000;
+      while (performance.now() < until) {
+        signal.throwIfAborted();
+        let result;
+        try { result = await exchange(79, commitment); }
+        catch (error) {
+          if (!["timeout", "app_timeout"].includes(error.code) || !this.watch.device?.gatt?.connected) throw error;
           await delay(500);
+          continue;
         }
-        throw new WatchError("The pairing request expired. Try again.");
-      } finally { handoff.fill(0); }
-    } finally { shared.fill(0); }
+        if (result.length !== 2 || result[1] === 2) break;
+        if (result[1] === 0) {
+          localStorage.setItem(this.storageKey, "T:" + btoa(String.fromCharCode(...key)));
+          localStorage.removeItem(this.storageKey + "/pending");
+          this.channel = null;
+          return;
+        }
+        await delay(500);
+      }
+      throw new WatchError("The pairing request expired. Try again.");
+    } finally { key.fill(0); }
   }
 
   async rows() {
@@ -264,18 +245,13 @@ export class WatchAccounts {
 
   async perform(action, data) {
     await this.attach();
-    const pending = localStorage.getItem(this.storageKey + "/pending");
     let current;
     try {
       current = await this.rows();
     } catch (error) {
-      if (error.code === "app_timeout" && pending) {
-        this.channel = new SecureChannel(this.watch, this.channel.slot, Uint8Array.from(atob(pending), (c) => c.charCodeAt(0)));
-        current = await this.rows();
-        localStorage.setItem(this.storageKey, pending);
-        localStorage.removeItem(this.storageKey + "/pending");
-      } else if (error.code === "app_timeout" && this.channel.marker === 66) {
-        throw new WatchError("Unlock Authenticator on your watch, then check again.", "app_closed", true);
+      if (error.code === "app_timeout") {
+        this.channel = null;
+        throw new WatchError("This browser link couldn’t be verified. Link this browser again.", "setup");
       } else throw error;
     }
     if (action === "list") return current;
@@ -312,12 +288,6 @@ export class WatchAccounts {
         "Return to the Authenticator account list.", "Wait five seconds before trying again.",
       ][reply[1]] || "The watch declined the request.");
       if (action === "reveal") return {...current, key:base32(reply.subarray(2))};
-      if (action === "pin" && channel.marker === 66 && reply.length === 66) {
-        channel.key.fill(0);
-        channel.key = reply.slice(2);
-        localStorage.setItem(this.storageKey, "B:" + btoa(String.fromCharCode(...channel.key)));
-        reply.fill(0);
-      }
       if (action === "reset" && channel.marker === 66) {
         localStorage.removeItem(this.storageKey);
         this.channel = null;
