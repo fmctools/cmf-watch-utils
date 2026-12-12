@@ -38,7 +38,8 @@ def render_page(profile, attributes=(), *, model_selector=False):
                     '<path d="m4 6 4 4 4-4"/></svg></button></h1>'
                     '<nav id="model-list" hidden aria-label="Watch models">'
                     f'<a href="../{ROUTES[profile]}/" aria-current="page">{current}</a>'
-                    f'<a href="../{ROUTES[alternate]}/">{other}</a></nav></div>')
+                    f'<a href="../{ROUTES[alternate]}/">{other}</a>'
+                    '<a href="../watch-pro/">Watch Pro</a></nav></div>')
         html = html.replace(f"<h1>{current}</h1>", selector)
     if attributes:
         html = html.replace("<body>", f"<body {' '.join(attributes)}>", 1)

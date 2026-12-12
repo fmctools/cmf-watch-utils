@@ -1,3 +1,4 @@
+import {prepareHostedIsolation} from './hosted-isolation.mjs';
 import {geometry, screenPath} from './wp1-geometry.mjs';
 import {setupFrame} from './frame.mjs';
 import {preferences, restoreSettings, saveSettings, setPreference, saveBootDraft, takeBootDraft} from './persistence.mjs';
@@ -402,7 +403,11 @@ showOrientation();
 
 (async () => {
   const url = new URL(location.href), token = url.searchParams.get('boot-draft');
-  if (!token) return;
+  if (!await prepareHostedIsolation({status, controls: [$('start'), applyBoot]})) return;
+  if (!token) {
+    if (document.body.hasAttribute('data-hosted') && !url.searchParams.has('idle')) await $('start').onclick();
+    return;
+  }
   url.searchParams.delete('boot-draft');
   history.replaceState(null, '', url);
   try {

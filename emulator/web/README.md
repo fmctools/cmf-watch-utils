@@ -341,3 +341,22 @@ For a stock WP1 application extracted by `emulator/wp1/prepare.py`, add
 preview automatically. The flag verifies the pinned stock hash and repairs the
 ACTH checksums; it rejects patched or other-version inputs before creating output.
 It does not change an Apps application supplied separately with `--apps-app`.
+
+### Hosted Watch Pro publication
+
+The Pages workflow builds a separate WP1-enabled runtime, prepares fresh virtual
+files from the hash-pinned stock OTA, builds the compatibility ROM with the pinned
+Actions SDK and stages `/emulator/watch-pro/`. WP2/WP3 keep their existing runtime
+and preparation recipe. Hosted WP1 uses the shared isolation service worker,
+reloads once on its first visit and then starts the stock UI preview.
+
+For a local publication check, run from the repository root with ARM GCC on PATH:
+
+```sh
+uv run --locked python emulator/web/prepare-wp1.py --image dumps/binaries/wp1/11.0.0.57/stock-ota.bin --runtime path/to/wp1-wasm --work build/wp1-browser --output build/wp1-site
+```
+
+Both output directories must be new. The stock package is available through
+Git LFS. To check the same isolation bootstrap used by Pages, serve the output
+with a plain localhost HTTP server; the normal emulator development server
+already supplies isolation headers. No physical watch is used.

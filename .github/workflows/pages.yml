@@ -13,6 +13,9 @@ on:
       wasm_run_id:
         description: Reuse a verified WebAssembly artifact from a previous run
         type: string
+      wp1_wasm_run_id:
+        description: Reuse a verified WP1-enabled WebAssembly artifact
+        type: string
       preview_only:
         description: Build the Pages artifact without deploying it
         type: boolean
@@ -35,9 +38,17 @@ jobs:
     permissions:
       contents: read
 
+  wasm_wp1:
+    if: ${{ !inputs.wp1_wasm_run_id }}
+    uses: ./.github/workflows/emulator-wasm.yml
+    with:
+      experimental_wp1: true
+    permissions:
+      contents: read
+
   build:
-    needs: wasm
-    if: ${{ !cancelled() && (needs.wasm.result == 'success' || inputs.wasm_run_id) }}
+    needs: [wasm, wasm_wp1]
+    if: ${{ !cancelled() && (needs.wasm.result == 'success' || inputs.wasm_run_id) && (needs.wasm_wp1.result == 'success' || inputs.wp1_wasm_run_id) }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -67,6 +78,13 @@ jobs:
           github-token: ${{ inputs.wasm_run_id && github.token || '' }}
           run-id: ${{ inputs.wasm_run_id || github.run_id }}
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: wp1-wasm-experimental
+          path: wp1-wasm-output
+          github-token: ${{ inputs.wp1_wasm_run_id && github.token || '' }}
+          run-id: ${{ inputs.wp1_wasm_run_id || github.run_id }}
+
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: '3.12'
@@ -78,6 +96,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gdb-multiarch gcc-arm-none-eabi libnewlib-arm-none-eabi libglib2.0-0 libpixman-1-0 libfdt1 libpulse0
           bash emulator/web/prepare-stock.sh "$wp3_stock"
+          wp1_stock=dumps/binaries/wp1/11.0.0.57/stock-ota.bin
+          git lfs pull --include="$wp1_stock" --exclude=""
+          uv run --locked python emulator/web/prepare-wp1.py --image "$wp1_stock" --runtime wp1-wasm-output --work browser-wp1 --output wp1-site
 
       - name: Prepare firmware presets
         env:
@@ -101,6 +122,8 @@ jobs:
         run: |
           python3 emulator/web/publish.py --model-selector --runtime wasm-output --stock browser-stock/staged --presets browser-stock/presets --output site/dist
           python3 emulator/web/publish.py --profile wp3-stock --model-selector --runtime wasm-output --stock browser-stock/wp3-staged --presets browser-stock/presets --output site/dist
+
+          cp -R wp1-site/emulator/watch-pro site/dist/emulator/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

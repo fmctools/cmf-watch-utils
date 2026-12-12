@@ -7,6 +7,8 @@ Watch Pro is a separate target from Watch Pro 2 and Watch 3 Pro. The examined
 reference firmware is **11.0.0.57**. Its rectangular display, side-button input,
 firmware addresses and storage configuration require model-specific support.
 
+**[Open the Watch Pro browser emulator](/emulator/watch-pro/)**
+
 ## Start here
 
 - [Emulator setup and validation](emulator/) — prepare a local desktop or browser session.

@@ -5,7 +5,7 @@ description: What the QEMU preview supports and where to start.
 
 import InteractiveTools from '../../../components/InteractiveTools.astro';
 
-<InteractiveTools tools={["wp2", "wp3"]} />
+<InteractiveTools tools={["wp1", "wp2", "wp3"]} />
 
 The emulator runs stock CMF Watch Pro 2 and Watch 3 Pro firmware on your
 computer. Both profiles support custom application boots. Desktop virtual OTA
@@ -20,6 +20,7 @@ For step-by-step instructions, start with [Use the browser emulator](/emulator/b
 Open either model in a recent desktop version of Chrome or Edge. Stock firmware
 starts automatically. Select the model name above the virtual watch to switch.
 
+- [Watch Pro](/emulator/watch-pro/) is an experimental first-generation preview on firmware `11.0.0.57`. It supports the stock watch face, side-button/touch input, frame colors and modeled battery, motion and GPS controls. See [WP1 support boundaries](/devices/cmf-watch-pro/emulator/) before loading custom builds.
 - [Watch Pro 2](/emulator/watch-pro-2/) supports stock firmware, custom builds, the Bad Apple preset, and the FMC watch-face catalog.
 - [Watch 3 Pro](/emulator/watch-pro-3/) opens the stock watch face on firmware `1.0.1.77`, with the charger disconnected and the display kept awake. Use **Watch color** to switch cases or **Custom firmware** to load an AOTA with application and SDFS images or raw Watch 3 Pro files. Desktop QEMU can boot to first-time setup for QR testing. End-to-end Nothing X pairing remains unverified on Watch 3 Pro.
 

@@ -63,6 +63,7 @@ class SharedWP1Page(unittest.TestCase):
             self.assertIn(name, html)
             self.assertEqual(Elements(html).elements['panel'][1]['width'], '466')
             self.assertNotIn('wp1.css', html)
+            self.assertIn('href="../watch-pro/"', html)
 
 if __name__ == '__main__':
     unittest.main()
