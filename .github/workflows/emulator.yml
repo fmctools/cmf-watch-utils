@@ -78,15 +78,13 @@ jobs:
         run: |
           source_args=()
           if [[ "$RUNNER_OS" == Linux ]]; then source_args+=(--source-bundle); fi
-          python emulator/build.py --component qemu --experimental-wp1 --audio "$AUDIO_BACKEND" "${source_args[@]}"
-          for archive in emulator/dist/*-wp1-research.tar.gz; do mv "$archive" "${archive/-wp1-research/}"; done
+          python emulator/build.py --component qemu --experimental-wp1 --release-names --audio "$AUDIO_BACKEND" "${source_args[@]}"
       - name: Build QEMU on Windows
         if: runner.os == 'Windows'
         shell: msys2 {0}
         run: |
           export WP2_BUILD_BASH="$(cygpath -aw /usr/bin/bash)"
-          python emulator/build.py --component qemu --experimental-wp1 --audio "$AUDIO_BACKEND"
-          for archive in emulator/dist/*-wp1-research.tar.gz; do mv "$archive" "${archive/-wp1-research/}"; done
+          python emulator/build.py --component qemu --experimental-wp1 --release-names --audio "$AUDIO_BACKEND"
       - name: Verify WP1 integration on Linux and macOS
         if: runner.os != 'Windows'
         shell: bash

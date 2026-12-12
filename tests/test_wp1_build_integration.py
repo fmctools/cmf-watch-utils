@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import tempfile
+import tarfile
 import unittest
 from unittest.mock import patch
 
@@ -11,6 +12,26 @@ spec.loader.exec_module(build)
 
 
 class WP1BuildIntegration(unittest.TestCase):
+    def test_release_archive_preserves_existing_paths(self):
+        for release in (False, True):
+            with self.subTest(release=release), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                argv = ['build.py', '--component', 'qemu', '--experimental-wp1',
+                        '--sdk-root', str(root), '--work-dir', str(root / 'work'),
+                        '--output-dir', str(root / 'dist')]
+                if release:
+                    argv.append('--release-names')
+                def compiled(args, sdk, output):
+                    (output / 'qemu-system-arm').write_bytes(b'synthetic executable')
+                with patch.object(build.sys, 'argv', argv), patch.object(build, 'build_qemu', compiled), \
+                     patch.object(build.platform, 'system', return_value='Linux'), \
+                     patch.object(build.platform, 'machine', return_value='x86_64'):
+                    build.main()
+                name = 'cmf-emulator-linux-x64' + ('' if release else '-wp1-research')
+                with tarfile.open(root / 'dist' / (name + '.tar.gz')) as archive:
+                    self.assertTrue(all(item.startswith(name + '/') for item in archive.getnames()))
+                    self.assertEqual(archive.extractfile(name + '/qemu-system-arm').read(), b'synthetic executable')
+
     def test_explicit_opt_in_and_idempotence(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "qemu"
