@@ -84,6 +84,8 @@ watch storage as described below.
 
 ## Prepared storage and restart
 
+Published scripts, runtime and fixtures share a content-versioned asset directory so cached files from different builds cannot be mixed.
+
 The published browser image contains storage initialized by stock firmware during
 preparation. Preparation boots a fresh synthetic watch, retains its settings and
 history-store initialization, and verifies a second clean boot without the setup

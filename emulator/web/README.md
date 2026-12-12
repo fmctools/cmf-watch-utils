@@ -367,6 +367,9 @@ settings/history/filesystem regions are retained. Firmware, fonts, resources and
 partition metadata are checked against the original staged inputs; transient
 application hooks and OTA scratch changes are restored to those inputs. The
 result includes `fixtures/initialization.json` with hashes and validation results.
+Publication then places the scripts, runtime, frames and fixtures together under
+`assets/<content hash>/` to prevent mixed cached versions. The page and isolation
+worker remain at the public route. Local staging keeps its existing paths.
 No physical watch, user capture or account pairing is involved.
 
 To initialize a manually staged fresh stock WP1 site, run

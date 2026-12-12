@@ -25,3 +25,5 @@ subprocess.run([sys.executable, str(ROOT / "emulator/wp1/prepare.py"), "--image"
 subprocess.run([sys.executable, str(ROOT / "emulator/web/stage-wp1.py"), "--nor", str(args.work / "fixtures/nor.bin"), "--app", str(args.work / "fixtures/app.bin"), "--rom", str(args.work / "rom/probe-rom.bin"), "--runtime", str(args.runtime), "--output", str(args.output), "--watch-face-preview", "--hosted"], check=True)
 
 subprocess.run([sys.executable, str(ROOT / "emulator/web/initialize_wp1.py"), str(args.output), "--channel", args.channel], check=True)
+
+subprocess.run([sys.executable, str(ROOT / "emulator/web/version_wp1.py"), str(args.output)], check=True)
