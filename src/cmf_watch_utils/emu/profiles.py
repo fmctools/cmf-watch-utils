@@ -3,6 +3,8 @@ from pathlib import Path
 import hashlib
 import struct
 
+from fwkit.aota import sum32
+
 
 @dataclass(frozen=True)
 class Partition:
@@ -44,9 +46,23 @@ class Model:
     def validate_app(self, app):
         if not self.vector_offset + 8 <= len(app) <= self.app.size:
             raise ValueError("Application size does not fit the selected model")
+        image_end = len(app)
+        if self.name == "wp2":
+            if app[:8] != b"ACTHHTCA" or struct.unpack_from("<H", app, 0x24)[0] != self.vector_offset:
+                raise ValueError("Invalid ACTH application header")
+            size, checksum = struct.unpack_from("<II", app, 0x18)
+            image_end = self.vector_offset + size
+            if not size or size % 4 or image_end > len(app):
+                raise ValueError("Invalid ACTH application payload size")
+            if struct.unpack_from("<I", app, 0x2c)[0] & 4:
+                raise ValueError("Encrypted ACTH applications are not supported by the emulator")
+            if sum32(app[:self.vector_offset]) != 0xffffffff:
+                raise ValueError("ACTH application header checksum mismatch")
+            if (sum32(app[self.vector_offset:image_end]) + checksum) & 0xffffffff != 0xffffffff:
+                raise ValueError("ACTH application payload checksum mismatch")
         sp, reset = struct.unpack_from("<II", app, self.vector_offset)
         if not (self.ram_start <= sp < self.ram_end and reset & 1
-                and self.code_base + self.vector_offset <= reset < self.code_base + len(app)):
+                and self.code_base + self.vector_offset <= reset < self.code_base + image_end):
             raise ValueError("Application vectors do not match the selected model")
 
 

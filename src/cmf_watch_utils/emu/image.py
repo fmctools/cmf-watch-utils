@@ -90,12 +90,13 @@ def inner_payload(data, model, allow_padding=False):
     destination(nodes, "app.bin", model.app, 0)
     destination(nodes, "sdfs.bin", model.sdfs, 0)
     model.validate_app(app)
-    size, checksum = struct.unpack_from("<II", app, 24)
-    require(app.startswith(b"ACTHHTCA") and 0 < size <= len(app) - 512 and size % 4 == 0,
-            "Invalid ACTH application")
-    require(aota.sum32(app[:512]) == 0xffffffff and
-            (aota.sum32(app[512:512 + size]) + checksum) & 0xffffffff == 0xffffffff,
-            "Invalid ACTH checksum")
+    if model.name != "wp2":
+        size, checksum = struct.unpack_from("<II", app, 24)
+        require(app.startswith(b"ACTHHTCA") and 0 < size <= len(app) - 512 and size % 4 == 0,
+                "Invalid ACTH application")
+        require(aota.sum32(app[:512]) == 0xffffffff and
+                (aota.sum32(app[512:512 + size]) + checksum) & 0xffffffff == 0xffffffff,
+                "Invalid ACTH checksum")
     require(0 < len(resources) <= model.sdfs.size and resources.startswith(b"sdfs.bin"),
             "Invalid SDFS header or size")
     entries = sdfs.parse(resources)

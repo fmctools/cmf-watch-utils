@@ -123,3 +123,25 @@ Automatic extraction from arbitrary Watch 3 Pro NAND snapshots remains unverifie
 The test supplied an already extracted payload through `emu recover --pending-temp`.
 Do not use the Watch Pro 2 `--pending-nand` walkthrough as a complete Watch 3 Pro
 procedure. Select `--profile wp3-stock` when using model-aware commands.
+
+## Application validation before boot
+
+For Watch Pro 2, the desktop and browser launchers validate the
+ACTH application header, declared payload length, header and payload checksums,
+and boot vectors before starting QEMU. The same checks apply to raw application
+files and the application inside a custom NOR image. The browser checks the final
+files again after restoring saved watch storage. Encrypted ACTH applications are
+not supported. Invalid images are rejected; their checksums are not repaired.
+
+An image can pass its AOTA file CRCs and still fail the application's ACTH checksum.
+Both levels must be valid. The built-in display demo includes its own valid ACTH
+header and does not require a validation exception.
+
+These additional pre-boot checks currently apply only to Watch Pro 2. Watch 3 Pro
+retains its existing upload checks and OTA package validation.
+
+These checks detect malformed boot images. They do not execute the physical
+boot ROM or prove that a patch will work on a real watch. Peripheral behavior,
+power loss, physical flash faults and hardware recovery still need separate
+verification. A successful emulator boot is not clearance to flash a device. Launching
+`qemu-system-arm` directly bypasses these launcher checks.

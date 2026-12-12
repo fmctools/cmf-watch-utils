@@ -1,4 +1,5 @@
 import {syncSliderFill, buildCylinder} from './simulation-controls.mjs';
+import {validateApplication, validateBootFiles} from './boot-image.mjs';
 import {setupFrame} from './frame.mjs';
 import {cachedFetch, preferences, saveBootDraft, takeBootDraft} from './persistence.mjs';
 import {lockBootControls, captureBootFiles, restoreBootFiles} from './boot-controls.mjs';
@@ -1133,14 +1134,7 @@ async function readBootOverrides() {
     throw Error('Application does not fit the selected watch’s partition.');
   }
   const bytes = new Uint8Array(await app.arrayBuffer());
-  const vectors = new DataView(bytes.buffer);
-  const sp = vectors.getUint32(0x200, true);
-  const reset = vectors.getUint32(0x204, true);
-  if (new TextDecoder().decode(bytes.subarray(0, 8)) !== 'ACTHHTCA' ||
-      sp < 0x2ff00000 || sp >= 0x30000000 || !(reset & 1) ||
-      reset < 0x10000200 || reset >= 0x10000000 + bytes.length) {
-    throw Error('Expected an ACTH application with valid boot vectors.');
-  }
+  validateApplication(bytes, watch3 ? 'wp3' : 'wp2');
   return { app: bytes, nand, sdfs };
 }
 
@@ -1262,6 +1256,7 @@ $('start').onclick=async()=>{
       }
     }
     await storage.restore(files);
+    if (!watch3) validateBootFiles(files);
     const runtimeURL = new URL('./runtime/', import.meta.url);
     const scriptURL = new URL('qemu-system-arm.js', runtimeURL).href;
     status('Starting the emulator runtime…', false, 'loading');

@@ -219,6 +219,8 @@ def run(args, profile):
         preview_rom = bytearray(rom.read_bytes())
         require(len(preview_rom) == 65536, "Expected a 64 KiB compatibility ROM")
         model.app.stage(data, watch_face_preview(app, preview_rom))
+    if model.name == "wp2":
+        model.validate_app(model.app.read(data))
     output = args.output
     output.mkdir(parents=True, exist_ok=False)
     if preview:
