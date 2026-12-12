@@ -613,7 +613,7 @@ $('start').onclick = async () => {
   try {
     if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined')
       throw Error('Serve this page with emulator/web/serve.py for cross-origin isolation.');
-    const profile = await fetch('./runtime/build-profile.json').then((response) => {
+    const profile = await fetch(new URL('./runtime/build-profile.json', import.meta.url)).then((response) => {
       if (!response.ok)
         throw Error('Missing WP1 runtime build-profile.json. Build locally with --experimental-wp1.');
       return response.json();
@@ -622,7 +622,7 @@ $('start').onclick = async () => {
       throw Error('This runtime was not built for experimental WP1.');
     if (profile.browserControls !== 2)
       throw Error('This control panel needs the current Watch Pro runtime. Rebuild with --experimental-wp1.');
-    const manifestResponse = await fetch('./fixtures/manifest.json');
+    const manifestResponse = await fetch(new URL('./fixtures/manifest.json', import.meta.url));
     if (!manifestResponse.ok) throw Error('Missing local fixture manifest.');
     const manifest = await manifestResponse.json();
     if (manifest.machine !== 'wp1-startup-probe') throw Error('Incorrect fixture machine.');
@@ -631,7 +631,7 @@ $('start').onclick = async () => {
     const files = await Promise.all(
       names.map(async (name) => {
         const response = await cachedFetch(
-          `./fixtures/${name}`,
+          new URL(`./fixtures/${name}`, import.meta.url),
           { signal: AbortSignal.timeout(45000) },
           manifest.files[name]?.sha256 || ''
         );
