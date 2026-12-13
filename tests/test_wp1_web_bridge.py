@@ -184,10 +184,19 @@ class WebBridge(unittest.TestCase):
 
     def test_motion_burst_coalesces_without_turning_swipe_into_hold(self):
         self.send('touch 80 120 1\n')
-        burst=''.join(f'touch {80+i} 120 1\n' for i in range(150))+'touch 229 120 0\n'
+        burst=''.join(f'touch {80+i} 120 1\n' for i in range(150))
         started=time.monotonic()
         self.send(burst,complete=False)
         self.wait(lambda:self.touch()==(1,229,120))
+        self.send('touch 229 120 0\n',complete=False)
+        self.wait(lambda:self.touch()==(0,229,120))
+        self.assertLess(time.monotonic()-started,.8)
+
+    def test_motion_and_release_in_one_burst_finish_at_last_coordinate(self):
+        self.send('touch 80 120 1\n')
+        burst=''.join(f'touch {80+i} 120 1\n' for i in range(150))+'touch 229 120 0\n'
+        started=time.monotonic()
+        self.send(burst,complete=False)
         self.wait(lambda:self.touch()==(0,229,120))
         self.assertLess(time.monotonic()-started,.8)
 

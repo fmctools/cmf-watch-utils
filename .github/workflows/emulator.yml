@@ -98,7 +98,7 @@ jobs:
         run: |
           export CMF_WP1_QEMU="$(find emulator/build -path "*-wp1-research-qemu/qemu-system-arm*" -type f | head -n 1)"
           test -n "$CMF_WP1_QEMU"
-          uv run --locked python -m unittest discover -s tests -p "test_wp1*.py" -v
+          PYTHONPATH='src;tooling/src' .venv/Scripts/python.exe -m unittest discover -s tests -p "test_wp1*.py" -v
       - uses: actions/upload-artifact@v4
         with:
           name: emulator-${{ matrix.host }}
