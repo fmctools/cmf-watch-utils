@@ -116,10 +116,12 @@ host installer applied it to a new virtual flash image, and the installed
 application booted and drew its test screen.
 
 The virtual stock transport accepts full WP3 packages with matching stock
-resources. The validator checks the header, data and entry CRCs, aligned
-entry offsets and the manifest. For these full images the data end at
+resources. The validator checks the header, data and entry CRCs, entry
+bounds and the manifest. For these full images the data end at
 `0x14` is EOF on WP3. WP2 1.0.0.73 has a separate AGPS trailer outside
-the data CRC, so the emulator compares it with the stock trailer hash.
+the data CRC, so compare its SHA-256 with the original before relying on it.
+Both tested WP2 packages had the same trailer. The emulator checks its
+magic and declared length. These checks cannot detect a changed payload.
 TEMP-only emulator fixtures have separate rules and are unsuitable for
 physical installation.
 

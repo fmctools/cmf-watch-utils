@@ -87,13 +87,11 @@ class BootImages(unittest.TestCase):
         data = package(application(), WP2)
         image.container(data, WP2)
         for offset, message in [(4, "header CRC"), (24, "data CRC"),
-                                (0x210, "Unaligned"), (0x21c, "file CRC"),
-                                (0x14, "Unaligned"), (0x12, "bounds")]:
+                                (0x210, "file CRC"), (0x21c, "file CRC"),
+                                (0x14, "bounds"), (0x12, "data CRC")]:
             with self.subTest(offset=offset):
                 bad = bytearray(data)
                 bad[offset] ^= 1
-                if offset == 0x14:
-                    bad.append(0)
                 if offset != 4:
                     struct.pack_into("<I", bad, 4, aota.crc32(bad[8:1024]))
                 with self.assertRaisesRegex(ValueError, message):

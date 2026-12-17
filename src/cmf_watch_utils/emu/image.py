@@ -19,9 +19,7 @@ def container(data, model):
     require(aota.verify_header(header), "AOTA header CRC mismatch")
     start = struct.unpack_from("<H", header, 0x12)[0]
     end, checksum = struct.unpack_from("<II", header, 0x14)
-    require(start == aota.HDR_SIZE and start <= end <= len(data), "Invalid AOTA data bounds")
-    require(end % 512 == 0 and all(entry.off % 512 == 0 for entry in entries),
-            "Unaligned AOTA entry or data end")
+    require(aota.HDR_SIZE <= start <= end <= len(data), "Invalid AOTA data bounds")
     require(aota.crc32(memoryview(data)[start:end]) == checksum, "AOTA data CRC mismatch")
     board = header[0x60:0x7c].split(b"\0", 1)[0].decode("ascii")
     require(board == model.board, f"AOTA board {board!r} does not match {model.board}")
@@ -134,14 +132,10 @@ def verify_package(data, model):
         require(all(hashlib.sha256(files[name]).hexdigest() == digest
                     for name, digest in reference_resources.items()),
                 "This package changes stock resources; prepare matching virtual storage first")
-        # Full images use the stock model-specific trailer. TEMP-only emulator
-        # fixtures below can omit it, including the zero-filled placeholder.
-        if model.name == "wp2":
-            require(hashlib.sha256(data[end:]).hexdigest() ==
-                    "648b05af22f7f17cb54c314a4b7a351e947e086f35878366afb021f86b8885a4",
-                    "Expected the original Watch Pro 2 1.0.0.73 AGPS trailer")
-        else:
-            require(end == len(data), "Unexpected trailer for Watch 3 Pro 1.0.1.77")
+        # Full WP2 images carry AGPS. The stock WP3 image ends at the data
+        # boundary. Keep TEMP-only emulator fixtures separate from both.
+        require((model.name == "wp3" and end == len(data)) or len(data) - end > 24,
+                "Missing or truncated AGPS trailer")
         files = {"TEMP.bin": files["TEMP.bin"]}
     if set(files) == {"TEMP.bin"}:
         destination(nodes, "TEMP.bin", model.temp, 2)
