@@ -89,6 +89,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      # QEMU's nested build environment needs a Python installation with pip.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Prepare stock firmware for the browser
         run: |
           wp3_stock=dumps/binaries/firmware/JX402_w3pro_V1.0.1.77.bin

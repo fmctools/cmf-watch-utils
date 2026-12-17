@@ -59,7 +59,7 @@ if [[ -n "$watch3_stock" ]]; then
     # Older released runtimes use the compact WP3 geometry. Use this
     # checkout for both the virtual NAND writer and the first stock boot.
     mkdir -p "$work/wp3-frames" "$work/wp3-runtime"
-    uv run --locked python emulator/build.py --component qemu --work-dir "$work/native" --output-dir "$work/archives"
+    python3 emulator/build.py --component qemu --work-dir "$work/native" --output-dir "$work/archives"
     tar -xf "$work/archives/cmf-emulator-linux-x64.tar.gz" -C "$work/wp3-runtime" --strip-components 1
     (
         cd "$work/wp3-frames"
