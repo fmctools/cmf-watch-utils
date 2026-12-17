@@ -18,7 +18,7 @@ export function setupAppPicker(model, changed = () => {}, report = () => {}) {
   const catalog = new Map();
   for (const role of roles) {
     const picker = get(`apps-${role}-file`);
-    picker.closest('[data-apps-override]').hidden = model !== 'wp2';
+    picker.closest('[data-apps-override]').hidden = !['wp2', 'wp3'].includes(model);
     picker.addEventListener('change', renderSources);
   }
   get('apps-catalog-add').onclick = async () => {
@@ -38,7 +38,7 @@ export function setupAppPicker(model, changed = () => {}, report = () => {}) {
       render();
       report(`${record.name} added.`);
     } catch (error) { report(error.message, true); }
-    finally { button.disabled = model !== 'wp2'; }
+    finally { button.disabled = !['wp2', 'wp3'].includes(model); }
   };
   async function download(record, collection, progress = report) {
     return downloadFile(`https://fmc.tools/api/${collection}/${record.id}/download`, {
@@ -62,7 +62,7 @@ export function setupAppPicker(model, changed = () => {}, report = () => {}) {
     await loadCatalog();
   }
   async function prepare(validateFirmware, progress = () => {}, hosted = true) {
-    if (model !== 'wp2') throw Error('No compatible Apps firmware is available for this watch.');
+    if (!['wp2', 'wp3'].includes(model)) throw Error('No compatible Apps firmware is available for this watch.');
     const localLoader = localFile('loader');
     const localFirmware = localFile('firmware');
     if (pending && (!localFirmware || !localLoader)) await pending;
@@ -71,7 +71,7 @@ export function setupAppPicker(model, changed = () => {}, report = () => {}) {
     const packages = [];
     const loader = localLoader || await download(dependencies.loader, 'firmwares', progress);
     progress('Checking App Loader and app packages…');
-    packages.push({name: 'L.pkg', bytes: validateAppPackage(new Uint8Array(await loader.arrayBuffer()), 1)});
+    packages.push({name: 'L.pkg', bytes: validateAppPackage(new Uint8Array(await loader.arrayBuffer()), 1, model)});
     for (const [slot, file] of files.entries()) {
       packages.push({name: `${slot}.pkg`, bytes: validateAppPackage(new Uint8Array(await file.arrayBuffer()))});
     }
@@ -82,7 +82,7 @@ export function setupAppPicker(model, changed = () => {}, report = () => {}) {
     if (!parsed) throw Error('Select patched firmware for the Apps preset.');
     progress('Downloading virtual app storage…');
     const nand = await fetchFixture(new URL(hosted ? './fixtures/nand-defaults.bin.gz' : './fixtures/nand-defaults.bin', import.meta.url), {
-      name: 'virtual app storage', size: 2112 * 65536, gzip: hosted,
+      name: 'virtual app storage', size: 2112 * (model === 'wp3' ? 131072 : 65536), gzip: hosted,
     });
     progress('Installing App Loader and selected apps into virtual storage…');
     installAppFiles(nand, packages, model);
@@ -127,29 +127,34 @@ export function setupAppPicker(model, changed = () => {}, report = () => {}) {
   };
   async function loadCatalog() {
     if (catalog.size) return;
-      const query = new URLSearchParams({filter: 'published=true && device="watch_pro_2"', perPage: '100', sort: 'name'});
-      for (let page = 1; ; page++) {
-        query.set('page', page);
-        const response = await fetch(`https://fmc.tools/api/collections/apps/records?${query}`, {signal: AbortSignal.timeout(15000)});
-        if (!response.ok) throw Error('The FMC app catalog could not be loaded.');
-        const result = await response.json();
-        for (const record of result.items) {
-          catalog.set(record.id, record);
-          const option = document.createElement('option');
-          option.value = record.id;
-          option.textContent = `${record.name} · ${record.version}`;
-          get('apps-catalog').append(option);
-        }
-        if (page >= result.totalPages) break;
+    const selector = get('apps-catalog');
+    const query = new URLSearchParams({filter: `published=true && device="${model === 'wp3' ? 'watch_3_pro' : 'watch_pro_2'}"`, perPage: '100', sort: 'name'});
+    for (let page = 1; ; page++) {
+      query.set('page', page);
+      const response = await fetch(`https://fmc.tools/api/collections/apps/records?${query}`, {signal: AbortSignal.timeout(15000)});
+      if (!response.ok) throw Error('The FMC app catalog could not be loaded.');
+      const result = await response.json();
+      for (const record of result.items) {
+        catalog.set(record.id, record);
+        const option = document.createElement('option');
+        option.value = record.id;
+        option.textContent = `${record.name} · ${record.version}`;
+        get('apps-catalog').append(option);
       }
+      if (page >= result.totalPages) break;
+    }
+    if (!catalog.size && model === 'wp3') {
+      selector.options[0].textContent = 'No WP3 apps listed. Upload a local package.';
+      selector.disabled = get('apps-catalog-add').disabled = true;
+    }
   }
   async function update() {
     section.hidden = preset.value !== 'apps';
     if (section.hidden) return;
-    input.disabled = model !== 'wp2';
-    get('apps-catalog').disabled = model !== 'wp2';
-    get('apps-catalog-add').disabled = model !== 'wp2';
-    if (model !== 'wp2') {
+    input.disabled = !['wp2', 'wp3'].includes(model);
+    get('apps-catalog').disabled = !['wp2', 'wp3'].includes(model);
+    get('apps-catalog-add').disabled = !['wp2', 'wp3'].includes(model);
+    if (!['wp2', 'wp3'].includes(model)) {
       report('No compatible patched firmware or App Loader is available for this watch yet.');
       get('apps-firmware-selection').value = 'Unavailable';
       get('apps-loader-selection').value = 'Unavailable';
@@ -158,10 +163,10 @@ export function setupAppPicker(model, changed = () => {}, report = () => {}) {
     if (dependencies) { render(); await loadCatalog(); return; }
     if (pending) return;
     report('Loading compatible firmware and loader…');
-    pending = resolvePreload({apps: [], loader: 'bfe60t13x4bgbgc'}, model);
+    pending = resolvePreload({apps: [], loader: model === 'wp3' ? 'mpbt5dxo5ub4qsl' : 'bfe60t13x4bgbgc'}, model);
     try {
       dependencies = await pending;
-      report('Firmware and loader selected automatically. App Loader has eight app slots.');
+      report('Firmware and loader selected automatically. Select up to eight apps for this preview.');
       render();
       await loadCatalog();
     } catch (error) {

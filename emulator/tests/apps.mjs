@@ -54,7 +54,7 @@ test('preload URLs reject ambiguous firmware and deduplicate app IDs', () => {
 });
 
 test('unsupported model app preload fails before downloading', async () => {
-  await assert.rejects(resolvePreload({apps: ['pyccglfsfijw463']}, 'wp3', () => {
+  await assert.rejects(resolvePreload({apps: ['pyccglfsfijw463']}, 'unknown', () => {
     throw Error('Unexpected network call');
   }), /No verified/);
 });
@@ -106,4 +106,24 @@ test('widget icon trailers reject bad metadata, incorrect length, and corrupt pi
   const badImage = Buffer.from(ok);
   badImage[64] = 1;
   assert.throws(() => validateAppPackage(badImage), /incompatible/);
+});
+
+test('WP3 Apps preset resolves its own firmware and loader', async () => {
+  const result = await resolvePreload({apps: [], loader: 'mpbt5dxo5ub4qsl'}, 'wp3', async url => {
+    const id = url.split('/').pop();
+    const kind = id === 'mpbt5dxo5ub4qsl' ? 'loader' : 'patched';
+    return Response.json({id, device: 'watch_3_pro', published: true, kind});
+  });
+  assert.equal(result.firmware.id, 'htlnxi9413x1m1n');
+  assert.equal(result.loader.kind, 'loader');
+});
+
+test('loader model is mandatory and apps stay model independent', () => {
+  const loader = appPackage({kind: 1, size: 128});
+  assert.throws(() => validateAppPackage(loader, 1, 'wp3'));
+  loader[56] = 2;
+  assert.equal(validateAppPackage(loader, 1, 'wp3'), loader);
+  assert.throws(() => validateAppPackage(loader, 1, 'wp2'));
+  loader[57] = 1;
+  assert.throws(() => validateAppPackage(loader, 1, 'wp3'));
 });

@@ -19,7 +19,7 @@ function validateWidgetIcons(trailer) {
       crc32(trailer.subarray(12)) !== data.getUint32(8, true)) throw Error('Invalid widget icon trailer.');
 }
 
-export function validateAppPackage(bytes, kind = 0) {
+export function validateAppPackage(bytes, kind = 0, model = 'wp2') {
   if (bytes.length < 64) throw Error('App package is truncated.');
   const data = view(bytes);
   const size = data.getUint32(36, true);
@@ -29,7 +29,8 @@ export function validateAppPackage(bytes, kind = 0) {
   if (new TextDecoder().decode(bytes.subarray(0, 4)) !== 'WP2A' ||
       data.getUint16(4, true) !== 1 || bytes[6] !== kind || bytes[7] > 3 ||
       !size || size > 131072 || entry >= size || relocations > Math.floor(size / 4) ||
-      bytes.length < bodyEnd || (kind !== 0 && bytes.length !== bodyEnd) || bytes.subarray(56, 64).some(Boolean) ||
+      bytes.length < bodyEnd || (kind !== 0 && bytes.length !== bodyEnd) ||
+      bytes[56] !== (kind === 1 && model === 'wp3' ? 2 : 0) || bytes.subarray(57, 64).some(Boolean) ||
       crc32(bytes.subarray(0, 52)) !== data.getUint32(52, true) ||
       crc32(bytes.subarray(64, bodyEnd)) !== data.getUint32(48, true)) throw Error('Invalid or incompatible app package.');
   let previous = -1;
@@ -42,24 +43,28 @@ export function validateAppPackage(bytes, kind = 0) {
   return bytes;
 }
 
-export function appVolumeMapping(nand) {
-  if (nand.length !== 2112 * 65536) throw Error('Expected a prepared virtual NAND image.');
+export function appVolumeMapping(nand, model = 'wp2') {
+  // The provisioned WP3 FAT boot sector has OOB tag 1760, distinct from its partition offset.
+  const wp3 = model === 'wp3';
+  const first = wp3 ? 1760 : 820;
+  const end = first + (wp3 ? 248 : 80);
+  if (nand.length !== 2112 * (wp3 ? 131072 : 65536)) throw Error('Expected a prepared virtual NAND image.');
   const data = view(nand);
   const blocks = new Map();
   for (let offset = 0; offset < nand.length; offset += 2112 * 64) {
     const tag = offset + 2048;
     const marker = data.getUint32(tag, true);
     const logical = data.getUint16(tag + 6, true);
-    if (![0xff00ffff, 0xff01ffff].includes(marker) || data.getUint16(tag + 4, true) || logical < 820 || logical >= 900) continue;
+    if ((marker & 0xff00ffff) >>> 0 !== 0xff00ffff || data.getUint16(tag + 4, true) || logical < first || logical >= end) continue;
     if (blocks.has(logical)) throw Error('Ambiguous app-storage NAND mapping.');
     blocks.set(logical, offset);
   }
   const pages = [];
-  for (let logical = 820; logical < 900; logical++) {
+  for (let logical = first; logical < end; logical++) {
     if (!blocks.has(logical)) throw Error('This stock fixture needs app-storage preparation.');
     for (let page = 0; page < 64; page++) {
       const offset = blocks.get(logical) + page * 2112;
-      if (page && (![0x5500ffff, 0x5501ffff].includes(data.getUint32(offset + 2048, true)) ||
+      if (page && ((data.getUint32(offset + 2048, true) & 0xff00ffff) !== 0x5500ffff ||
           data.getUint16(offset + 2052, true) !== page || data.getUint16(offset + 2054, true) !== logical)) {
         throw Error('Unsupported app-storage page mapping.');
       }
@@ -70,8 +75,8 @@ export function appVolumeMapping(nand) {
 }
 
 export function installAppFiles(nand, packages, model) {
-  if (model !== 'wp2') throw Error('Installable app storage is not verified for this model.');
-  const pages = appVolumeMapping(nand);
+  if (!['wp2', 'wp3'].includes(model)) throw Error('Installable app storage is not verified for this model.');
+  const pages = appVolumeMapping(nand, model);
   const volume = new Uint8Array(pages.length * 2048);
   pages.forEach((offset, index) => volume.set(nand.subarray(offset, offset + 2048), index * 2048));
   const populated = populateAppVolume(volume, packages);

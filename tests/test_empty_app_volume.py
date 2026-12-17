@@ -19,6 +19,13 @@ class EmptyAppVolume(unittest.TestCase):
         self.assertEqual(len(b), 4 * 1024 * 1024)
         self.assertTrue(all(x == 255 for x in b[512 * 512:]))
 
+    def test_wp3_fat16_geometry(self):
+        volume = empty_app_volume(31 * 1024 * 1024)
+        sector, cluster, reserved, fats, root, total, media, fat = struct.unpack_from('<HBHBHHBH', volume, 11)
+        self.assertEqual((sector, cluster, total), (512, 4, 63488))
+        self.assertEqual((total - reserved - fats * fat - root * 32 // sector) // cluster, 15744)
+        self.assertEqual(volume[512:516], bytes([media, 255, 255, 255]))
+
     def test_invalid_sizes_fail(self):
         for size in [0, 512, 1024 * 1024 + 1, 15 * 1024 * 1024]:
             with self.assertRaises(ValueError): empty_app_volume(size)

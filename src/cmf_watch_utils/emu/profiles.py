@@ -106,7 +106,7 @@ WP2 = Model("wp2", "CMF Watch Pro 2", "jx402_01_3089c", "ats3089c-wp2",
             Partition(4, 0x24000, 0x34b000), Partition(5, 0x3d3000, 0x10000),
             Partition(254, 0, 0x380000), 0x200, 0x10000000, 0x2ff00000, 0x30000000)
 WP3 = Model("wp3", "CMF Watch 3 Pro", "jx402_08", "ats3089c-wp2",
-            "QEMU_WP2_", 0x400000, 2112 * 65536, 790,
+            "QEMU_WP2_", 0x400000, 2112 * 131072, 790,
             WP2.app, WP2.sdfs, WP2.temp, 0x200, 0x10000000, 0x2ff00000, 0x30000000)
 WP1 = Model("wp1", "CMF Watch Pro", "ats3085c_jx_watch_ext_nor_max", "wp1-startup-probe",
             "QEMU_WP1_", 0x2000000, 0, 0,

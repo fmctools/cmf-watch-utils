@@ -115,9 +115,36 @@ payload from the saved virtual NAND and checked it against the package. The
 host installer applied it to a new virtual flash image, and the installed
 application booted and drew its test screen.
 
-This establishes transfer, stock validation, reboot and modeled installation
-for that package. It does not establish full stock resource updates, interrupted
-updates, rollback, or execution of the physical bootloader.
+The virtual stock transport accepts full WP3 packages with matching stock
+resources. The validator checks the header, data and entry CRCs, entry
+bounds and the manifest. For these full images the data end at
+`0x14` is EOF on WP3. WP2 1.0.0.73 has a separate AGPS trailer outside
+the data CRC, so compare its SHA-256 with the original before relying on it.
+Both tested WP2 packages had the same trailer. The emulator checks its
+magic and declared length. These checks cannot detect a changed payload.
+TEMP-only emulator fixtures have separate rules and are unsuitable for
+physical installation.
+
+A second test used stock 1.0.1.77 and FMC 1.0.1.77-wp3.1 with the
+[Watch 3 Pro storage layout](/storage-explorer/watch-pro-3/). The emulator
+models 256 MiB of NAND main data with 246 MiB of logical storage. It uses
+a compatible Winbond geometry rather than reproducing the XTX chip exactly.
+
+| Interruption during transfer | Next boot | Retry with the same package |
+| --- | --- | --- |
+| After 390,747 bytes served | Stock launcher | Transferred 1,955,295 bytes again |
+| After 1,564,895 bytes served | Upgrade QR screen after a resource check failed | Transferred 405,327 bytes and returned to the launcher after modeled installation |
+
+Both retries produced the same application and system resource bytes as an
+uninterrupted installation. The byte counts describe these runs. They are
+not thresholds for recovery. The guest requested selected parts of the OTA
+package, so the counts differ from the full download size.
+
+A reverse OTA to stock 1.0.1.77 restored the stock application and booted.
+The WP3 loader file remained on the app volume. Returning to stock does
+not demonstrate a factory wipe. These tests used the guest OTA service and
+a host installer for the final NOR copy. They do not cover loss of power
+during that copy, a full NAND rewrite or the physical bootloader.
 
 Automatic extraction from arbitrary Watch 3 Pro NAND snapshots remains unverified.
 The test supplied an already extracted payload through `emu recover --pending-temp`.

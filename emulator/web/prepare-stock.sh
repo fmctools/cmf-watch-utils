@@ -56,14 +56,11 @@ uv run --locked python emulator/web/stage.py \
 
 if [[ -n "$watch3_stock" ]]; then
     product_cdn=https://cdn.shopify.com/s/files/1/0579/8091/1768/files
-    wp3_release=https://github.com/fmctools/cmf-watch-utils/releases/download/emulator-v0.1.0-preview.8
+    # Older released runtimes use the compact WP3 geometry. Use this
+    # checkout for both the virtual NAND writer and the first stock boot.
     mkdir -p "$work/wp3-frames" "$work/wp3-runtime"
-    curl -fLsS --retry 3 "$wp3_release/cmf-emulator-linux-x64.tar.gz" -o "$work/wp3-qemu.tar.gz"
-    (cd "$work" && sha256sum -c <<'SUMS'
-36d45acab59c452f98f4997258ab96b5bd2443e03846cb8d6203080f31e72ef7  wp3-qemu.tar.gz
-SUMS
-)
-    tar -xf "$work/wp3-qemu.tar.gz" -C "$work/wp3-runtime" --strip-components 1
+    python3 emulator/build.py --component qemu --work-dir "$work/native" --output-dir "$work/archives"
+    tar -xf "$work/archives/cmf-emulator-linux-x64.tar.gz" -C "$work/wp3-runtime" --strip-components 1
     (
         cd "$work/wp3-frames"
         curl -fLsS --retry 3 "$product_cdn/0000s_0045_CMF-Watch-3-Pro-dark-grey.png?v=1753682898&width=768" -o dark-grey.png
@@ -79,7 +76,7 @@ SUMS
     )
     uv run --locked cmf-watch-utils emu prepare-fixtures --profile wp3-stock \
         --fixtures "$work/wp3-fixtures" --stock "$watch3_stock" --provisioning-stock "$work/stock.bin" \
-        --nand-id "$work/nand-id.bin" --qemu "$work/runtime/qemu-system-arm" \
+        --nand-id "$work/nand-id.bin" --qemu "$work/wp3-runtime/qemu-system-arm" \
         --rom "$work/runtime/compat.bin" --provisioner "$work/runtime" --gdb gdb-multiarch
     uv run --locked --with unicorn==2.1.4 python emulator/prepare-stock-audio.py \
         --stock "$watch3_stock" --decoder "$work/decoder" \

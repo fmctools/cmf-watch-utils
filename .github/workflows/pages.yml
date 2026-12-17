@@ -89,12 +89,17 @@ jobs:
         with:
           python-version: '3.12'
 
+      # QEMU's nested build environment needs a Python installation with pip.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Prepare stock firmware for the browser
         run: |
           wp3_stock=dumps/binaries/firmware/JX402_w3pro_V1.0.1.77.bin
           git lfs pull --include="$wp3_stock" --exclude=""
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gdb-multiarch gcc-arm-none-eabi libnewlib-arm-none-eabi libglib2.0-0 libpixman-1-0 libfdt1 libpulse0
+          sudo apt-get install -y --no-install-recommends gdb-multiarch gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential ninja-build pkg-config libglib2.0-dev libpixman-1-dev libfdt-dev libpulse-dev
           bash emulator/web/prepare-stock.sh "$wp3_stock"
           wp1_stock=dumps/binaries/wp1/11.0.0.57/stock-ota.bin
           git lfs pull --include="$wp1_stock" --exclude=""

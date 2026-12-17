@@ -45,11 +45,22 @@ PARTITIONS = (
 )
 RESOURCES = {"sdfs_k": "sdfs_k.bin", "font": "fonts.bin", "res_a": "res.bin",
              "res_e": "res_e.bin", "res_b": None}
-WP3_SLOTS = {"res_a": (0x1280000, 0x1000000), "res_b": (0x2280000, 0x200000),
-             "res_e": (0x2480000, 0x3000000)}
-WP3_PARTITIONS = tuple((name, kind, fid, flags, *WP3_SLOTS.get(name, (offset, size)))
-                       for name, kind, fid, flags, offset, size in PARTITIONS) + (
-                           ("res_d", 4, 13, 32, 0x5480000, 0x300000),)
+# WP3 1.0.1.77 physical partition table. res_f and res_g are not in the OTA.
+WP3_PARTITIONS = tuple(row for row in PARTITIONS if row[3] != 32) + (
+    ("fw0_temp", 5, 254, 32, 0, 0x380000),
+    ("sdfs_k", 4, 20, 32, 0x380000, 0x100000),
+    ("dstorage", 4, 249, 32, 0x480000, 0x200000),
+    ("font", 4, 12, 32, 0x680000, 0x700000),
+    ("res_d", 4, 13, 32, 0xd80000, 0x1300000),
+    ("res_a", 4, 10, 32, 0x2080000, 0x1000000),
+    ("res_b", 4, 11, 32, 0x3080000, 0x100000),
+    ("res_e", 4, 14, 32, 0x3180000, 0x2e00000),
+    ("res_f", 4, 15, 32, 0x5f80000, 0x6d80000),
+    ("res_g", 4, 16, 32, 0xcd00000, 0x600000),
+    ("runtimel", 4, 250, 32, 0xd300000, 0x200000),
+    ("big_data", 4, 248, 32, 0xd500000, 0x200000),
+    ("udisk", 4, 40, 32, 0xd700000, 0x1f00000),
+)
 WP3_RESOURCES = dict(RESOURCES, res_b="res_b.bin", res_d="res_d.bin")
 
 
@@ -84,8 +95,9 @@ def build_nor(stock, profile):
 
 
 def empty_app_volume(size_bytes=10 * 1024 * 1024):
-    if size_bytes % 512 or not 1024 * 1024 <= size_bytes <= 14 * 1024 * 1024:
-        raise ValueError("Expected a 1 to 14 MiB sector-aligned virtual volume")
+    mib = 1024 * 1024
+    if size_bytes % 512 or not (mib <= size_bytes <= 14 * mib or size_bytes == 31 * mib):
+        raise ValueError("Expected a sector-aligned 1 to 14 MiB volume or the 31 MiB WP3 volume")
     volume = bytearray(b"\xff" * size_bytes)
     volume[:512 * 512] = bytes(512 * 512)
     volume[:11] = b"\xeb\xfe\x90MSDOS5.0"
@@ -115,8 +127,8 @@ def stage_resources(stock, profile, target):
             require(payload.startswith(b"sdfs.bin") and len(padded) <= size, f"Invalid SDFS for {name}")
             struct.pack_into("<III", header, 12 * index, offset, len(padded), STAGING + staging.tell())
             staging.write(padded)
-        if not wp3:
-            payload = empty_app_volume()
+        if "udisk" in layout:
+            payload = empty_app_volume(layout["udisk"][1])
             struct.pack_into("<III", header, 12 * len(resources), layout["udisk"][0], len(payload), STAGING + staging.tell())
             staging.write(payload)
         staging.seek(0)
@@ -216,6 +228,8 @@ def prepare(args, profile):
     pending = work / "nand.pending"
     env = runtime_env(args, profile.model, NOR=provisioning_nor, NAND_EXPORT=pending,
                       NAND_PROGRAM=program, NAND_STAGING=staging)
+    if wp3:
+        env["QEMU_WP2_LARGE_NAND"] = "1"
     try:
         stage_resources(stock, profile, staging)
         provision_nand(args, profile, work, env, qemu, debugger, elf, pending)

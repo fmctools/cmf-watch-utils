@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 import struct
 from types import SimpleNamespace
@@ -165,7 +166,17 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<I", table, len(table) - 4)[0], aota.crc32(table[:-4]))
         slots = sorted((offset, offset + length, name)
                        for name, _, _, flags, offset, length in prepare.WP3_PARTITIONS if flags == 32)
-        self.assertIn((0x5480000, 0x5780000, "res_d"), slots)
+        reference = (Path(__file__).resolve().parents[1] / "site/public/storage-explorer"
+                     / "watch-pro-3/downloads/wp3-storage-structure.v1.json")
+        nodes = json.loads(reference.read_text(encoding="utf-8"))["nodes"]
+        expected = sorted((n["name"], n["partitionFileId"], n["range"]["startByte"], n["sizeBytes"])
+                          for n in nodes if "partitionFileId" in n)
+        self.assertEqual(expected, sorted((name, fid, start, size)
+                                         for name, _, fid, _, start, size in prepare.WP3_PARTITIONS))
+        self.assertEqual(profile.model.nand_bytes, 131072 * 2112)
+        self.assertEqual(slots[-1], (215 << 20, 246 << 20, "udisk"))
+        volume = prepare.empty_app_volume(31 << 20)
+        self.assertEqual((len(volume) - 512 * 512) // 2048, 15744)
         for first, second in zip(slots, slots[1:]):
             self.assertLessEqual(first[1], second[0], (first[2], second[2]))
 

@@ -11,7 +11,7 @@ RAW_PAGE = 2112
 PAGES_PER_BLOCK = 64
 FACE_PARTITIONS = {
     "wp2": (0x34, 96, "local273.wfc", "local277.wfc"),
-    "wp3": (0x2a4, 24, "local274.wfc", "local822.wfc"),
+    "wp3": (108, 152, "local274.wfc", "local822.wfc"),
 }
 MAX_FACE = 3021359
 FMC = "https://fmc.tools/api"
@@ -57,7 +57,7 @@ def download_face(face_id, model="wp2"):
 
 
 def face_pages(nand, first_block, block_count):
-    if len(nand) != RAW_PAGE * 65536:
+    if len(nand) != RAW_PAGE * (131072 if first_block == 108 else 65536):
         raise ValueError("Expected the prepared NAND image.")
     blocks = {}
     for offset in range(0, len(nand), RAW_PAGE * PAGES_PER_BLOCK):

@@ -1,5 +1,5 @@
 import {syncSliderFill, buildCylinder} from './simulation-controls.mjs';
-import {validateApplication, validateBootFiles} from './boot-image.mjs';
+import {validateApplication, validateBootFiles, wp3AppsPreview} from './boot-image.mjs';
 import {setupFrame} from './frame.mjs';
 import {cachedFetch, preferences, saveBootDraft, takeBootDraft} from './persistence.mjs';
 import {lockBootControls, captureBootFiles, restoreBootFiles} from './boot-controls.mjs';
@@ -1108,8 +1108,8 @@ async function readBootOverrides() {
       await sdfs.slice(0, 8).text() !== 'sdfs.bin')) {
     throw Error('Choose a companion SDFS image up to 64 KiB with a custom application.');
   }
-  if (nand && nand.size !== 2112 * 65536) {
-    throw Error('Virtual NAND must be a 138,412,032-byte prepared raw image.');
+  if (nand && nand.size !== 2112 * (watch3 ? 131072 : 65536)) {
+    throw Error('Virtual NAND must be a prepared raw image for this model.');
   }
   if (firmware) {
     if (firmware.size > 64 * 1024 ** 2) throw Error('Firmware packages must be 64 MiB or smaller.');
@@ -1176,7 +1176,7 @@ async function loadFixtures(nandOverride, useStockAudio) {
   const names = [...requiredFixtures];
   if (available.includes(textureIndex) || selected.has(textureIndex)) names.push(textureIndex);
   if (useStockAudio && available.includes(stockAudio)) names.push(stockAudio);
-  const sizes = { [nandName]: 2112 * 65536, 'nor.bin': 0x400000, 'nand-id.bin': 790, 'compat.bin': 65536 };
+  const sizes = { [nandName]: 2112 * (watch3 ? 131072 : 65536), 'nor.bin': 0x400000, 'nand-id.bin': 790, 'compat.bin': 65536 };
   const download = new AbortController();
   try {
     return await Promise.all(names.map(async name => {
@@ -1225,6 +1225,9 @@ $('start').onclick=async()=>{
         ? 'Loading stock firmware and virtual storage…'
         : 'Loading the runtime and virtual storage…', false, 'loading');
       files = await loadFixtures(overrides.nand, !overrides.app);
+      if (watch3 && bootPreset.value === 'apps') {
+        overrides.app = wp3AppsPreview(overrides.app, files.find(([name]) => name === 'nor.bin')[1]);
+      }
       if (overrides.face || overrides.catalogFace) {
         status(overrides.catalogFace ? `Installing ${overrides.catalogFace.name}…` : 'Installing watch face…', false, 'loading');
         const face = overrides.face || await downloadCatalogFace(overrides.catalogFace);
@@ -1271,7 +1274,9 @@ $('start').onclick=async()=>{
       locateFile:name=>new URL(name, runtimeURL).href,
       print:log,printErr:log,onAbort:reason=>guestStopped(reason ? `Runtime aborted: ${reason}` : 'Runtime aborted. See the watch log.'),
       onExit:code=>guestStopped(`Emulator exited (${code}). See the watch log.`),
-      arguments:['-M','ats3089c-wp2','-bios','/watch/compat.bin',
+      // Keep the 264 MiB raw WP3 NAND and translation cache within the WASM heap.
+      arguments:[...(watch3 ? ['-accel', 'tcg,tb-size=16'] : []),
+        '-M','ats3089c-wp2','-bios','/watch/compat.bin',
         ...(!customApp && !watch3 ? ['-kernel', '/watch/app.bin'] : []),
         ...(debug?['-d','unimp','-D','/watch/qemu.log']:[]),
         '-display','none','-monitor','none','-serial','file:/watch/uart.log','-serial','null','-serial','null',
