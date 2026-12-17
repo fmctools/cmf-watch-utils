@@ -162,7 +162,9 @@ def cmd_ota(args):
     profile = PROFILES[args.profile]
     result = image.report(data, profile.model)
     files, _, _ = image.container(data, profile.model)
-    image.require(set(files) == {"TEMP.bin"}, "OTA transport requires an outer TEMP container")
+    full_wp3 = args.command == "emu" and args.protocol == "stock" and profile.model.name == "wp3"
+    image.require("TEMP.bin" in files and (full_wp3 or len(files) == 1),
+                  "OTA transport requires an outer TEMP container")
     image.require(args.protocol != "actions" or not result["agps_trailer_bytes"],
                   "Actions transport expects a standalone AOTA without a CMF trailer")
     result.update(protocol=args.protocol, target=("virtual" if args.command == "emu" else

@@ -115,6 +115,14 @@ payload from the saved virtual NAND and checked it against the package. The
 host installer applied it to a new virtual flash image, and the installed
 application booted and drew its test screen.
 
+The virtual stock transport accepts full WP3 packages with matching stock
+resources. The validator checks the header, data and entry CRCs, aligned
+entry offsets and the manifest. For these full images the data end at
+`0x14` is EOF on WP3. WP2 1.0.0.73 has a separate AGPS trailer outside
+the data CRC, so the emulator compares it with the stock trailer hash.
+TEMP-only emulator fixtures have separate rules and are unsuitable for
+physical installation.
+
 A second test used stock 1.0.1.77 and FMC 1.0.1.77-wp3.1 with the
 [Watch 3 Pro storage layout](/storage-explorer/watch-pro-3/). The emulator
 models 256 MiB of NAND main data with 246 MiB of logical storage. It uses
