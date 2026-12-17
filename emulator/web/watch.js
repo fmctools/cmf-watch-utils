@@ -1274,7 +1274,9 @@ $('start').onclick=async()=>{
       locateFile:name=>new URL(name, runtimeURL).href,
       print:log,printErr:log,onAbort:reason=>guestStopped(reason ? `Runtime aborted: ${reason}` : 'Runtime aborted. See the watch log.'),
       onExit:code=>guestStopped(`Emulator exited (${code}). See the watch log.`),
-      arguments:['-M','ats3089c-wp2','-bios','/watch/compat.bin',
+      // Keep the 264 MiB raw WP3 NAND and translation cache within the WASM heap.
+      arguments:[...(watch3 ? ['-accel', 'tcg,tb-size=16'] : []),
+        '-M','ats3089c-wp2','-bios','/watch/compat.bin',
         ...(!customApp && !watch3 ? ['-kernel', '/watch/app.bin'] : []),
         ...(debug?['-d','unimp','-D','/watch/qemu.log']:[]),
         '-display','none','-monitor','none','-serial','file:/watch/uart.log','-serial','null','-serial','null',
