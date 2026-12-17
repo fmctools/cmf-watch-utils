@@ -4,17 +4,19 @@
  */
 #define NAND_PAGE 2112u
 #define NAND_PAGES 65536u
+#define WP3_NAND_PAGES 131072u
 typedef struct Wp2Nand {
     uint8_t *data;
     uint8_t cache[NAND_PAGE], tx[NAND_PAGE+16], feature[256];
-    unsigned txlen, rxpos, row, logs;
+    unsigned pages, txlen, rxpos, row, logs;
     uint32_t ctl, bc;
 } Wp2Nand;
 
-static void nand_init(Wp2Nand *n)
+static void nand_init(Wp2Nand *n, bool large)
 {
-    n->data=g_malloc((size_t)NAND_PAGE*NAND_PAGES);
-    memset(n->data,255,(size_t)NAND_PAGE*NAND_PAGES);
+    n->pages = large ? WP3_NAND_PAGES : NAND_PAGES;
+    n->data=g_malloc((size_t)NAND_PAGE*n->pages);
+    memset(n->data,255,(size_t)NAND_PAGE*n->pages);
     memset(n->cache,255,sizeof(n->cache));
     n->feature[0xa0]=0; /* development medium, initially unprotected */
     n->feature[0xb0]=0x18; /* ECC and buffer mode */
@@ -34,7 +36,7 @@ static void nand_end(Wp2Nand *n)
         if(n->txlen==3 && (n->tx[1]==0xa0 || n->tx[1]==0xb0)) n->feature[n->tx[1]]=n->tx[2];
         break;
     case 0x13:
-        if(n->txlen==4 && row<NAND_PAGES) {
+        if(n->txlen==4 && row<n->pages) {
             n->row=row; memcpy(n->cache,n->data+(size_t)row*NAND_PAGE,NAND_PAGE);
         }
         break;
@@ -44,14 +46,14 @@ static void nand_end(Wp2Nand *n)
             memcpy(n->cache+col,n->tx+3,MIN(n->txlen-3,NAND_PAGE-col));
         break;
     case 0x10:
-        if(n->txlen==4 && row<NAND_PAGES && (n->feature[0xc0]&2)) {
+        if(n->txlen==4 && row<n->pages && (n->feature[0xc0]&2)) {
             if(n->feature[0xa0]&0x7c) n->feature[0xc0]|=8;
             else for(unsigned i=0;i<NAND_PAGE;i++) n->data[(size_t)row*NAND_PAGE+i]&=n->cache[i];
             n->feature[0xc0]&=~2;
         }
         break;
     case 0xd8:
-        if(n->txlen==4 && row<NAND_PAGES && (n->feature[0xc0]&2)) {
+        if(n->txlen==4 && row<n->pages && (n->feature[0xc0]&2)) {
             if(n->feature[0xa0]&0x7c) n->feature[0xc0]|=4;
             else memset(n->data+(size_t)(row&~63u)*NAND_PAGE,255,64*NAND_PAGE);
             n->feature[0xc0]&=~2;
@@ -68,7 +70,7 @@ static uint8_t nand_rx(Wp2Nand *n)
 {
     uint8_t value=255;
     switch(n->tx[0]) {
-    case 0x9f: { const uint8_t id[]={0xef,0xaa,0x21,0}; value=id[n->rxpos%4]; break; }
+    case 0x9f: { const uint8_t id[]={0xef,0xaa,n->pages == WP3_NAND_PAGES ? 0x22 : 0x21,0}; value=id[n->rxpos%4]; break; }
     case 0x0f: case 5: value=n->feature[n->tx[1]];break;
     case 3: case 0xb: case 0x3b: case 0x6b: case 0xbb: case 0xeb: {
         unsigned col=(n->tx[1]<<8)|n->tx[2];

@@ -140,19 +140,25 @@ This workflow loads the selected application into virtual storage and boots it.
 It does not test Bluetooth transfer or the update installer. Use
 [desktop OTA testing](/emulator/ota-recovery/) for those stages.
 
+On Watch 3 Pro, use a freshly prepared 256 MiB NAND image. Older 128 MiB
+emulator images use different partition addresses. Keep those saves with the
+older runtime. Padding an old file does not move its partitions.
+The [storage reference](/storage-explorer/watch-pro-3/) shows how the 31 MiB
+app volume and the separate recording volume fit into the layout.
+
 ## Installable apps from FMC
 
 The [FMC app store](https://fmc.tools/apps) also distributes `.wp2app` packages.
 These are different from a raw `app.bin` or an AOTA firmware update. They need
-the matching patched Watch Pro 2 firmware and App Loader. Do not put them in
+patched firmware and an App Loader built for the selected watch. Watch Pro 2 and Watch 3 Pro use different loaders. Do not put them in
 **Application image** or **Firmware package**.
 
 1. Select **Apps firmware** under **Boot preset**.
 2. The compatible patched firmware and App Loader are selected automatically.
-   Their names and versions appear above the app list.
+   Their names and versions appear above the app list. If the catalog has no
+   apps for your model, use a compatible local package or boot with just the loader.
 3. Choose an app from **FMC apps** and click **Add selected app**, or select one
-   or more local `.wp2app` files under **Add apps**. Up to eight apps fit in the
-   loader's slots. Each selected file has a **Remove** control.
+   or more local `.wp2app` files under **Add apps**. The browser accepts up to eight apps per preview. Each selected file has a **Remove** control.
 4. Choose **Apply and restart**, or **Boot selection** if the watch has not started.
    The browser downloads the firmware and loader, checks the
    packages, and installs them into virtual storage before booting.

@@ -2,6 +2,7 @@ const identifier = /^[a-z0-9]{15}$/;
 const devices = {wp1: 'watch_pro', wp2: 'watch_pro_2', wp3: 'watch_3_pro'};
 const origin = 'https://fmc.tools';
 const appPresets = {
+  wp3: {firmware: 'htlnxi9413x1m1n', loader: 'mpbt5dxo5ub4qsl'},
   wp2: {firmware: 'kqbnulphohzw2wb', loader: 'bfe60t13x4bgbgc'},
 };
 
@@ -54,7 +55,7 @@ export function parsePreload(search) {
     if (key === 'app') plan.apps = [...new Set(values)];
     else if (values.length) plan[key] = values[0];
   }
-  if (plan.apps.length > 8) throw Error('App Loader has eight app slots.');
+  if (plan.apps.length > 8) throw Error('Select up to eight apps for this preview.');
   return plan;
 }
 

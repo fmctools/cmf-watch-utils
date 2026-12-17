@@ -22,7 +22,7 @@ static bool wp2_de_layer(Wp2DeLayer *layer, const uint32_t *r, unsigned i)
         .address = reg[2], .stride = reg[3], .color = reg[7],
         .alpha = fmt == 7,
         .indexed = fmt == 7 && (alpha_cfg & 8),
-        .bits = fmt == 7 ? alpha_bits[alpha_cfg & 3] : 16,
+        .bits = fmt == 6 ? 24 : fmt == 7 ? alpha_bits[alpha_cfg & 3] : 16,
         .bit_offset = fmt == 7 ? (alpha_cfg >> 4) & 7 : 0,
         .msb_first = !!(alpha_cfg & 4),
         .no_stride = !!(ctl & (1u << (i ? 30 : 31))),
@@ -37,7 +37,7 @@ static bool wp2_de_layer(Wp2DeLayer *layer, const uint32_t *r, unsigned i)
     if (!layer->enabled) {
         return true;
     }
-    return (fmt == 0 || fmt == 7) && layer->bit_offset % layer->bits == 0 &&
+    return (fmt == 0 || fmt == 7 || (fmt == 6 && !layer->byte_swap && !(ctl & (1u << (i ? 11 : 10))))) && layer->bit_offset % layer->bits == 0 &&
            !(ctl & (1u << (i ? 25 : 19))) &&
            (!i || !(ctl & (1u << 28))) &&
            (!i || !(ctl & 2)) &&
@@ -118,7 +118,7 @@ static bool wp2_de_row(const Wp2DeLayer *layer, unsigned y, unsigned width,
     unsigned offset = (y - layer->y) * pitch + layer->bit_offset;
     unsigned start = offset % 8;
     unsigned length = (start + count * layer->bits + 7) / 8;
-    uint8_t bytes[466 * 2 + 1];
+    uint8_t bytes[466 * 3 + 1];
     uint64_t address = (uint64_t)layer->address + offset / 8;
     if (address + length > 0x40000000 ||
         address_space_read(&address_space_memory, address, MEMTXATTRS_UNSPECIFIED,
@@ -127,6 +127,17 @@ static bool wp2_de_row(const Wp2DeLayer *layer, unsigned y, unsigned width,
     }
     for (unsigned x = 0; x < count; x++) {
         uint16_t *dst = row + layer->x + x;
+        if (layer->bits == 24) {
+            const uint8_t *src = bytes + x * 3;
+            uint16_t rgb = wp2_de_pixel(layer, src);
+            unsigned a = src[2] * plane_alpha / 255;
+            unsigned inv = 255 - a;
+            unsigned red = ((rgb >> 11) * a + (*dst >> 11) * inv + 127) / 255;
+            unsigned green = (((rgb >> 5) & 63) * a + ((*dst >> 5) & 63) * inv + 127) / 255;
+            unsigned blue = ((rgb & 31) * a + (*dst & 31) * inv + 127) / 255;
+            *dst = (red << 11) | (green << 5) | blue;
+            continue;
+        }
         if (!layer->alpha) {
             *dst = wp2_de_pixel(layer, bytes + x * 2);
             continue;

@@ -7,7 +7,7 @@ const viewOf = bytes => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteL
 const align64 = size => Math.ceil(size / 64) * 64;
 const facePartitions = {
   wp2: {firstBlock: 0x34, blocks: 96, primary: 'local273.wfc', spare: 'local277.wfc'},
-  wp3: {firstBlock: 0x2a4, blocks: 24, primary: 'local274.wfc', spare: 'local822.wfc'},
+  wp3: {firstBlock: 108, blocks: 152, primary: 'local274.wfc', spare: 'local822.wfc'},
 };
 
 function sum32(bytes) {
@@ -20,7 +20,7 @@ function sum32(bytes) {
 }
 
 function facePages(nand, {firstBlock, blocks: count}) {
-  if (nand.length !== rawPageSize * 65536) throw Error('Expected the prepared NAND image.');
+  if (nand.length !== rawPageSize * (firstBlock === 108 ? 131072 : 65536)) throw Error('Expected the prepared NAND image.');
   const view = viewOf(nand);
   const blockSize = rawPageSize * pagesPerBlock;
   const blocks = new Map();

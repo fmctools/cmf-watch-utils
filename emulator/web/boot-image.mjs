@@ -51,3 +51,27 @@ export function validateBootFiles(files) {
   const app = files.find(([name]) => name === 'app.bin')?.[1];
   if (app) validateApplication(app);
 }
+
+// Keep the staged preview's launcher and display settings when replacing
+// the stock app with a compatible WP3 Apps build. Never edit the upload.
+export function wp3AppsPreview(app, nor) {
+  const view = new DataView(app.buffer, app.byteOffset, app.byteLength);
+  const end = HEADER + view.getUint32(24, true);
+  if (end > app.length || end < 0x155b4e || end % 4) throw Error('Invalid WP3 Apps image.');
+  const result = app.slice();
+  const fields = new DataView(result.buffer);
+  for (const [at, original, preview] of [
+    [0x45154, [0x10,0xb5,0x58,0x20,0x81,0xf1,0xb3,0xfe], [0xdf,0xf8,0,0xf0,0x81,0x7f,0,0]],
+    [0x155b4a, [2,0xfb,0,0xf4], [0x6f,0xf0,0,4]],
+  ]) {
+    if (!original.every((v, i) => app[at + i] === v) ||
+        !preview.every((v, i) => nor[APP_OFFSET + at + i] === v)) {
+      throw Error('This WP3 build needs matching preview fixtures. Use Custom firmware for a direct boot.');
+    }
+    result.set(preview, at);
+  }
+  fields.setUint32(28, 0xffffffff - sum32(result, HEADER, end), true);
+  fields.setUint32(32, 0, true);
+  fields.setUint32(32, 0xffffffff - sum32(result, 0, HEADER), true);
+  return result;
+}

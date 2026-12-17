@@ -741,7 +741,7 @@ static void acts_input_tick(void *opaque)
         }
         bool ok = g_file_set_contents(nor_path, (const char *)nor, 0x400000, NULL) &&
             g_file_set_contents(nand_path, (const char *)s->nand.data,
-                                (gsize)NAND_PAGE * NAND_PAGES, NULL);
+                                (gsize)NAND_PAGE * s->nand.pages, NULL);
         g_autofree char *ack = g_strdup_printf("%u %s", x, ok ? "ok" : "error");
         g_file_set_contents(ack_path, ack, -1, NULL);
     } else if (sscanf(line, "t %u %u %u", &down, &x, &y) == 3 &&
@@ -839,7 +839,7 @@ static void acts_wd_expire(void *opaque)
     if (s->ota_nand_snapshot && s->regs[0xc03c / 4] == 0x42520002) {
         g_autoptr(GError) error = NULL;
         if (!g_file_set_contents(s->ota_nand_snapshot, (const char *)s->nand.data,
-                                 (size_t)NAND_PAGE * NAND_PAGES, &error)) {
+                                 (size_t)NAND_PAGE * s->nand.pages, &error)) {
             error_report("OTA NAND snapshot failed: %s", error->message);
         }
         s->ota_nand_snapshot = NULL;
@@ -3006,7 +3006,8 @@ static void acts_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
         uint32_t old=s->regs[addr/4];
         s->regs[addr/4]=(value&~65u)|((old&64)&~(value&64));
         qemu_set_irq(s->wd_irq,!!(s->regs[addr/4]&64));
-        if(!(value&16)) timer_del(s->wd_timer);
+        /* The offline provisioner takes over the CPU and cannot service the watchdog. */
+        if (!(value & 16) || s->nand_export) timer_del(s->wd_timer);
         else if((value&1) || !(old&16)) timer_mod(s->wd_timer,
              qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL)+(176LL<<((value>>1)&7))*1000000);
         return;
@@ -3196,7 +3197,7 @@ static void acts_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
         if (value != 0) {
             error_report("NAND provisioning failed, stage %" PRIu64, value);
         } else if (!g_file_set_contents(s->nand_export, (const char *)s->nand.data,
-                                        (size_t)NAND_PAGE * NAND_PAGES, &error)) {
+                                        (size_t)NAND_PAGE * s->nand.pages, &error)) {
             error_report("NAND export failed: %s", error->message);
             g_error_free(error);
         } else {
@@ -3630,11 +3631,12 @@ static bool acts_wp3_stock_health(ActsState *s)
 static void acts_init(MachineState *machine)
 {
     ActsState *s = g_new0(ActsState, 1);
-    nand_init(&s->nand);
+
     s->exploratory = g_strcmp0(g_getenv("QEMU_WP2_EXPLORATORY"), "1") == 0;
     s->host_rtc = g_strcmp0(g_getenv("QEMU_WP2_HOST_RTC"), "1") == 0;
     s->stock_awake = g_strcmp0(g_getenv("QEMU_WP2_STOCK_AWAKE"), "1") == 0;
     s->watch3 = g_strcmp0(g_getenv("QEMU_WP2_MODEL"), "wp3") == 0;
+    nand_init(&s->nand, s->watch3 || (g_getenv("QEMU_WP2_NAND_EXPORT") && g_getenv("QEMU_WP2_LARGE_NAND")));
     s->input_path = g_getenv("QEMU_WP2_INPUT");
     s->viewer_brightness = 100;
     s->stk_enabled = s->input_path && g_getenv("QEMU_WP2_LIVE_SENSORS");
@@ -3733,7 +3735,7 @@ static void acts_init(MachineState *machine)
     const char *nand_path = g_getenv("QEMU_WP2_NAND");
     if (nand_path) {
         FILE *nand_file = g_fopen(nand_path, "rb");
-        size_t length = (size_t)NAND_PAGE * NAND_PAGES;
+        size_t length = (size_t)NAND_PAGE * s->nand.pages;
         if (!nand_file || fread(s->nand.data, 1, length, nand_file) != length ||
             fgetc(nand_file) != EOF || ferror(nand_file)) {
             error_report("Invalid physical NAND image: %s", nand_path);
@@ -3748,7 +3750,7 @@ static void acts_init(MachineState *machine)
     s->ota_nand_snapshot = g_getenv("QEMU_WP2_OTA_NAND_SNAPSHOT");
     if (s->nand_export) {
         acts_ram(machine, &s->provisioning, "acts.nand.provisioning",
-                 0x20000000, 0x06000000, false);
+                 0x20000000, 0x08000000, false);
         const char *paths[] = {
             g_getenv("QEMU_WP2_NAND_PROGRAM"),
             g_getenv("QEMU_WP2_NAND_STAGING"),
@@ -3758,7 +3760,7 @@ static void acts_init(MachineState *machine)
             g_autofree char *data = NULL;
             gsize length = 0;
             unsigned offset = i ? 0x10000 : 0;
-            unsigned limit = i ? 0x06000000 - offset : 0x1000;
+            unsigned limit = i ? 0x08000000 - offset : 0x1000;
             if (!paths[i] || !g_file_get_contents(paths[i], &data, &length, NULL) ||
                 !length || length > limit) {
                 error_report("Invalid NAND provisioning input %u", i);

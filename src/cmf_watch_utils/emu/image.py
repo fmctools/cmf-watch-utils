@@ -119,7 +119,16 @@ def verify_package(data, model):
         "res_e.bin": "0cbaef7a9a3e91ca7735b938f2926f605b0b65644e1a63a25b7aa1bc623f3f65",
         "sdfs_k.bin": "44a0e3ef8aac3e80758145e615c1c9acab82d678b789a3c511e43f321afdde70",
     }
-    if model.name == "wp2" and set(files) == {"TEMP.bin", *reference_resources}:
+    if model.name == "wp3":
+        reference_resources = {
+            "sdfs_k.bin": "2e407ab8fbe834dcf4ed45337f13699a0c30d5cafb63627704c380da24c45f1a",
+            "fonts.bin": "4ad8131f8a13372ad6c55fa0ba11f514893fe8c65a0728c83c8f76078b22306a",
+            "res_d.bin": "4ff6fd4200d9b611a775546b1b64c95b0950888c596005609de02df80ae39196",
+            "res.bin": "82432d82c7d1559d67413e76922154a1bb88e60cdb18a5578fbc61fb4321f39f",
+            "res_b.bin": "987682b51f3927eb7f49a061c76e8df77a82be491a9f8cbf9476d19d8c7d7547",
+            "res_e.bin": "5ccb5b5efd665f6959138e11915b1bed6861541810a3b6f815797c25db7d63c8",
+        }
+    if model.name in ("wp2", "wp3") and set(files) == {"TEMP.bin", *reference_resources}:
         require(all(hashlib.sha256(files[name]).hexdigest() == digest
                     for name, digest in reference_resources.items()),
                 "This package changes stock resources; prepare matching virtual storage first")
