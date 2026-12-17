@@ -95,8 +95,9 @@ def build_nor(stock, profile):
 
 
 def empty_app_volume(size_bytes=10 * 1024 * 1024):
-    if size_bytes % 512 or not 1024 * 1024 <= size_bytes <= 31 * 1024 * 1024:
-        raise ValueError("Expected a 1 to 31 MiB sector-aligned virtual volume")
+    mib = 1024 * 1024
+    if size_bytes % 512 or not (mib <= size_bytes <= 14 * mib or size_bytes == 31 * mib):
+        raise ValueError("Expected a sector-aligned 1 to 14 MiB volume or the 31 MiB WP3 volume")
     volume = bytearray(b"\xff" * size_bytes)
     volume[:512 * 512] = bytes(512 * 512)
     volume[:11] = b"\xeb\xfe\x90MSDOS5.0"
