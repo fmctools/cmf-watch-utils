@@ -160,10 +160,11 @@ def cmd_ota(args):
         image.require(not args.output.exists(), f"Output already exists: {args.output}")
     data = args.image.read_bytes()
     profile = PROFILES[args.profile]
-    result = image.report(data, profile.model)
+    resources = getattr(args, "resources", False)
+    result = image.report(data, profile.model, resources)
     files, _, _ = image.container(data, profile.model)
-    full_wp3 = args.command == "emu" and args.protocol == "stock" and profile.model.name == "wp3"
-    image.require("TEMP.bin" in files and (full_wp3 or len(files) == 1),
+    full = args.command == "emu" and args.protocol == "stock" and (profile.model.name == "wp3" or resources)
+    image.require("TEMP.bin" in files and (full or len(files) == 1),
                   "OTA transport requires an outer TEMP container")
     image.require(args.protocol != "actions" or not result["agps_trailer_bytes"],
                   "Actions transport expects a standalone AOTA without a CMF trailer")
@@ -287,6 +288,8 @@ def parser():
     virtual.add_argument("--name", default="cmf", help="Guest advertisement name substring")
     virtual.add_argument("--version", default="0100005a", help="Four-byte stock INIT2 version in hex")
     virtual.add_argument("--transfer", dest="flash", action="store_true", help="Send bytes to the virtual watch")
+    virtual.add_argument("--resources", action="store_true",
+                         help="Send a full stock image whose resource files differ; the guest installs them")
     virtual.set_defaults(handler=cmd_ota)
     pairing = emu_commands.add_parser("pair-fixture", help="Export stock virtual NOR with a synthetic pairing secret")
     select_profile(pairing)
