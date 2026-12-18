@@ -82,7 +82,34 @@ def package(app, model):
     return aota.build(header, xml, parts, b"")
 
 
+def full_package(model, resources):
+    parts = [("TEMP.bin", package(application(), model)), *resources.items()]
+    ids = {"TEMP.bin": (model.temp.file_id, 2)}
+    nodes = "".join(
+        f"<partition><file_name>{name}</file_name><file_size>{len(data)}</file_size>"
+        f"<orig_size>{len(data)}</orig_size><checksum>{aota.crc32(data)}</checksum>"
+        f"<file_id>{ids.get(name, (0x30 + i, 0))[0]}</file_id><storage_id>{ids.get(name, (0, 0))[1]}</storage_id>"
+        f"</partition>"
+        for i, (name, data) in enumerate(parts))
+    xml = (f"<ota_firmware><firmware_version><board_name>{model.board}</board_name>"
+           f"</firmware_version><partitions>{nodes}</partitions></ota_firmware>").encode()
+    header = bytearray(aota.HDR_SIZE)
+    header[:4] = b"AOTA"
+    header[0x60:0x60 + len(model.board)] = model.board.encode()
+    struct.pack_into("<H", header, 0x12, aota.HDR_SIZE)
+    return aota.build(header, xml, parts, b"AGPS" + bytes(4) + struct.pack("<QQ", 8, 0) + bytes(8))
+
+
 class BootImages(unittest.TestCase):
+    def test_changed_resources_need_the_resources_opt_in(self):
+        names = ["res.bin", "fonts.bin", "res_e.bin", "sdfs_k.bin"]
+        data = full_package(WP2, {name: b"sdfs.bin" + bytes(56) for name in names})
+        with self.assertRaisesRegex(ValueError, "changes stock resources"):
+            image.report(data, WP2)
+        self.assertEqual(image.report(data, WP2, True)["app_bytes"], len(application()))
+        args = parser().parse_args(["emu", "ota", "--protocol", "stock", "--hci-port", "1", "--image", "x.bin", "--resources"])
+        self.assertTrue(args.resources)
+
     def test_ota_integrity_checks_are_independent(self):
         data = package(application(), WP2)
         image.container(data, WP2)

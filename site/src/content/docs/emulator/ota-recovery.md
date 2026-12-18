@@ -75,6 +75,18 @@ sends the update. Boot the new file with `emu run --nor runs/install/nor.bin`
 and a fresh output directory. A panel frame confirms that the installed
 app started and drew something.
 
+By default `emu ota` refuses a full Watch Pro 2 image whose resource files
+(`res.bin`, `fonts.bin`, `res_e.bin`, `sdfs_k.bin`) differ from stock. Add
+`--resources` to send such an image anyway. The guest's own installer then
+decides per file: it writes a resource file only when the version in
+`ota.xml` differs from the version the running app expects, and skips it
+otherwise (`res_ver_check` lines on the UART). After `emu recover` and a
+reboot, the boot check compares the installed resource versions with the
+new app's table, so a version the app does not expect shows the
+"connect to the app to upgrade again" screen instead of the launcher
+(`res_chk`/`ver_chk` in `system_app_launch`). Expect a long transfer: the
+whole image goes over simulated Bluetooth.
+
 ## Watch 3 Pro modeled recovery
 
 Use `emu recover --profile wp3-stock` with Watch 3 Pro fixtures. The emulator can install an extracted `--pending-temp` payload when the supplied virtual NOR contains a valid pending OTA record. With `--crown-held --charger-connected`, it can restore the stock app and resources to a broken virtual NOR. Each operation writes a new NOR file that you can boot in QEMU.

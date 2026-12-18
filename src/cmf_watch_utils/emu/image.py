@@ -111,7 +111,7 @@ def inner_payload(data, model, allow_padding=False):
     return app, resources
 
 
-def verify_package(data, model):
+def verify_package(data, model, changed_resources=False):
     files, nodes, end = container(data, model)
     reference_resources = {
         "res.bin": "176cf2395556d02fef656f758a80bbf1eb6818edb8d2c072ed43b08b7246299f",
@@ -129,8 +129,8 @@ def verify_package(data, model):
             "res_e.bin": "5ccb5b5efd665f6959138e11915b1bed6861541810a3b6f815797c25db7d63c8",
         }
     if model.name in ("wp2", "wp3") and set(files) == {"TEMP.bin", *reference_resources}:
-        require(all(hashlib.sha256(files[name]).hexdigest() == digest
-                    for name, digest in reference_resources.items()),
+        require(changed_resources or all(hashlib.sha256(files[name]).hexdigest() == digest
+                                         for name, digest in reference_resources.items()),
                 "This package changes stock resources; prepare matching virtual storage first")
         # Full WP2 images carry AGPS. The stock WP3 image ends at the data
         # boundary. Keep TEMP-only emulator fixtures separate from both.
@@ -150,8 +150,8 @@ def verify_package(data, model):
     return app, resources, b""
 
 
-def report(data, model):
-    app, resources, trailer = verify_package(data, model)
+def report(data, model, changed_resources=False):
+    app, resources, trailer = verify_package(data, model, changed_resources)
     return {"model": model.name, "image_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
             "app_bytes": len(app), "app_sha256": hashlib.sha256(app).hexdigest(),
             "sdfs_bytes": len(resources), "sdfs_sha256": hashlib.sha256(resources).hexdigest(),
