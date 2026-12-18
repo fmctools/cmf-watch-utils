@@ -32,6 +32,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test vector path rendering
         run: cc -Wall -Wextra -Werror emulator/tests/vg_path.c -lm -o /tmp/vg-path-test && /tmp/vg-path-test
+      - name: Test display engine ARGB layers
+        run: cc -Wall -Wextra -Werror emulator/tests/de_argb.c -o /tmp/de-argb-test && /tmp/de-argb-test
       - name: Test browser fixture loading and speaker playback
         run: node --test emulator/tests/*.mjs
       - name: Check browser script syntax
