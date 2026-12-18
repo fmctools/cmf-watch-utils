@@ -3,6 +3,7 @@
 typedef struct {
     unsigned x, y, width, height, stride, bits, bit_offset;
     bool enabled, no_stride, alpha, indexed, msb_first, byte_swap, rb_swap;
+    bool argb; /* format 3: ARGB8888, or ARGB6666 in 3 bytes with is_6666 */
     bool scaled;
     unsigned src_width, src_height, step_x, step_y, start_x, start_y;
     uint32_t address, color;
@@ -22,7 +23,9 @@ static bool wp2_de_layer(Wp2DeLayer *layer, const uint32_t *r, unsigned i)
         .address = reg[2], .stride = reg[3], .color = reg[7],
         .alpha = fmt == 7,
         .indexed = fmt == 7 && (alpha_cfg & 8),
-        .bits = fmt == 6 ? 24 : fmt == 7 ? alpha_bits[alpha_cfg & 3] : 16,
+        .argb = fmt == 3,
+        .bits = fmt == 3 ? (ctl & (1u << (i ? 25 : 19)) ? 24 : 32) :
+                fmt == 6 ? 24 : fmt == 7 ? alpha_bits[alpha_cfg & 3] : 16,
         .bit_offset = fmt == 7 ? (alpha_cfg >> 4) & 7 : 0,
         .msb_first = !!(alpha_cfg & 4),
         .no_stride = !!(ctl & (1u << (i ? 30 : 31))),
@@ -37,8 +40,10 @@ static bool wp2_de_layer(Wp2DeLayer *layer, const uint32_t *r, unsigned i)
     if (!layer->enabled) {
         return true;
     }
-    return (fmt == 0 || fmt == 7 || (fmt == 6 && !layer->byte_swap && !(ctl & (1u << (i ? 11 : 10))))) && layer->bit_offset % layer->bits == 0 &&
-           !(ctl & (1u << (i ? 25 : 19))) &&
+    return (fmt == 0 || fmt == 7 ||
+            ((fmt == 3 || fmt == 6) && !layer->byte_swap && !(ctl & (1u << (i ? 11 : 10))))) &&
+           layer->bit_offset % layer->bits == 0 &&
+           (fmt == 3 || !(ctl & (1u << (i ? 25 : 19)))) &&
            (!i || !(ctl & (1u << 28))) &&
            (!i || !(ctl & 2)) &&
            (!layer->scaled || (fmt == 0 && !layer->no_stride &&
@@ -118,7 +123,7 @@ static bool wp2_de_row(const Wp2DeLayer *layer, unsigned y, unsigned width,
     unsigned offset = (y - layer->y) * pitch + layer->bit_offset;
     unsigned start = offset % 8;
     unsigned length = (start + count * layer->bits + 7) / 8;
-    uint8_t bytes[466 * 3 + 1];
+    uint8_t bytes[466 * 4 + 1];
     uint64_t address = (uint64_t)layer->address + offset / 8;
     if (address + length > 0x40000000 ||
         address_space_read(&address_space_memory, address, MEMTXATTRS_UNSPECIFIED,
@@ -127,6 +132,29 @@ static bool wp2_de_row(const Wp2DeLayer *layer, unsigned y, unsigned width,
     }
     for (unsigned x = 0; x < count; x++) {
         uint16_t *dst = row + layer->x + x;
+        if (layer->argb) {
+            /* ARGB8888, or the stock emoji font's ARGB6666: a << 18 | r << 12 | g << 6 | b */
+            const uint8_t *src = bytes + x * (layer->bits / 8);
+            uint32_t v = layer->bits == 24 ? src[0] | src[1] << 8 | src[2] << 16 : ldl_le_p(src);
+            unsigned a, red, green, blue;
+            if (layer->bits == 24) {
+                a = (v >> 18) * 255 / 63;
+                red = ((v >> 12) & 63) >> 1, green = (v >> 6) & 63, blue = (v & 63) >> 1;
+            } else {
+                a = v >> 24;
+                red = ((v >> 16) & 255) >> 3, green = ((v >> 8) & 255) >> 2, blue = (v & 255) >> 3;
+            }
+            if (layer->rb_swap) {
+                unsigned t = red; red = blue; blue = t;
+            }
+            a = a * plane_alpha / 255;
+            unsigned inv = 255 - a;
+            red = (red * a + (*dst >> 11) * inv + 127) / 255;
+            green = (green * a + ((*dst >> 5) & 63) * inv + 127) / 255;
+            blue = (blue * a + (*dst & 31) * inv + 127) / 255;
+            *dst = (red << 11) | (green << 5) | blue;
+            continue;
+        }
         if (layer->bits == 24) {
             const uint8_t *src = bytes + x * 3;
             uint16_t rgb = wp2_de_pixel(layer, src);
