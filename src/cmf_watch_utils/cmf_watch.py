@@ -26,6 +26,7 @@ CCCD = "00002902-0000-1000-8000-00805f9b34fb"
 IV = bytes.fromhex("5051525354555657606162636465665A")
 FRAME_MAGIC = 0xF5
 DEFAULT_NAME_PREFIX = ("CMF Watch Pro 2", "CMF Watch 3 Pro")
+NOTIFY_DEDUPE_WINDOW = 0.2
 STATE_PATH = str(TOOLS_DIR / ".watch_state.json")
 
 
@@ -155,10 +156,14 @@ def to_int(text):
 
 
 class Watch:
-    def __init__(self, name_prefix=DEFAULT_NAME_PREFIX, address=None, verbose=True):
+    def __init__(self, name_prefix=DEFAULT_NAME_PREFIX, address=None, verbose=True,
+                 dedupe_window=NOTIFY_DEDUPE_WINDOW):
         self.name_prefix = (name_prefix,) if isinstance(name_prefix, str) else tuple(name_prefix)
         self.address = address
         self.verbose = verbose
+        self.dedupe_window = dedupe_window
+        self._recent = {}
+        self.dropped = 0
         self.client = None
         self.key = None
         self.parser = FrameParser()
@@ -200,11 +205,25 @@ class Watch:
         await self.attach()
         return dev
 
+    def _is_duplicate(self, channel, b):
+        if self.dedupe_window <= 0:
+            return False
+        now = time.monotonic()
+        self._recent = {k: t for k, t in self._recent.items() if now - t < self.dedupe_window}
+        key = (channel, b)
+        if key in self._recent:
+            self.dropped += 1
+            return True
+        self._recent[key] = now
+        return False
+
     async def attach(self):
         notify = getattr(self.client, "start_notify", None) or self.client.start_notification
 
         def on_cmd(_, d):
             b = bytes(d)
+            if self._is_duplicate("cmd", b):
+                return
             if self.verbose:
                 print(f"  <cmd raw> {b.hex()}", flush=True)
             self.rx.put_nowait(b)
@@ -217,6 +236,8 @@ class Watch:
 
         def on_data(_, d):
             b = bytes(d)
+            if self._is_duplicate("data", b):
+                return
             if self.verbose:
                 print(f"  <data raw> {b.hex()}", flush=True)
             self.data.put_nowait(b)
@@ -1444,6 +1465,8 @@ async def cmd_wf_flash(args):
         await ensure_session(w, args)
         code, new_id, name, sent = await w.wf_upload(
             data, old_id=args.old_id, seed=args.seed, timeout=args.ack_timeout)
+        if w.dropped:
+            print(f"duplicate notifications ignored: {w.dropped}")
         if code == 1:
             print(f"OK: installed {name!r} id={new_id} ({sent}/{len(data)} bytes)")
         elif code == 0x0A:
