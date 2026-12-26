@@ -3,7 +3,7 @@
 typedef struct {
     unsigned x, y, width, height, stride, bits, bit_offset;
     bool enabled, no_stride, alpha, indexed, msb_first, byte_swap, rb_swap;
-    bool scaled;
+    bool scaled, fill;
     unsigned src_width, src_height, step_x, step_y, start_x, start_y;
     uint32_t address, color;
 } Wp2DeLayer;
@@ -29,6 +29,7 @@ static bool wp2_de_layer(Wp2DeLayer *layer, const uint32_t *r, unsigned i)
         .byte_swap = !(ctl & (1u << (i ? 27 : 14))),
         .rb_swap = !!(ctl & (1u << (i ? 24 : 18))),
         .scaled = i != 0 && (ctl & 1),
+        .fill = i != 0 && (ctl & (1u << 28)),
         .src_width = (r[0x600 / 4] & 0xffff) + 1,
         .src_height = (r[0x600 / 4] >> 16) + 1,
         .step_x = r[0x604 / 4] & 0xffff, .step_y = r[0x604 / 4] >> 16,
@@ -37,9 +38,11 @@ static bool wp2_de_layer(Wp2DeLayer *layer, const uint32_t *r, unsigned i)
     if (!layer->enabled) {
         return true;
     }
+    if (layer->fill) {
+        return !(ctl & 3) && layer->width <= 466 && layer->height <= 466;
+    }
     return (fmt == 0 || fmt == 7 || (fmt == 6 && !layer->byte_swap && !(ctl & (1u << (i ? 11 : 10))))) && layer->bit_offset % layer->bits == 0 &&
            !(ctl & (1u << (i ? 25 : 19))) &&
-           (!i || !(ctl & (1u << 28))) &&
            (!i || !(ctl & 2)) &&
            (!layer->scaled || (fmt == 0 && !layer->no_stride &&
                                layer->src_width <= 466 && layer->src_height <= 466 &&
@@ -103,6 +106,14 @@ static bool wp2_de_scaled_row(const Wp2DeLayer *layer, unsigned y,
     return true;
 }
 
+static void wp2_de_blend(uint16_t *dst, uint32_t color, unsigned alpha)
+{
+    unsigned r = (((color >> 19) & 31) * alpha + (*dst >> 11) * (255 - alpha) + 127) / 255;
+    unsigned g = (((color >> 10) & 63) * alpha + ((*dst >> 5) & 63) * (255 - alpha) + 127) / 255;
+    unsigned b = (((color >> 3) & 31) * alpha + (*dst & 31) * (255 - alpha) + 127) / 255;
+    *dst = (r << 11) | (g << 5) | b;
+}
+
 static bool wp2_de_row(const Wp2DeLayer *layer, unsigned y, unsigned width,
                        unsigned plane_alpha, const uint32_t *palette, uint16_t *row)
 {
@@ -111,6 +122,13 @@ static bool wp2_de_row(const Wp2DeLayer *layer, unsigned y, unsigned width,
         return true;
     }
     unsigned count = MIN(layer->width, width - layer->x);
+    if (layer->fill) {
+        unsigned alpha = (layer->color >> 24) * plane_alpha / 255;
+        for (unsigned x = 0; x < count; x++) {
+            wp2_de_blend(row + layer->x + x, layer->color, alpha);
+        }
+        return true;
+    }
     if (layer->scaled) {
         return wp2_de_scaled_row(layer, y, count, row + layer->x);
     }
@@ -150,10 +168,7 @@ static bool wp2_de_row(const Wp2DeLayer *layer, unsigned y, unsigned width,
         uint32_t color = layer->indexed ? palette[sample] : layer->color;
         unsigned alpha = layer->indexed ? (color >> 24) * plane_alpha / 255 :
                                           sample * plane_alpha / mask;
-        unsigned r = (((color >> 19) & 31) * alpha + (*dst >> 11) * (255 - alpha) + 127) / 255;
-        unsigned g = (((color >> 10) & 63) * alpha + ((*dst >> 5) & 63) * (255 - alpha) + 127) / 255;
-        unsigned b = (((color >> 3) & 31) * alpha + (*dst & 31) * (255 - alpha) + 127) / 255;
-        *dst = (r << 11) | (g << 5) | b;
+        wp2_de_blend(dst, color, alpha);
     }
     return true;
 }
